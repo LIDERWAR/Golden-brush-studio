@@ -42,7 +42,7 @@
         </div>
 
         <!-- 3 Primary Folders (1. Живопись и графика, 2. Керамика, 3. Арт-объекты) -->
-        <div class="flagship-folders-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); align-items: stretch; margin-bottom: clamp(2.5rem, 4vh, 4rem);">
+        <div class="flagship-folders-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); align-items: stretch; margin-bottom: clamp(2.5rem, 4vh, 4rem);">
             {% for cat in flagship_categories %}
             <article class="folder-showcase-card artwork-folder-card" id="artwork-card-{{ cat.slug }}" data-cat="{{ cat.slug }}" style="background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: transform 0.25s ease, box-shadow 0.25s ease; cursor: pointer;">
                 <!-- Folder Card Top Bar -->

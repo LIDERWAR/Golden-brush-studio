@@ -22,7 +22,7 @@
         </div>
 
         <!-- 2 Primary Showcase Cards (Bars & Restaurants, Private Apartments) -->
-        <div class="flagship-folders-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); align-items: stretch; margin-bottom: clamp(2rem, 4vh, 3.5rem);">
+        <div class="flagship-folders-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(1.25rem, 2.5vw, 2rem); align-items: stretch; margin-bottom: clamp(2rem, 4vh, 3.5rem);">
             {% for cat in flagship_categories %}
             <article class="folder-showcase-card" id="folder-card-{{ cat.slug }}" data-cat="{{ cat.slug }}" style="background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 4px 20px rgba(0,0,0,0.03); transition: transform 0.25s ease, box-shadow 0.25s ease;">
                 <!-- Folder Card Top Bar -->
@@ -74,7 +74,7 @@
                         </p>
                     </div>
 
-                    <div style="display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 0.95rem; margin-top: auto;">
+                    <div class="card-actions-row" style="display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 0.95rem; margin-top: auto;">
                         <button type="button" class="btn btn-secondary btn-trigger-modal" style="padding: 0.6rem 1.1rem; font-size: 0.82rem;">
                             Рассмотреть
                         </button>

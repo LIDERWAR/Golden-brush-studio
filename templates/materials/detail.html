@@ -31,9 +31,9 @@
                 </div>
 
                 {% if material.gallery_images.all %}
-                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 1rem;">
+                <div class="material-thumbs-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); gap: 0.75rem; margin-top: 1rem;">
                     {% for img in material.gallery_images.all %}
-                    <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); height: 90px;">
+                    <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); height: 80px;">
                         <img src="{{ img.image.url }}" alt="{{ img.title }}" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                     {% endfor %}
@@ -110,7 +110,7 @@
 
         <!-- Full Description & Technology -->
         {% if material.full_desc %}
-        <section style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 3.5rem; margin-bottom: 4.5rem;">
+        <section style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 3.5rem); margin-bottom: 4.5rem;">
             <div style="max-width: 860px; margin: 0 auto;">
                 <div class="eyebrow">Технология & Художественный метод</div>
                 <h2 style="font-family: var(--font-heading); font-size: 2rem; color: var(--text-main); margin: 0 0 1.5rem;">
@@ -138,7 +138,7 @@
                 </a>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.75rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 1.75rem;">
                 {% for rel in related_materials %}
                 <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden;">
                     <a href="{{ rel.get_absolute_url }}" style="display: block; height: 180px; overflow: hidden;">

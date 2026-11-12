@@ -23,23 +23,21 @@
         </div>
 
         <!-- Filter Bar -->
-        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 3.5rem; flex-wrap: wrap;" id="materialsFilterBar">
+        <div class="filter-pills-bar" id="materialsFilterBar">
             <a href="{% url 'materials:list' %}" 
-               class="btn btn-secondary {% if not current_category %}active{% endif %}"
-               style="font-size: 0.85rem; padding: 0.65rem 1.4rem;">
+               class="btn btn-secondary {% if not current_category %}active{% endif %}">
                 Все покрытия
             </a>
             {% for cat in categories %}
             <a href="{% url 'materials:list' %}?category={{ cat.slug }}" 
-               class="btn btn-secondary {% if current_category == cat.slug %}active{% endif %}"
-               style="font-size: 0.85rem; padding: 0.65rem 1.4rem;">
+               class="btn btn-secondary {% if current_category == cat.slug %}active{% endif %}">
                 {{ cat.name }}
             </a>
             {% endfor %}
         </div>
 
         <!-- Materials Cards Grid -->
-        <div class="materials-catalog-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 2rem;">
+        <div class="materials-catalog-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 2rem;">
             {% for mat in materials %}
             <article class="material-catalog-card" id="{% if mat.slug == 'mural' %}murals{% else %}{{ mat.slug }}{% endif %}" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; display: flex; flex-direction: column; transition: all 0.3s ease; box-shadow: 0 4px 20px rgba(0,0,0,0.03);">
                 <!-- Image Preview -->

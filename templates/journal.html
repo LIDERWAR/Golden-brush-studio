@@ -22,16 +22,14 @@
         </div>
 
         <!-- Category Filters -->
-        <div style="display: flex; justify-content: center; gap: 0.75rem; margin-bottom: 3.5rem; flex-wrap: wrap;">
+        <div class="filter-pills-bar">
             <a href="{% url 'main:journal_list' %}" 
-               class="btn btn-secondary {% if not current_category %}active{% endif %}" 
-               style="font-size: 0.85rem; padding: 0.6rem 1.4rem;">
+               class="btn btn-secondary {% if not current_category %}active{% endif %}">
                 Все публикации
             </a>
             {% for code, name in categories %}
             <a href="{% url 'main:journal_list' %}?category={{ code }}" 
-               class="btn btn-secondary {% if current_category == code %}active{% endif %}" 
-               style="font-size: 0.85rem; padding: 0.6rem 1.4rem;">
+               class="btn btn-secondary {% if current_category == code %}active{% endif %}">
                 {{ name|truncatechars:35 }}
             </a>
             {% endfor %}
@@ -39,7 +37,7 @@
 
         <!-- Articles Grid -->
         {% if articles %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 2.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2.5rem;">
             {% for article in articles %}
             <article style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; box-shadow: 0 4px 20px rgba(20, 22, 26, 0.04);">
                 <a href="{% url 'main:journal_detail' article.slug %}" style="display: block; overflow: hidden; height: 260px; position: relative;">
