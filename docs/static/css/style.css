@@ -89,6 +89,17 @@ body {
   max-width: 100vw;
   position: relative;
   -webkit-font-smoothing: antialiased;
+  hyphens: none;
+  -webkit-hyphens: none;
+  -ms-hyphens: none;
+}
+
+*,
+*::before,
+*::after {
+  hyphens: none;
+  -webkit-hyphens: none;
+  -ms-hyphens: none;
 }
 
 body.drawer-open {
@@ -104,13 +115,27 @@ h1, h2, h3, h4, h5, h6, .font-serif {
   color: var(--color-indigo, #071735);
   text-wrap: balance;
   overflow-wrap: break-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
+  hyphens: none;
+  -webkit-hyphens: none;
+  -ms-hyphens: none;
 }
 
 p {
   text-wrap: pretty;
   overflow-wrap: break-word;
+  hyphens: none;
+  -webkit-hyphens: none;
+  -ms-hyphens: none;
+}
+
+.hero-atelier-title,
+.restoration-slide-title,
+.portal-title,
+.section-title,
+.eyebrow {
+  hyphens: none !important;
+  -webkit-hyphens: none !important;
+  -ms-hyphens: none !important;
 }
 
 .font-display {
@@ -2854,6 +2879,19 @@ img {
 @media (max-width: 768px) {
   .restoration-slide-card {
     flex: 0 0 85%;
+  }
+}
+
+@media (max-width: 480px) {
+  .restoration-slide-card {
+    flex: 0 0 88%;
+  }
+  .restoration-slide-info {
+    padding: 1.25rem 1.15rem 1.5rem;
+  }
+  .restoration-slide-title {
+    font-size: 1.1rem;
+    line-height: 1.35;
   }
 }
 
