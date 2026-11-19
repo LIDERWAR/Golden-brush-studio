@@ -710,7 +710,7 @@ function initLiveWallCalculator() {
     let area = parseInt(wallAreaInput.value, 10) || 45;
 
     function formatNumber(num) {
-        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+        return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
     }
 
     function recalculate() {
@@ -720,11 +720,11 @@ function initLiveWallCalculator() {
         const matCost = Math.round(total * selectedRatio);
         const workCost = total - matCost;
 
-        let duration = '3–5 рабочих дней';
-        if (area < 25) duration = '2–3 рабочих дня';
-        else if (area <= 60) duration = '3–5 рабочих дней';
-        else if (area <= 150) duration = '5–8 рабочих дней';
-        else duration = '8–14 рабочих дней';
+        let duration = '3–5\u00A0дней';
+        if (area < 25) duration = '2–3\u00A0дня';
+        else if (area <= 60) duration = '3–5\u00A0дней';
+        else if (area <= 150) duration = '5–8\u00A0дней';
+        else duration = '8–14\u00A0дней';
 
         if (ledgerMaterialCost) ledgerMaterialCost.textContent = formatNumber(matCost);
         if (ledgerWorkCost) ledgerWorkCost.textContent = formatNumber(workCost);
