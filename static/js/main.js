@@ -1158,8 +1158,8 @@ function initRestorationSlider() {
 
     function getStep() {
         const firstCard = cards[0];
-        const gap = 24; // 1.5rem
-        return (firstCard.offsetWidth || 320) + gap;
+        const computedGap = parseFloat(window.getComputedStyle(track).gap) || 0;
+        return (firstCard.offsetWidth || track.clientWidth) + computedGap;
     }
 
     function goToSlide(idx) {

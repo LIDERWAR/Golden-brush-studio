@@ -2877,14 +2877,23 @@ img {
 }
 
 @media (max-width: 768px) {
+  .restoration-slider-track {
+    gap: 1rem;
+    padding: 0.5rem 0 1.25rem;
+  }
   .restoration-slide-card {
-    flex: 0 0 85%;
+    flex: 0 0 100%;
+    min-width: 100%;
+    max-width: 100%;
+    scroll-snap-align: center;
   }
 }
 
 @media (max-width: 480px) {
   .restoration-slide-card {
-    flex: 0 0 88%;
+    flex: 0 0 100%;
+    min-width: 100%;
+    max-width: 100%;
   }
   .restoration-slide-info {
     padding: 1.25rem 1.15rem 1.5rem;
