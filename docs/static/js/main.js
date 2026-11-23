@@ -754,6 +754,19 @@ function initLiveWallCalculator() {
         });
     });
 
+    // Material selection from catalog cards in materials-catalog-grid
+    document.querySelectorAll('.mat-catalog-btn[href="#calculator"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const slug = btn.getAttribute('data-calc-select');
+            if (slug) {
+                const targetCard = materialsGrid.querySelector(`.material-card[data-id="${slug}"]`);
+                if (targetCard) {
+                    targetCard.click();
+                }
+            }
+        });
+    });
+
     // Area slider & number input synchronization
     if (wallAreaSlider && wallAreaInput) {
         wallAreaSlider.addEventListener('input', (e) => {

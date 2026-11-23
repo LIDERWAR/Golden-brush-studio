@@ -11,6 +11,7 @@
   --bg-secondary: #f4f0e8;
   --bg-card: #ffffff;
   --bg-card-hover: #ffffff;
+  --bg-surface: #ffffff;
   --bg-glass: rgba(250, 248, 245, 0.92);
   
   --text-main: #071735;                   /* Фирменный глубокий индиго из макета заказчика */
@@ -3112,19 +3113,23 @@ img {
 
 .materials-catalog-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 2rem;
+  align-items: stretch;
 }
 
 .material-catalog-card {
-  background: var(--bg-surface);
+  background: var(--bg-card, #ffffff);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  height: 100%;
   transition: all 0.3s ease;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  position: relative;
+  box-sizing: border-box;
 }
 
 .material-catalog-card:hover {
@@ -3136,9 +3141,10 @@ img {
 .mat-catalog-card-media {
   display: block;
   position: relative;
-  height: 260px;
+  height: 250px;
   overflow: hidden;
   background: #16181d;
+  flex-shrink: 0;
 }
 
 .mat-catalog-card-media img {
@@ -3182,18 +3188,21 @@ img {
 }
 
 .mat-catalog-card-body {
-  padding: 1.75rem;
+  padding: 1.5rem 1.4rem;
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .mat-catalog-card-title {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   color: var(--text-main);
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.65rem;
   line-height: 1.3;
+  min-height: 2.6em;
 }
 
 .mat-catalog-card-title a {
@@ -3208,52 +3217,63 @@ img {
 
 .mat-catalog-card-desc {
   color: var(--text-muted);
-  font-size: 0.92rem;
-  line-height: 1.7;
-  margin: 0 0 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin: 0 0 1.15rem;
   flex-grow: 1;
 }
 
 .mat-catalog-card-specs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
 }
 
 .mat-catalog-card-specs .spec-chip {
-  font-size: 0.75rem;
-  background: rgba(0, 0, 0, 0.04);
+  font-size: 0.72rem;
+  background: rgba(7, 23, 53, 0.04);
   color: var(--text-muted);
-  padding: 0.3rem 0.65rem;
+  padding: 0.28rem 0.6rem;
   border-radius: 4px;
   border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  line-height: 1.3;
 }
 
 .mat-catalog-card-footer {
   border-top: 1px solid var(--border-subtle);
-  padding-top: 1.25rem;
+  padding-top: 1.15rem;
+  margin-top: auto;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mat-catalog-card-price-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
 }
 
 .mat-catalog-price-label {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   display: block;
 }
 
 .mat-catalog-price-val {
   font-family: var(--font-heading);
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   color: var(--accent-bronze);
   font-weight: 600;
   white-space: nowrap !important;
+  line-height: 1.2;
 }
 
 .mat-catalog-price-unit {
@@ -3264,20 +3284,33 @@ img {
 }
 
 .mat-catalog-card-actions {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
   gap: 0.5rem;
-  align-items: center;
+  width: 100%;
+  align-items: stretch;
 }
 
 .mat-catalog-btn {
-  font-size: 0.8rem;
-  padding: 0.55rem 1rem;
+  width: 100%;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.75rem;
+  padding: 0.65rem 0.35rem;
+  letter-spacing: 0.03em;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+  box-sizing: border-box;
 }
 
 @media (max-width: 600px) {
   .materials-catalog-header {
-    margin-bottom: 2.25rem;
+    margin-bottom: 2rem;
   }
   .materials-catalog-grid {
     gap: 1.25rem;
@@ -3286,15 +3319,16 @@ img {
 
 @media (max-width: 480px) {
   .mat-catalog-card-media {
-    height: 210px;
+    height: 200px;
   }
   .mat-catalog-card-body {
-    padding: 1.15rem 1rem 1.25rem;
+    padding: 1.2rem 1rem 1.25rem;
   }
   .mat-catalog-card-title {
     font-size: 1.18rem;
     line-height: 1.28;
     margin-bottom: 0.5rem;
+    min-height: auto;
   }
   .mat-catalog-card-desc {
     font-size: 0.86rem;
@@ -3305,38 +3339,19 @@ img {
     margin-bottom: 1rem;
   }
   .mat-catalog-card-footer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.75rem;
     padding-top: 1rem;
-  }
-  .mat-catalog-card-price-col {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    width: 100%;
-  }
-  .mat-catalog-price-label {
-    font-size: 0.72rem;
+    gap: 0.75rem;
   }
   .mat-catalog-price-val {
     font-size: 1.22rem;
   }
   .mat-catalog-card-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-    width: 100%;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 0.4rem;
   }
   .mat-catalog-btn {
-    width: 100%;
-    text-align: center;
-    justify-content: center;
-    font-size: 0.74rem;
-    padding: 0.65rem 0.25rem;
-    letter-spacing: 0.03em;
-    white-space: nowrap;
-    line-height: 1.2;
+    font-size: 0.72rem;
+    padding: 0.6rem 0.25rem;
   }
 }
 
