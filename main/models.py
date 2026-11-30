@@ -92,20 +92,20 @@ class HomePageConfig(models.Model):
     # 2. Процесс мастерской (Reel & Метрики)
     process_badge = models.CharField('Процесс: Подпись на бейдже', max_length=150, default='Мастерская Golden Brush Studio', blank=True)
     process_eyebrow = models.CharField('Процесс: Надстрочник', max_length=200, default='Процесс создания', blank=True)
-    process_title = models.CharField('Процесс: Заголовок', max_length=200, default='Магия ручной работы и минеральных текстур', blank=True)
+    process_title = models.CharField('Процесс: Заголовок', max_length=200, default='Мастерская и авторские техники', blank=True)
     process_video_url = models.CharField('Процесс: Видео (URL ролика или mp4)', max_length=255, blank=True, default='')
 
-    metric1_val = models.CharField('Метрика 1: Число', max_length=50, default='15+', blank=True)
+    metric1_val = models.CharField('Метрика 1: Число', max_length=50, default='25+', blank=True)
     metric1_lbl = models.CharField('Метрика 1: Подпись', max_length=100, default='лет практики в декоре и росписи', blank=True)
     metric2_val = models.CharField('Метрика 2: Число', max_length=50, default='200+', blank=True)
-    metric2_lbl = models.CharField('Метрика 2: Подпись', max_length=100, default='авторских рецептур штукатурки', blank=True)
+    metric2_lbl = models.CharField('Метрика 2: Подпись', max_length=100, default='реализованных объектов', blank=True)
     metric3_val = models.CharField('Метрика 3: Число', max_length=50, default='100%', blank=True)
     metric3_lbl = models.CharField('Метрика 3: Подпись', max_length=100, default='ручное нанесение мастерами', blank=True)
 
     # 3. Реставрационный блок (Превью на главной)
     restoration_eyebrow = models.CharField('Реставрация: Надстрочник', max_length=200, default='Мастерство & Наследие', blank=True)
     restoration_title = models.CharField('Реставрация: Заголовок', max_length=200, default='Реставрация и оформление', blank=True)
-    restoration_desc = models.TextField('Реставрация: Описание', default='Бережное восстановление исторической архитектурной лепнины, мозаичных панно, сусального золота и антикварных интерьерных поверхностей.', blank=True)
+    restoration_desc = models.TextField('Реставрация: Описание', default='Восстановление архитектурных элементов, лепного декора, мебели, позолоты и авторских поверхностей на объектах любого масштаба.', blank=True)
     restoration_image = models.ImageField(
         'Реставрация: Загрузить фото',
         upload_to='home/',

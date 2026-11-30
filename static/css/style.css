@@ -2586,24 +2586,28 @@ img {
 .hero-composition {
   width: 100%;
   margin-bottom: clamp(1rem, 2.2vh, 2rem);
+  text-align: center;
 }
 
 .hero-header-top {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  justify-content: center;
+  align-items: center;
   gap: clamp(1.5rem, 2.5vw, 3rem);
   margin-bottom: 0;
+  text-align: center;
 }
 
 .hero-title-area {
   flex: 1 1 auto;
   min-width: 0;
+  text-align: center;
 }
 
 .hero-title-area .eyebrow {
   color: var(--color-hero-terracotta, #8c4b27);
   margin-bottom: 0.5rem;
+  text-align: center;
 }
 
 .hero-atelier-title {
@@ -2612,8 +2616,9 @@ img {
   line-height: 1.15;
   font-weight: 800;
   color: var(--color-hero-navy, #071735);
-  margin: 0;
+  margin: 0 auto;
   letter-spacing: -0.015em;
+  text-align: center;
 }
 
 @media (max-width: 480px) {
@@ -2764,7 +2769,7 @@ img {
 
 .restoration-slider-container {
   position: relative;
-  max-width: 1200px;
+  max-width: 920px;
   margin: 0 auto;
 }
 
@@ -2784,8 +2789,10 @@ img {
 }
 
 .restoration-slide-card {
-  flex: 0 0 calc(50% - 0.75rem);
-  scroll-snap-align: start;
+  flex: 0 0 100%;
+  min-width: 100%;
+  max-width: 100%;
+  scroll-snap-align: center;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);

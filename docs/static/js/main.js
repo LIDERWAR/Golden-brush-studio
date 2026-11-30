@@ -1250,11 +1250,11 @@ function initRestorationSlider() {
         });
     }
 
-    // Auto-advance loop every 4.5 seconds
+    // Auto-advance loop every 3 seconds (Client requirement: 3s slideshow)
     let autoTimer = null;
     function startAutoScroll() {
         stopAutoScroll();
-        autoTimer = setInterval(scrollNext, 4500);
+        autoTimer = setInterval(scrollNext, 3000);
     }
     function stopAutoScroll() {
         if (autoTimer) {

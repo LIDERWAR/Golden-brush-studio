@@ -121,12 +121,12 @@ def journal_list(request):
     return render(request, 'journal.html', context)
 
 def projects_list(request):
-    """Раздел «Наши проекты»: 3 флагманских направления (Бары и рестораны, Отели, Частные резиденции) + полный каталог"""
+    """Раздел «Наши проекты»: флагманские направления (Бары, рестораны и офисы, Частные апартаменты) + единое окно слайд-шоу"""
     category_slug = request.GET.get('category', '').strip()
     all_projects = list(Project.objects.all().select_related('category').order_by('order', 'id'))
     
     cat_keys = [
-        ('bars-restaurants', 'Бары и рестораны', 'Культовые сетевые бары Coyote Ugly (4 заведения), ресторан «Горыныч» и концептуальные гастро-проекты.'),
+        ('bars-restaurants', 'Бары, рестораны и офисы', 'Культовые сетевые бары Coyote Ugly (4 заведения), ресторан «Горыныч», штаб-квартиры корпораций и концептуальные гастро-проекты.'),
         ('residences', 'Частные апартаменты', 'Комплексная отделка и декоративные минеральные поверхности в элитных апартаментах и пентхаусах.')
     ]
     
@@ -143,7 +143,7 @@ def projects_list(request):
                     'url': p.get_absolute_url(),
                     'image': p.get_image,
                     'location': p.location,
-                    'area': f"{p.area_sqm} м²",
+                    'area': f"{p.area_sqm} м²" if p.area_sqm else "",
                     'duration': p.duration,
                     'short_desc': p.short_description,
                     'scope': p.get_scope_list()[:3],
@@ -163,12 +163,31 @@ def projects_list(request):
     if category_slug:
         filtered_projects = [p for p in all_projects if p.category.slug == category_slug]
 
+    unified_projects = []
+    for p in all_projects:
+        unified_projects.append({
+            'id': p.id,
+            'title': p.title,
+            'slug': p.slug,
+            'url': p.get_absolute_url(),
+            'image': p.get_image,
+            'location': p.location,
+            'area': f"{p.area_sqm} м²" if p.area_sqm else "",
+            'duration': p.duration,
+            'short_desc': p.short_description,
+            'scope': p.get_scope_list()[:3],
+            'category_name': p.category.name,
+            'category_slug': p.category.slug,
+        })
+
     categories = ProjectCategory.objects.all()
 
     context = {
         'projects': filtered_projects,
         'all_projects': all_projects,
         'flagship_categories': flagship_categories,
+        'unified_projects': unified_projects,
+        'unified_projects_json': json.dumps(unified_projects),
         'categories': categories,
         'current_category': category_slug,
     }
