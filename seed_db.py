@@ -21,7 +21,9 @@ else:
     print("Superuser already exists")
 
 # 2. Project Categories (Синхронизировано по требованию Натальи и Александра)
-cat_bars, _ = ProjectCategory.objects.get_or_create(name='Бары и рестораны', slug='bars-restaurants', defaults={'order': 1})
+cat_bars, _ = ProjectCategory.objects.get_or_create(slug='bars-restaurants', defaults={'name': 'Бары, рестораны и офисы', 'order': 1})
+cat_bars.name = 'Бары, рестораны и офисы'
+cat_bars.save()
 cat_hotels, _ = ProjectCategory.objects.get_or_create(name='Отели', slug='hotels', defaults={'order': 2})
 cat_residences, _ = ProjectCategory.objects.get_or_create(name='Частные резиденции', slug='residences', defaults={'order': 3})
 
@@ -505,16 +507,16 @@ cfg.portal3_link = '/gallery/'
 cfg.portal3_img_url = '/static/images/art_canvas.jpg'
 cfg.process_badge = 'Мастерская Golden Brush Studio'
 cfg.process_eyebrow = 'Процесс создания'
-cfg.process_title = 'Магия ручной работы и минеральных текстур'
-cfg.metric1_val = '15+'
+cfg.process_title = 'Мастерская и авторские техники'
+cfg.metric1_val = '25+'
 cfg.metric1_lbl = 'лет практики в декоре и росписи'
 cfg.metric2_val = '200+'
-cfg.metric2_lbl = 'авторских рецептур штукатурки'
+cfg.metric2_lbl = 'реализованных объектов'
 cfg.metric3_val = '100%'
 cfg.metric3_lbl = 'ручное нанесение мастерами'
 cfg.restoration_eyebrow = ''
 cfg.restoration_title = 'Реставрация'
-cfg.restoration_desc = 'Восстановление архитектурных элементов, лепного декора, позолоты и авторских поверхностей на объектах любого масштаба.'
+cfg.restoration_desc = 'Восстановление архитектурных элементов, лепного декора, мебели, позолоты и авторских поверхностей на объектах любого масштаба.'
 cfg.restoration_img_url = '/static/images/restoration_craft.jpg'
 cfg.calc_guarantee_text = 'Бесплатный выезд технолога с образцами по Москве и МО • Замер и точная смета'
 cfg.contact_phone = '+7 (495) 890-44-22'
