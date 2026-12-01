@@ -11,6 +11,45 @@
 })();
 
 document.addEventListener('DOMContentLoaded', function() {
+    initPriceHelpers();
+    initBulkPhotoPreview();
+});
+
+function initBulkPhotoPreview() {
+    const bulkInput = document.getElementById('id_extra_photos');
+    if (!bulkInput) return;
+
+    const previewBox = document.createElement('div');
+    previewBox.className = 'bulk-upload-preview';
+    bulkInput.parentNode.appendChild(previewBox);
+
+    bulkInput.addEventListener('change', function() {
+        previewBox.innerHTML = '';
+        const files = Array.from(bulkInput.files || []);
+        if (!files.length) return;
+
+        const status = document.createElement('div');
+        status.className = 'bulk-upload-status';
+        status.textContent = `Выбрано фотографий: ${files.length} — нажмите «Сохранить» для загрузки в галерею.`;
+        previewBox.appendChild(status);
+
+        files.forEach(file => {
+            if (!file.type.startsWith('image/')) return;
+            const img = document.createElement('img');
+            img.className = 'bulk-upload-thumb';
+            img.alt = file.name;
+            img.title = file.name;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+            previewBox.appendChild(img);
+        });
+    });
+}
+
+function initPriceHelpers() {
     const priceInput = document.getElementById('id_price');
     if (!priceInput) return;
 
@@ -84,4 +123,4 @@ document.addEventListener('DOMContentLoaded', function() {
     helperContainer.appendChild(hintSpan);
 
     priceInput.parentNode.appendChild(helperContainer);
-});
+}

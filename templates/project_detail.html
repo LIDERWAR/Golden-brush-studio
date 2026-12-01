@@ -13,8 +13,8 @@
 {% block content %}
 <section style="padding-top: 8rem; padding-bottom: 6rem; background-color: var(--bg-primary);">
     <div class="container" style="max-width: 1000px;">
-        <a href="/#cases" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-gold); font-size: 0.85rem; font-weight: 600; margin-bottom: 2rem;">
-            <i class="fas fa-arrow-left"></i> Назад к кейсам
+        <a href="{% url 'main:projects_list' %}" style="display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-bronze); font-size: 0.85rem; font-weight: 600; margin-bottom: 2rem;">
+            ← Назад к проектам
         </a>
 
         <div class="eyebrow">{{ project.category.name }} • {{ project.year }} год</div>
@@ -27,8 +27,44 @@
             <div><span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Заказчик:</span> <strong style="color: var(--accent-bronze); font-size: 1.1rem; display: block;">{{ project.client_name }}</strong></div>
         </div>
 
-        <div style="margin-bottom: 3rem; border-radius: var(--radius-lg); overflow: hidden;">
-            <img src="{{ project.image_url }}" alt="{{ project.title }}" style="width: 100%;">
+        <div style="margin-bottom: 3rem;">
+            <div style="position: relative; border-radius: var(--radius-lg); overflow: hidden; background: #0c0c0c; border: 1px solid var(--border-subtle);">
+                <img id="projectDetailMainImg" src="{{ project.get_image }}" alt="{{ project.title }}" style="width: 100%; max-height: 580px; object-fit: cover; display: block;">
+                <div id="projectDetailPhotoCaption" style="display: none; position: absolute; bottom: 1rem; left: 1rem; background: rgba(7, 23, 53, 0.82); color: #fff; font-size: 0.84rem; padding: 0.35rem 0.8rem; border-radius: 4px; backdrop-filter: blur(4px);"></div>
+            </div>
+
+            {% if project_photos|length > 1 %}
+            <div id="projectDetailThumbs" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.75rem; margin-top: 0.9rem;">
+                {% for ph in project_photos %}
+                <button type="button" class="detail-gallery-thumb{% if forloop.first %} active{% endif %}" data-url="{{ ph.url }}" data-caption="{{ ph.caption }}" style="padding: 0; border: 2px solid {% if forloop.first %}var(--accent-bronze){% else %}var(--border-subtle){% endif %}; border-radius: var(--radius-sm); overflow: hidden; height: 78px; cursor: pointer; background: #14161a; transition: border-color 0.2s ease, opacity 0.2s ease;">
+                    <img src="{{ ph.url }}" alt="{{ ph.caption|default:project.title }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                </button>
+                {% endfor %}
+            </div>
+            <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                const mainImg = document.getElementById('projectDetailMainImg');
+                const captionEl = document.getElementById('projectDetailPhotoCaption');
+                const thumbs = document.querySelectorAll('#projectDetailThumbs .detail-gallery-thumb');
+                if (!mainImg || !thumbs.length) return;
+                thumbs.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        mainImg.src = btn.dataset.url;
+                        const cap = btn.dataset.caption || '';
+                        if (captionEl) {
+                            captionEl.textContent = cap;
+                            captionEl.style.display = cap ? 'block' : 'none';
+                        }
+                        thumbs.forEach(t => {
+                            const isActive = t === btn;
+                            t.classList.toggle('active', isActive);
+                            t.style.borderColor = isActive ? 'var(--accent-bronze)' : 'var(--border-subtle)';
+                        });
+                    });
+                });
+            });
+            </script>
+            {% endif %}
         </div>
 
         <h3 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 1rem;">Задачи и архитектурная концепция</h3>

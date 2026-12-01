@@ -1,4 +1,5 @@
 from django.db import models
+from main.admin_utils import collect_entity_photos
 
 class ProjectCategory(models.Model):
     name = models.CharField('Название категории', max_length=100)
@@ -50,7 +51,39 @@ class Project(models.Model):
             return self.image.url
         return self.image_url
 
+    def get_photos(self):
+        """Returns cover image followed by all gallery photos for detail view."""
+        return collect_entity_photos(self.get_image, self.gallery_images.all())
+
     def get_absolute_url(self):
         from django.urls import reverse
         return reverse('main:project_detail', kwargs={'slug': self.slug})
+
+
+class ProjectImage(models.Model):
+    """Дополнительная фотография / ракурс объекта портфолио."""
+    project = models.ForeignKey(
+        Project,
+        on_delete=models.CASCADE,
+        related_name='gallery_images',
+        verbose_name='Проект'
+    )
+    image = models.ImageField('Фотография / ракурс объекта', upload_to='projects/gallery/', blank=True, null=True)
+    image_url = models.CharField('Резервный URL / путь к фото', max_length=255, blank=True, default='')
+    caption = models.CharField('Подпись к фото (ракурс / зона)', max_length=200, blank=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        verbose_name = 'Фотография проекта'
+        verbose_name_plural = 'Внутренняя галерея проекта (доп. фото)'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"Фото для: {self.project.title} ({self.caption or f'#{self.id}'})"
+
+    @property
+    def get_image(self):
+        if self.image:
+            return self.image.url
+        return self.image_url
 

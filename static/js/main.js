@@ -1277,3 +1277,69 @@ function initRestorationSlider() {
     startAutoScroll();
 }
 window.initRestorationSlider = initRestorationSlider;
+
+/**
+ * Shared lightbox photo gallery controller for project and artwork detail modals.
+ */
+window.renderModalPhotoGallery = function(els, photos, activeIdx, fallbackTitle, onSelectPhoto) {
+    const list = (Array.isArray(photos) && photos.length) ? photos : [];
+    const safeIdx = list.length ? ((activeIdx % list.length) + list.length) % list.length : 0;
+    const current = list[safeIdx] || { url: '', caption: '' };
+    const hasMulti = list.length > 1;
+
+    if (els.imgEl) {
+        els.imgEl.src = current.url || '';
+        els.imgEl.alt = current.caption || fallbackTitle || '';
+    }
+
+    if (els.captionWrap && els.captionText) {
+        if (current.caption) {
+            els.captionText.textContent = current.caption;
+            els.captionWrap.style.display = 'block';
+        } else {
+            els.captionWrap.style.display = 'none';
+        }
+    }
+
+    if (els.prevBtn) els.prevBtn.style.display = hasMulti ? 'flex' : 'none';
+    if (els.nextBtn) els.nextBtn.style.display = hasMulti ? 'flex' : 'none';
+
+    if (els.counterEl) {
+        if (hasMulti) {
+            els.counterEl.textContent = `${safeIdx + 1} / ${list.length}`;
+            els.counterEl.style.display = 'block';
+        } else {
+            els.counterEl.style.display = 'none';
+        }
+    }
+
+    if (els.thumbsEl) {
+        els.thumbsEl.innerHTML = '';
+        if (hasMulti) {
+            els.thumbsEl.classList.add('visible');
+            list.forEach((photo, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'modal-thumb-btn' + (idx === safeIdx ? ' active' : '');
+                btn.setAttribute('aria-label', photo.caption || `Фото ${idx + 1}`);
+                const img = document.createElement('img');
+                img.src = photo.url;
+                img.alt = photo.caption || `${fallbackTitle || ''} — ${idx + 1}`;
+                btn.appendChild(img);
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    onSelectPhoto(idx);
+                });
+                els.thumbsEl.appendChild(btn);
+            });
+            const activeThumb = els.thumbsEl.querySelector('.modal-thumb-btn.active');
+            if (activeThumb && typeof activeThumb.scrollIntoView === 'function') {
+                activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        } else {
+            els.thumbsEl.classList.remove('visible');
+        }
+    }
+
+    return safeIdx;
+};

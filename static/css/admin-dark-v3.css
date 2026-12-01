@@ -821,3 +821,49 @@ body.login-page {
     opacity: 1;
     text-decoration: underline !important;
 }
+
+/* ------------------------------------------------------------------------------
+   11. BULK MULTI-PHOTO UPLOADER PREVIEW (GB STUDIO ADMIN)
+   ------------------------------------------------------------------------------ */
+input#id_extra_photos {
+    display: block !important;
+    width: 100% !important;
+    max-width: 560px !important;
+    padding: 14px 16px !important;
+    background: rgba(197, 160, 89, 0.08) !important;
+    border: 1.5px dashed rgba(197, 160, 89, 0.55) !important;
+    border-radius: 8px !important;
+    color: #e6edf3 !important;
+    cursor: pointer !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+input#id_extra_photos:hover,
+input#id_extra_photos:focus {
+    border-color: #c5a059 !important;
+    background: rgba(197, 160, 89, 0.14) !important;
+}
+
+.bulk-upload-preview {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.bulk-upload-thumb {
+    width: 64px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid #c5a059;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.bulk-upload-status {
+    width: 100%;
+    font-size: 0.82rem;
+    color: #dfb279;
+    font-weight: 600;
+}

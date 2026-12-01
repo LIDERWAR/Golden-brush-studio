@@ -38,7 +38,12 @@ def index(request):
 def gallery_view(request):
     """Выделенная страница Арт-Галереи Александра Попыкина: 3 направления (Живопись и графика, Керамика, Арт-объекты)"""
     category_slug = request.GET.get('category', '').strip()
-    all_artworks = list(Artwork.objects.all().select_related('category').order_by('order', 'id'))
+    all_artworks = list(
+        Artwork.objects.all()
+        .select_related('category')
+        .prefetch_related('gallery_images')
+        .order_by('order', 'id')
+    )
     
     cat_keys = [
         ('paintings-graphics', 'Живопись и графика', 'Крупноформатная станковая живопись на льняных холстах и камерная графика тушью.'),
@@ -57,6 +62,7 @@ def gallery_view(request):
                     'title': a.title,
                     'slug': a.slug,
                     'image': a.get_image,
+                    'photos': a.get_photos(),
                     'year': f"{a.year} г.",
                     'medium': a.medium,
                     'dimensions': a.dimensions,
@@ -120,10 +126,34 @@ def journal_list(request):
     }
     return render(request, 'journal.html', context)
 
+def _serialize_project(p):
+    """Serializes Project and its gallery photos for showcase & modal JSON."""
+    return {
+        'id': p.id,
+        'title': p.title,
+        'slug': p.slug,
+        'url': p.get_absolute_url(),
+        'image': p.get_image,
+        'photos': p.get_photos(),
+        'location': p.location,
+        'area': f"{p.area_sqm} м²" if p.area_sqm else "",
+        'duration': p.duration,
+        'short_desc': p.short_description,
+        'scope': p.get_scope_list()[:3],
+        'category_name': p.category.name,
+        'category_slug': p.category.slug,
+    }
+
+
 def projects_list(request):
     """Раздел «Наши проекты»: флагманские направления (Бары, рестораны и офисы, Частные апартаменты) + единое окно слайд-шоу"""
     category_slug = request.GET.get('category', '').strip()
-    all_projects = list(Project.objects.all().select_related('category').order_by('order', 'id'))
+    all_projects = list(
+        Project.objects.all()
+        .select_related('category')
+        .prefetch_related('gallery_images')
+        .order_by('order', 'id')
+    )
     
     cat_keys = [
         ('bars-restaurants', 'Бары, рестораны и офисы', 'Культовые сетевые бары Coyote Ugly (4 заведения), ресторан «Горыныч», штаб-квартиры корпораций и концептуальные гастро-проекты.'),
@@ -134,21 +164,7 @@ def projects_list(request):
     for slug, title, desc in cat_keys:
         cat_projects = [p for p in all_projects if p.category.slug == slug]
         if cat_projects:
-            items_json = []
-            for p in cat_projects:
-                items_json.append({
-                    'id': p.id,
-                    'title': p.title,
-                    'slug': p.slug,
-                    'url': p.get_absolute_url(),
-                    'image': p.get_image,
-                    'location': p.location,
-                    'area': f"{p.area_sqm} м²" if p.area_sqm else "",
-                    'duration': p.duration,
-                    'short_desc': p.short_description,
-                    'scope': p.get_scope_list()[:3],
-                    'category_name': p.category.name,
-                })
+            items_json = [_serialize_project(p) for p in cat_projects]
             flagship_categories.append({
                 'slug': slug,
                 'name': title,
@@ -163,22 +179,7 @@ def projects_list(request):
     if category_slug:
         filtered_projects = [p for p in all_projects if p.category.slug == category_slug]
 
-    unified_projects = []
-    for p in all_projects:
-        unified_projects.append({
-            'id': p.id,
-            'title': p.title,
-            'slug': p.slug,
-            'url': p.get_absolute_url(),
-            'image': p.get_image,
-            'location': p.location,
-            'area': f"{p.area_sqm} м²" if p.area_sqm else "",
-            'duration': p.duration,
-            'short_desc': p.short_description,
-            'scope': p.get_scope_list()[:3],
-            'category_name': p.category.name,
-            'category_slug': p.category.slug,
-        })
+    unified_projects = [_serialize_project(p) for p in all_projects]
 
     categories = ProjectCategory.objects.all()
 
@@ -195,9 +196,13 @@ def projects_list(request):
 
 def project_detail(request, slug):
     """Детальная страница кейса / объекта"""
-    project = get_object_or_404(Project, slug=slug)
+    project = get_object_or_404(Project.objects.prefetch_related('gallery_images'), slug=slug)
     related_projects = Project.objects.exclude(id=project.id)[:3]
-    return render(request, 'project_detail.html', {'project': project, 'related_projects': related_projects})
+    return render(request, 'project_detail.html', {
+        'project': project,
+        'project_photos': project.get_photos(),
+        'related_projects': related_projects,
+    })
 
 def article_detail(request, slug):
     """Страница записи Журнала Мастерской / публикации"""

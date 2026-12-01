@@ -1,4 +1,5 @@
 from django.db import models
+from main.admin_utils import collect_entity_photos
 
 class ArtworkCategory(models.Model):
     name = models.CharField('Название направления', max_length=100)
@@ -68,6 +69,38 @@ class Artwork(models.Model):
     def save(self, *args, **kwargs):
         self.price = format_artwork_price(self.price)
         super().save(*args, **kwargs)
+
+    @property
+    def get_image(self):
+        if self.image:
+            return self.image.url
+        return self.image_url
+
+    def get_photos(self):
+        """Returns main artwork image followed by detail/interior photos."""
+        return collect_entity_photos(self.get_image, self.gallery_images.all())
+
+
+class ArtworkImage(models.Model):
+    """Дополнительное фото, деталь фактуры или вид в интерьере для произведения."""
+    artwork = models.ForeignKey(
+        Artwork,
+        on_delete=models.CASCADE,
+        related_name='gallery_images',
+        verbose_name='Произведение'
+    )
+    image = models.ImageField('Дополнительное фото / фрагмент', upload_to='artworks/gallery/', blank=True, null=True)
+    image_url = models.CharField('Резервный URL / путь к фото', max_length=255, blank=True, default='')
+    caption = models.CharField('Подпись (ракурс / фрагмент / в интерьере)', max_length=200, blank=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+
+    class Meta:
+        verbose_name = 'Доп. фото произведения'
+        verbose_name_plural = 'Дополнительные ракурсы и детали работы'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"Ракурс для: «{self.artwork.title}» ({self.caption or f'#{self.id}'})"
 
     @property
     def get_image(self):
