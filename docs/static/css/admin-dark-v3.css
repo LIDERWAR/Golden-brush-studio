@@ -552,6 +552,13 @@ select.form-control {
     font-size: 0.925rem !important;
 }
 
+.input-group > input.form-control,
+.input-group > select.form-control {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
+}
+
 .vLargeTextField,
 textarea.form-control {
     width: 100% !important;
@@ -741,6 +748,9 @@ body.login-page {
 }
 
 .login-box .input-group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
     background: #0e1013 !important;
     border: 1px solid #282d37 !important;
     border-radius: 8px !important;
@@ -754,12 +764,25 @@ body.login-page {
     box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.15) !important;
 }
 
+.login-box .input-group > input.form-control,
 .login-box .form-control {
+    flex: 1 1 auto !important;
+    width: 1% !important;
+    min-width: 0 !important;
     background: transparent !important;
     border: none !important;
+    border-radius: 0 !important;
     color: #ffffff !important;
     font-size: 0.95rem !important;
-    padding: 0.75rem 1rem !important;
+    padding: 0.78rem 1rem !important;
+    box-shadow: none !important;
+}
+
+.login-box .input-group > input.form-control:-webkit-autofill,
+.login-box .input-group > input.form-control:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #0e1013 inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
 }
 
 .login-box .form-control::placeholder {
@@ -769,13 +792,20 @@ body.login-page {
 .login-box .form-control:focus {
     box-shadow: none !important;
     outline: none !important;
+    background: transparent !important;
 }
 
+.login-box .input-group > .input-group-text,
 .login-box .input-group-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: 44px !important;
     background: transparent !important;
     border: none !important;
     color: #c5a059 !important;
-    padding: 0.75rem 1rem !important;
+    padding: 0 !important;
 }
 
 .login-box .btn-primary {
