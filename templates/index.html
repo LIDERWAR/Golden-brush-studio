@@ -64,12 +64,14 @@
     <div class="container">
         <div class="process-card-wrap">
             <div class="process-media-col" style="background-image: url('/static/images/fresco_texture.jpg');">
+                <video id="processPreviewVideo" class="process-preview-video" muted playsinline preload="metadata"></video>
                 <div class="process-overlay"></div>
+                <span id="processVideoCounter" class="process-video-counter"></span>
                 <button type="button" class="btn-play-video" id="btnPlayProcessVideo" aria-label="Смотреть процесс работы в мастерской">
                     <i class="fas fa-play"></i>
                 </button>
                 <div class="video-caption-chip">
-                    <span>{{ home_config.process_badge|default:'Мастерская Golden Brush Studio' }}</span>
+                    <span id="processVideoBadgeText">{{ home_config.process_badge|default:'Мастерская Golden Brush Studio' }}</span>
                 </div>
             </div>
             <div class="process-text-col">
@@ -92,6 +94,7 @@
                 </div>
             </div>
         </div>
+        <script type="application/json" id="workshopVideosData">{{ workshop_videos_json|default:'[]'|safe }}</script>
     </div>
 </section>
 

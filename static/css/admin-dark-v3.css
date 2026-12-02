@@ -855,7 +855,8 @@ body.login-page {
 /* ------------------------------------------------------------------------------
    11. BULK MULTI-PHOTO UPLOADER PREVIEW (GB STUDIO ADMIN)
    ------------------------------------------------------------------------------ */
-input#id_extra_photos {
+input#id_extra_photos,
+input#id_extra_videos {
     display: block !important;
     width: 100% !important;
     max-width: 560px !important;
@@ -869,7 +870,9 @@ input#id_extra_photos {
 }
 
 input#id_extra_photos:hover,
-input#id_extra_photos:focus {
+input#id_extra_photos:focus,
+input#id_extra_videos:hover,
+input#id_extra_videos:focus {
     border-color: #c5a059 !important;
     background: rgba(197, 160, 89, 0.14) !important;
 }

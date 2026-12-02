@@ -22,6 +22,7 @@ def index(request):
     materials = DecorativeMaterial.objects.filter(is_active=True, show_in_calculator=True).order_by('order', 'id')
     partners = Partner.objects.filter(is_active=True).order_by('order', 'id')
     home_config = HomePageConfig.get_solo()
+    workshop_videos = home_config.get_active_videos()
     
     context = {
         'projects': projects,
@@ -32,6 +33,8 @@ def index(request):
         'materials': materials,
         'partners': partners,
         'home_config': home_config,
+        'workshop_videos': workshop_videos,
+        'workshop_videos_json': json.dumps(workshop_videos),
     }
     return render(request, 'index.html', context)
 

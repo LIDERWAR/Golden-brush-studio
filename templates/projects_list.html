@@ -197,288 +197,63 @@
 <!-- Interactive Unified Showcase Slider (3s timer) & Modal Script -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Setup Unified Showcase with 3s Auto-advance & Modal
-    const jsonEl = document.getElementById('unifiedProjectsData');
-    if (!jsonEl) return;
+    if (typeof window.initUnifiedShowcaseModal !== 'function') return;
 
-    let projects = [];
-    try {
-        projects = JSON.parse(jsonEl.textContent.trim());
-    } catch (e) {
-        console.error('Failed to parse unified projects data', e);
-        return;
-    }
-    if (!projects || projects.length === 0) return;
-
-    let currentIndex = 0;
-    const showcaseImg = document.getElementById('showcaseImg');
-    const showcaseCounter = document.getElementById('showcaseCounter');
-    const showcaseCategory = document.getElementById('showcaseCategory');
-    const showcaseTitle = document.getElementById('showcaseTitle');
-    const showcaseScope = document.getElementById('showcaseScope');
-    const showcaseMeta = document.getElementById('showcaseMeta');
-    const showcaseCaseLink = document.getElementById('showcaseCaseLink');
-    const showcasePrevBtn = document.getElementById('showcasePrevBtn');
-    const showcaseNextBtn = document.getElementById('showcaseNextBtn');
-    const showcaseFrame = document.getElementById('showcaseFrame');
-    const showcaseOpenModalBtn = document.getElementById('showcaseOpenModalBtn');
-    const expandHintBadge = document.getElementById('expandHintBadge');
-
-    // Modal elements
-    const modal = document.getElementById('projectModal23');
-    const modalCloseBtn = document.getElementById('modalCloseBtn');
-    const modalImg = document.getElementById('modalImg');
     const modalTitle = document.getElementById('modalTitle');
     const modalCategory = document.getElementById('modalCategory');
     const modalMeta = document.getElementById('modalMeta');
     const modalDesc = document.getElementById('modalDesc');
-    const modalScope = document.getElementById('modalScope');
-    const modalCounter = document.getElementById('modalCounter');
     const modalDetailLink = document.getElementById('modalDetailLink');
-    const modalPrevBtn = document.getElementById('modalPrevBtn');
-    const modalNextBtn = document.getElementById('modalNextBtn');
-    const modalThumbs = document.getElementById('modalThumbs');
-    const modalPhotoCaption = document.getElementById('modalPhotoCaption');
-    const modalPhotoCaptionText = document.getElementById('modalPhotoCaptionText');
-    const modalProjectSwitcher = document.getElementById('modalProjectSwitcher');
-    const modalProjectIdx = document.getElementById('modalProjectIdx');
-    const modalSwitchPrevBtn = document.getElementById('modalSwitchPrevBtn');
-    const modalSwitchNextBtn = document.getElementById('modalSwitchNextBtn');
+    const modalScope = document.getElementById('modalScope');
 
-    let activeModalIndex = 0;
-    let activePhotoIndex = 0;
-
-    function getProjectPhotos(project) {
-        if (project && Array.isArray(project.photos) && project.photos.length) {
-            return project.photos;
-        }
-        return project && project.image ? [{ url: project.image, caption: '' }] : [];
-    }
-
-    function updateShowcaseDisplay(idx) {
-        currentIndex = (idx + projects.length) % projects.length;
-        const p = projects[currentIndex];
-        const photos = getProjectPhotos(p);
-
-        if (showcaseImg) {
-            showcaseImg.style.opacity = '0.35';
-            setTimeout(() => {
-                showcaseImg.src = p.image;
-                showcaseImg.alt = p.title;
-                showcaseImg.style.opacity = '1';
-            }, 120);
-        }
-
-        if (showcaseCounter) showcaseCounter.textContent = `${currentIndex + 1} / ${projects.length}`;
-        if (showcaseCategory) showcaseCategory.textContent = p.category_name;
-        if (showcaseTitle) showcaseTitle.textContent = p.title;
-        if (showcaseScope) {
-            showcaseScope.textContent = (p.scope && p.scope.length) ? p.scope.join(' • ') : '';
-        }
-        if (showcaseMeta) {
-            const metaParts = [p.location, p.area, p.duration].filter(Boolean);
-            showcaseMeta.textContent = metaParts.join(' • ');
-        }
-        if (expandHintBadge) {
-            expandHintBadge.textContent = photos.length > 1
-                ? `Рассмотреть детально (${photos.length} фото)`
-                : 'Рассмотреть детально';
-        }
-        if (showcaseCaseLink) showcaseCaseLink.href = p.url;
-    }
-
-    function scrollNext() {
-        updateShowcaseDisplay(currentIndex + 1);
-    }
-
-    function scrollPrev() {
-        updateShowcaseDisplay(currentIndex - 1);
-    }
-
-    if (showcasePrevBtn) {
-        showcasePrevBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            scrollPrev();
-            resetAutoTimer();
-        });
-    }
-
-    if (showcaseNextBtn) {
-        showcaseNextBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            scrollNext();
-            resetAutoTimer();
-        });
-    }
-
-    // Auto-advance every 3 seconds (Client Requirement Audio 4)
-    let autoTimer = null;
-    function startAutoTimer() {
-        stopAutoTimer();
-        autoTimer = setInterval(scrollNext, 3000);
-    }
-    function stopAutoTimer() {
-        if (autoTimer) {
-            clearInterval(autoTimer);
-            autoTimer = null;
-        }
-    }
-    function resetAutoTimer() {
-        stopAutoTimer();
-        startAutoTimer();
-    }
-
-    if (showcaseFrame) {
-        showcaseFrame.addEventListener('mouseenter', stopAutoTimer);
-        showcaseFrame.addEventListener('mouseleave', startAutoTimer);
-        showcaseFrame.addEventListener('touchstart', stopAutoTimer, { passive: true });
-        showcaseFrame.addEventListener('touchend', () => {
-            setTimeout(startAutoTimer, 2000);
-        }, { passive: true });
-
-        showcaseFrame.addEventListener('click', (e) => {
-            if (e.target.closest('.slide-nav-btn')) return;
-            openModal(currentIndex);
-        });
-    }
-
-    if (showcaseOpenModalBtn) {
-        showcaseOpenModalBtn.addEventListener('click', () => {
-            openModal(currentIndex);
-        });
-    }
-
-    // Start auto loop
-    startAutoTimer();
-
-    // 2. Modal Functions (Deep inspection of project photos)
-    function openModal(index) {
-        stopAutoTimer();
-        activeModalIndex = index;
-        activePhotoIndex = 0;
-        renderModal();
-        if (modal) {
-            modal.style.display = 'flex';
-            document.body.style.overflow = 'hidden';
-        }
-    }
-
-    function renderModalPhotos() {
-        const p = projects[activeModalIndex];
-        const photos = getProjectPhotos(p);
-        if (typeof window.renderModalPhotoGallery === 'function') {
-            activePhotoIndex = window.renderModalPhotoGallery(
-                {
-                    imgEl: modalImg,
-                    captionWrap: modalPhotoCaption,
-                    captionText: modalPhotoCaptionText,
-                    counterEl: modalCounter,
-                    prevBtn: modalPrevBtn,
-                    nextBtn: modalNextBtn,
-                    thumbsEl: modalThumbs,
-                },
-                photos,
-                activePhotoIndex,
-                p.title,
-                (selectedIdx) => {
-                    activePhotoIndex = selectedIdx;
-                    renderModalPhotos();
+    window.initUnifiedShowcaseModal({
+        dataId: 'unifiedProjectsData',
+        itemLabel: 'Проект',
+        showcaseImgId: 'showcaseImg',
+        showcaseCounterId: 'showcaseCounter',
+        showcaseCategoryId: 'showcaseCategory',
+        showcaseTitleId: 'showcaseTitle',
+        showcaseDescId: 'showcaseScope',
+        showcaseMetaId: 'showcaseMeta',
+        showcaseLinkId: 'showcaseCaseLink',
+        showcasePrevBtnId: 'showcasePrevBtn',
+        showcaseNextBtnId: 'showcaseNextBtn',
+        showcaseFrameId: 'showcaseFrame',
+        showcaseOpenModalBtnId: 'showcaseOpenModalBtn',
+        expandHintBadgeId: 'expandHintBadge',
+        modalId: 'projectModal23',
+        modalCloseBtnId: 'modalCloseBtn',
+        modalImgId: 'modalImg',
+        modalCounterId: 'modalCounter',
+        modalPrevBtnId: 'modalPrevBtn',
+        modalNextBtnId: 'modalNextBtn',
+        modalThumbsId: 'modalThumbs',
+        modalPhotoCaptionId: 'modalPhotoCaption',
+        modalPhotoCaptionTextId: 'modalPhotoCaptionText',
+        modalItemSwitcherId: 'modalProjectSwitcher',
+        modalItemIdxId: 'modalProjectIdx',
+        modalSwitchPrevBtnId: 'modalSwitchPrevBtn',
+        modalSwitchNextBtnId: 'modalSwitchNextBtn',
+        formatShowcaseDesc: (p) => (p.scope && p.scope.length) ? p.scope.join(' • ') : '',
+        formatShowcaseMeta: (p) => [p.location, p.area, p.duration].filter(Boolean).join(' • '),
+        renderModalDetails: (p) => {
+            if (modalTitle) modalTitle.textContent = p.title || '';
+            if (modalCategory) modalCategory.textContent = p.category_name || '';
+            if (modalMeta) modalMeta.textContent = [p.location, p.area, p.duration].filter(Boolean).join(' • ');
+            if (modalDesc) modalDesc.textContent = p.short_desc || '';
+            if (modalDetailLink && p.url) modalDetailLink.href = p.url;
+            if (modalScope) {
+                modalScope.innerHTML = '';
+                if (p.scope && p.scope.length) {
+                    p.scope.forEach(sc => {
+                        const span = document.createElement('span');
+                        span.style.cssText = 'font-size: 0.75rem; padding: 0.25rem 0.6rem; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-main);';
+                        span.textContent = sc;
+                        modalScope.appendChild(span);
+                    });
                 }
-            );
-        } else if (modalImg && photos[0]) {
-            modalImg.src = photos[0].url;
-            modalImg.alt = p.title;
-        }
-    }
-
-    function renderModal() {
-        if (!projects || projects.length === 0) return;
-        const p = projects[activeModalIndex];
-        renderModalPhotos();
-
-        if (modalTitle) modalTitle.textContent = p.title;
-        if (modalCategory) modalCategory.textContent = p.category_name;
-        if (modalMeta) {
-            const parts = [p.location, p.area, p.duration].filter(Boolean);
-            modalMeta.textContent = parts.join(' • ');
-        }
-        if (modalDesc) modalDesc.textContent = p.short_desc;
-        if (modalDetailLink) modalDetailLink.href = p.url;
-
-        if (modalProjectSwitcher && modalProjectIdx) {
-            if (projects.length > 1) {
-                modalProjectSwitcher.classList.add('visible');
-                modalProjectIdx.textContent = `Проект ${activeModalIndex + 1} / ${projects.length}`;
-            } else {
-                modalProjectSwitcher.classList.remove('visible');
             }
-        }
-
-        // Render scope tags
-        if (modalScope) {
-            modalScope.innerHTML = '';
-            if (p.scope && p.scope.length) {
-                p.scope.forEach(sc => {
-                    const span = document.createElement('span');
-                    span.style.cssText = 'font-size: 0.75rem; padding: 0.25rem 0.6rem; background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: 4px; color: var(--text-main);';
-                    span.textContent = sc;
-                    modalScope.appendChild(span);
-                });
-            }
-        }
-    }
-
-    if (modalPrevBtn) {
-        modalPrevBtn.addEventListener('click', () => {
-            activePhotoIndex -= 1;
-            renderModalPhotos();
-        });
-    }
-    if (modalNextBtn) {
-        modalNextBtn.addEventListener('click', () => {
-            activePhotoIndex += 1;
-            renderModalPhotos();
-        });
-    }
-
-    if (modalSwitchPrevBtn) {
-        modalSwitchPrevBtn.addEventListener('click', () => {
-            activeModalIndex = (activeModalIndex - 1 + projects.length) % projects.length;
-            activePhotoIndex = 0;
-            renderModal();
-        });
-    }
-    if (modalSwitchNextBtn) {
-        modalSwitchNextBtn.addEventListener('click', () => {
-            activeModalIndex = (activeModalIndex + 1) % projects.length;
-            activePhotoIndex = 0;
-            renderModal();
-        });
-    }
-
-    function closeModal() {
-        if (modal) modal.style.display = 'none';
-        document.body.style.overflow = '';
-        startAutoTimer();
-    }
-
-    if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);
-    if (modal) {
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-    }
-    document.addEventListener('keydown', (e) => {
-        if (!modal || modal.style.display !== 'flex') return;
-        if (e.key === 'Escape') {
-            closeModal();
-        } else if (e.key === 'ArrowLeft') {
-            activePhotoIndex -= 1;
-            renderModalPhotos();
-        } else if (e.key === 'ArrowRight') {
-            activePhotoIndex += 1;
-            renderModalPhotos();
-        }
+        },
     });
 });
 </script>

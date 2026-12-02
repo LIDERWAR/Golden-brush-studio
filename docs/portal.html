@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="kf9Hr43BjStFb6LqFT54E8aM6MBYxN9TLMx5dbCNNysMxoyeNORT9uMGL4Jj7atg">
+    <meta name="csrf-token" content="PONuaOCOFlkBrkuFtH8Hw2fNBSK2ctPzaOOyKOqabSQkLrrNvdRGWilRCPZ3KWvA">
     <title>Личный кабинет: Пентхаус на Патриарших прудах, 240 м² — Golden Brush Studio</title>
     <meta name="description" content="Цифровой кабинет заказчика Golden Brush Studio: накопительная система скидок, контроль стадий работ, бэкстейдж мастерской, сметы и проектная документация.">
     <meta name="robots" content="noindex, nofollow">
@@ -949,13 +949,28 @@
 
     <!-- Video Reel Modal -->
     <div class="modal-backdrop" id="videoModal">
-        <div class="modal-box" style="max-width: 860px; padding: 1.5rem; background: #000;">
-            <button class="modal-close">&times;</button>
-            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm);">
-                <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div class="modal-box" style="max-width: 860px; padding: 2.5rem 1.5rem 1.35rem; background: #0a0c10; border-color: rgba(255,255,255,0.12); color: #ffffff;">
+            <button type="button" class="modal-close" aria-label="Закрыть видео" style="top: 0.65rem; right: 0.9rem; color: rgba(255,255,255,0.85);">&times;</button>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm); background: #000000;">
+                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none;"></video>
+                <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0; display: none;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                <div id="videoEmptyState" style="position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; background: #0d121c; color: rgba(255,255,255,0.82);">
+                    <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.45rem;">Видеоматериалы мастерской обновляются</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.58); max-width: 420px; line-height: 1.5;">
+                        Скоро здесь появятся короткие ролики процесса нанесения фактур, художественной росписи и работы с золочением.
+                    </div>
+                </div>
             </div>
-            <div style="margin-top: 1rem; text-align: center;">
-                <p style="font-size: 0.95rem; color: var(--text-main);">Процесс создания авторских минеральных фактур и полотен в мастерской Golden Brush Studio</p>
+            <div style="margin-top: 0.95rem; text-align: center;">
+                <p id="videoModalTitle" style="font-size: 0.95rem; color: rgba(255,255,255,0.92); margin: 0;">Процесс создания авторских минеральных фактур и полотен в мастерской Golden Brush Studio</p>
+            </div>
+            <div id="videoPlaylistBar" class="video-playlist-bar">
+                <span id="videoModalCounter" style="font-size: 0.8rem; color: rgba(255,255,255,0.72); font-weight: 600;"></span>
+                <div id="videoPlaylistPills" class="video-playlist-pills"></div>
+                <div class="video-playlist-controls">
+                    <button type="button" id="videoPrevClipBtn" class="video-playlist-nav-btn" aria-label="Предыдущий ролик">‹</button>
+                    <button type="button" id="videoNextClipBtn" class="video-playlist-nav-btn" aria-label="Следующий ролик">›</button>
+                </div>
             </div>
         </div>
     </div>

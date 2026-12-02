@@ -1,5 +1,6 @@
 from django.db import models
 from django.urls import reverse
+from main.admin_utils import collect_entity_photos
 
 class MaterialCategory(models.Model):
     name = models.CharField('Название направления', max_length=150)
@@ -122,6 +123,10 @@ class DecorativeMaterial(models.Model):
             return self.image.url
         return self.image_url
 
+    def get_photos(self):
+        """Returns cover sample image followed by all gallery photos for modal & detail view."""
+        return collect_entity_photos(self.display_image, self.gallery_images.all())
+
     def get_absolute_url(self):
         return reverse('materials:detail', kwargs={'slug': self.slug})
 
@@ -144,3 +149,9 @@ class MaterialSampleImage(models.Model):
 
     def __str__(self):
         return f"Образец: {self.material.name} ({self.title or 'без подписи'})"
+
+    @property
+    def get_image(self):
+        if self.image:
+            return self.image.url
+        return ''

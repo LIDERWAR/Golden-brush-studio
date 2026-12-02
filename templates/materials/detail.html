@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ material.name }} — Декоративные минеральные покрытия GB STUDIO{% endblock %}
-{% block meta_desc %}{{ material.short_desc }} Авторское нанесение мастерами студии под надзором Александра Попыкина. Расчет сметы от {{ material.formatted_price }}/м².{% endblock %}
+{% block title %}{{ material.name }} — Декоративные покрытия Golden Brush Studio{% endblock %}
+{% block meta_desc %}{{ material.short_desc }} Авторское нанесение мастерами студии под надзором Александра Попыкина. Индивидуальный расчёт стоимости и разработка выкрасов.{% endblock %}
 
 {% block content %}
 <div class="material-detail-page" style="padding-top: 8rem; padding-bottom: 6rem; background-color: var(--bg-primary);">
@@ -22,7 +22,7 @@
             <!-- Media Column -->
             <div>
                 <div style="background: #16181d; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-subtle); position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
-                    <img src="{{ material.display_image }}" alt="{{ material.name }}" style="width: 100%; height: auto; min-height: 400px; max-height: 540px; object-fit: cover; display: block;">
+                    <img id="materialDetailMainImg" src="{{ material.display_image }}" alt="{{ material.name }}" style="width: 100%; height: auto; min-height: 400px; max-height: 540px; object-fit: cover; display: block;">
                     {% if material.badge %}
                     <div style="position: absolute; top: 1.25rem; left: 1.25rem; background: rgba(20, 22, 26, 0.85); backdrop-filter: blur(8px); color: var(--accent-bronze); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.4rem 1rem; border-radius: 4px; border: 1px solid rgba(197, 160, 89, 0.3);">
                         {{ material.badge }}
@@ -30,14 +30,31 @@
                     {% endif %}
                 </div>
 
-                {% if material.gallery_images.all %}
-                <div class="material-thumbs-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); gap: 0.75rem; margin-top: 1rem;">
-                    {% for img in material.gallery_images.all %}
-                    <div style="border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-subtle); height: 80px;">
-                        <img src="{{ img.image.url }}" alt="{{ img.title }}" style="width: 100%; height: 100%; object-fit: cover;">
-                    </div>
+                {% if material_photos|length > 1 %}
+                <div id="materialDetailThumbs" class="material-thumbs-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 0.75rem; margin-top: 1rem;">
+                    {% for ph in material_photos %}
+                    <button type="button" class="detail-gallery-thumb{% if forloop.first %} active{% endif %}" data-url="{{ ph.url }}" style="padding: 0; border-radius: var(--radius-md); overflow: hidden; border: 2px solid {% if forloop.first %}var(--accent-bronze){% else %}var(--border-subtle){% endif %}; height: 78px; cursor: pointer; background: #16181d;">
+                        <img src="{{ ph.url }}" alt="{{ ph.caption|default:material.name }}" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                    </button>
                     {% endfor %}
                 </div>
+                <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    const mainImg = document.getElementById('materialDetailMainImg');
+                    const thumbs = document.querySelectorAll('#materialDetailThumbs .detail-gallery-thumb');
+                    if (!mainImg || !thumbs.length) return;
+                    thumbs.forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            mainImg.src = btn.dataset.url;
+                            thumbs.forEach(t => {
+                                const isActive = t === btn;
+                                t.classList.toggle('active', isActive);
+                                t.style.borderColor = isActive ? 'var(--accent-bronze)' : 'var(--border-subtle)';
+                            });
+                        });
+                    });
+                });
+                </script>
                 {% endif %}
             </div>
 
@@ -50,16 +67,13 @@
                     {{ material.name }}
                 </h1>
                 
-                <!-- Price Box -->
-                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 2rem;">
-                    <div style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.35rem;">
-                        Базовая сметная стоимость под ключ
+                <!-- Individual Calculation Note (No Fixed Prices) -->
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem 1.5rem; margin-bottom: 2rem;">
+                    <div style="font-size: 0.8rem; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 0.4rem;">
+                        Индивидуальный расчёт
                     </div>
-                    <div style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--accent-bronze); font-weight: 600; line-height: 1.1; margin-bottom: 0.5rem;">
-                        от {{ material.formatted_price }} <span style="font-size: 1rem; font-family: var(--font-main); color: var(--text-muted); font-weight: 400;">/ м² стены</span>
-                    </div>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0; line-height: 1.5;">
-                        Включает сертифицированный минеральный состав, точную колеровку по каталогам NCS/RAL и ручное нанесение мастерами студии. Фиксируется договором.
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.55;">
+                        Стоимость материалов, колеровки и ручного нанесения рассчитывается индивидуально под объём помещения, подготовку стен и выбранную фактуру.
                     </p>
                 </div>
 
@@ -69,9 +83,9 @@
 
                 <!-- Actions -->
                 <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;">
-                    <a href="/#calculator" class="btn btn-primary" style="padding: 0.85rem 1.75rem;">
-                        Рассчитать в калькуляторе
-                    </a>
+                    <button type="button" class="btn btn-primary btn-open-contact" style="padding: 0.85rem 1.75rem;">
+                        Обсудить проект и расчёт
+                    </button>
                     <button type="button" class="btn btn-secondary btn-open-samplebox" style="padding: 0.85rem 1.75rem;">
                         Заказать выкрас этого покрытия
                     </button>
@@ -145,14 +159,11 @@
                         <img src="{{ rel.display_image }}" alt="{{ rel.name }}" style="width: 100%; height: 100%; object-fit: cover;">
                     </a>
                     <div style="padding: 1.25rem;">
-                        <h4 style="font-family: var(--font-heading); font-size: 1.15rem; margin: 0 0 0.5rem;">
+                        <h4 style="font-family: var(--font-heading); font-size: 1.15rem; margin: 0 0 0.75rem;">
                             <a href="{{ rel.get_absolute_url }}" style="color: var(--text-main); text-decoration: none;">{{ rel.name }}</a>
                         </h4>
-                        <div style="font-size: 1.1rem; color: var(--accent-bronze); font-weight: 600; margin-bottom: 0.75rem;">
-                            от {{ rel.formatted_price }} / м²
-                        </div>
                         <a href="{{ rel.get_absolute_url }}" class="btn btn-secondary" style="font-size: 0.8rem; width: 100%; text-align: center; display: block; box-sizing: border-box;">
-                            Смотреть технологию
+                            Смотреть фактуру
                         </a>
                     </div>
                 </div>

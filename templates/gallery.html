@@ -136,6 +136,10 @@
                     </div>
 
                     <div id="artModalThumbs" class="modal-thumbs-strip" aria-label="Ракурсы произведения"></div>
+                    <div id="artModalCategoryWrap" class="modal-category-thumbs-wrap">
+                        <div id="artModalCategoryLabel" class="modal-category-thumbs-label"></div>
+                        <div id="artModalCategoryThumbs" class="modal-category-thumbs-strip" aria-label="Все работы раздела"></div>
+                    </div>
                 </div>
 
                 <!-- Modal Information & Curator note -->
@@ -245,10 +249,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalWorkIdx = document.getElementById('artModalWorkIdx');
     const modalSwitchPrevBtn = document.getElementById('artModalSwitchPrevBtn');
     const modalSwitchNextBtn = document.getElementById('artModalSwitchNextBtn');
+    const modalCategoryWrap = document.getElementById('artModalCategoryWrap');
+    const modalCategoryLabel = document.getElementById('artModalCategoryLabel');
+    const modalCategoryThumbs = document.getElementById('artModalCategoryThumbs');
 
     let activeCategoryArtworks = [];
     let activeModalIndex = 0;
     let activeArtPhotoIndex = 0;
+    const cardTimers = [];
 
     function getArtworkPhotos(art) {
         if (art && Array.isArray(art.photos) && art.photos.length) {
@@ -257,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return art && art.image ? [{ url: art.image, caption: '' }] : [];
     }
 
-    cards.forEach(card => {
+    cards.forEach((card, cardIdx) => {
         const jsonEl = card.querySelector('.folder-data-json');
         if (!jsonEl) return;
         let artworks = [];
@@ -306,20 +314,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        let cardTimer = null;
+        function stopCardTimer() {
+            if (cardTimer) {
+                clearInterval(cardTimer);
+                cardTimer = null;
+            }
+        }
+        function startCardTimer() {
+            stopCardTimer();
+            if (artworks.length > 1 && (!modal || modal.style.display !== 'flex')) {
+                cardTimer = setInterval(() => updateCardDisplay(currentIndex + 1), 3500);
+            }
+        }
+        cardTimers.push({ start: startCardTimer, stop: stopCardTimer });
+
         if (prevBtn) {
             prevBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 updateCardDisplay(currentIndex - 1);
+                startCardTimer();
             });
         }
         if (nextBtn) {
             nextBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 updateCardDisplay(currentIndex + 1);
+                startCardTimer();
             });
         }
 
+        card.addEventListener('mouseenter', stopCardTimer);
+        card.addEventListener('mouseleave', startCardTimer);
+        card.addEventListener('touchstart', stopCardTimer, { passive: true });
+        card.addEventListener('touchend', () => setTimeout(startCardTimer, 2000), { passive: true });
+        setTimeout(startCardTimer, cardIdx * 650);
+
         function openModalForThisCard() {
+            cardTimers.forEach(t => t.stop());
             activeCategoryArtworks = artworks;
             activeModalIndex = currentIndex;
             activeArtPhotoIndex = 0;
@@ -398,6 +430,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 modalWorkSwitcher.classList.remove('visible');
             }
         }
+
+        if (modalCategoryWrap && modalCategoryThumbs && typeof window.renderModalSiblingStrip === 'function') {
+            window.renderModalSiblingStrip({
+                wrapEl: modalCategoryWrap,
+                labelEl: modalCategoryLabel,
+                stripEl: modalCategoryThumbs,
+                labelText: `Все работы: ${a.category_name} (${activeCategoryArtworks.length})`,
+                entries: activeCategoryArtworks.map((item, idx) => ({ item, index: idx })),
+                activeItemIdx: activeModalIndex,
+                onSelect: (targetIdx) => {
+                    activeModalIndex = targetIdx;
+                    activeArtPhotoIndex = 0;
+                    renderModal();
+                },
+            });
+        }
     }
 
     if (modalPrevBtn) {
@@ -431,6 +479,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeModal() {
         modal.style.display = 'none';
         document.body.style.overflow = '';
+        cardTimers.forEach(t => t.start());
     }
 
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);

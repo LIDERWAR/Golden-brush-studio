@@ -13,7 +13,36 @@
 document.addEventListener('DOMContentLoaded', function() {
     initPriceHelpers();
     initBulkPhotoPreview();
+    initBulkVideoPreview();
 });
+
+function initBulkVideoPreview() {
+    const videoInput = document.getElementById('id_extra_videos');
+    if (!videoInput) return;
+
+    const previewBox = document.createElement('div');
+    previewBox.className = 'bulk-upload-preview';
+    videoInput.parentNode.appendChild(previewBox);
+
+    videoInput.addEventListener('change', function() {
+        previewBox.innerHTML = '';
+        const files = Array.from(videoInput.files || []);
+        if (!files.length) return;
+
+        const status = document.createElement('div');
+        status.className = 'bulk-upload-status';
+        status.textContent = `Выбрано видеороликов: ${files.length} — нажмите «Сохранить» для загрузки в блок мастерской.`;
+        previewBox.appendChild(status);
+
+        files.forEach(file => {
+            const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+            const chip = document.createElement('div');
+            chip.style.cssText = 'padding: 6px 10px; border-radius: 5px; font-size: 0.78rem; background: rgba(255,255,255,0.06); border: 1px solid ' + (file.size > 50 * 1024 * 1024 ? '#ef4444' : '#c5a059') + '; color: #e4e7eb;';
+            chip.textContent = `${file.name} (${sizeMb} МБ)` + (file.size > 50 * 1024 * 1024 ? ' — превышает 50 МБ!' : '');
+            previewBox.appendChild(chip);
+        });
+    });
+}
 
 function initBulkPhotoPreview() {
     const bulkInput = document.getElementById('id_extra_photos');

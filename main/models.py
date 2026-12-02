@@ -1,5 +1,7 @@
+import os
 from django.db import models
 from django.core.validators import RegexValidator
+from main.admin_utils import ALLOWED_VIDEO_EXTENSIONS, validate_video_upload
 
 metrika_validator = RegexValidator(
     regex=r'^\d{5,15}$',
@@ -178,3 +180,84 @@ class HomePageConfig(models.Model):
         if not obj:
             obj = cls.objects.create()
         return obj
+
+    def get_active_videos(self):
+        """Returns serialized workshop video clips (with legacy process_video_url fallback)."""
+        items = []
+        for vid in self.videos.filter(is_active=True).order_by('order', 'id'):
+            src = vid.get_video_src
+            if not src:
+                continue
+            items.append({
+                'id': vid.id,
+                'title': vid.title or 'Мастерская Golden Brush Studio',
+                'src': src,
+                'poster': vid.poster.url if vid.poster else '/static/images/fresco_texture.jpg',
+                'is_direct': vid.is_direct_video,
+            })
+        if not items and self.process_video_url:
+            src = self.process_video_url.strip()
+            ext = os.path.splitext(src.split('?', 1)[0])[1].lower()
+            items.append({
+                'id': 0,
+                'title': self.process_badge or 'Мастерская Golden Brush Studio',
+                'src': src,
+                'poster': '/static/images/fresco_texture.jpg',
+                'is_direct': ext in ALLOWED_VIDEO_EXTENSIONS,
+            })
+        return items
+
+
+class WorkshopVideo(models.Model):
+    """Короткий ролик процесса работы мастерской (плейлист до 10 видео на главной)."""
+    home_config = models.ForeignKey(
+        HomePageConfig,
+        on_delete=models.CASCADE,
+        related_name='videos',
+        verbose_name='Настройки главной',
+    )
+    title = models.CharField('Название / сюжет (необязательно)', max_length=150, blank=True)
+    video_file = models.FileField(
+        'Видеофайл (MP4 / WebM)',
+        upload_to='workshop_videos/',
+        blank=True,
+        null=True,
+        validators=[validate_video_upload],
+        help_text='Короткий ролик 10–25 сек в формате MP4 (H.264), до 50 МБ.',
+    )
+    video_url = models.CharField(
+        'Или ссылка на ролик (MP4 / VK / Rutube embed)',
+        max_length=255,
+        blank=True,
+        default='',
+    )
+    poster = models.ImageField(
+        'Превью-картинка (необязательно)',
+        upload_to='workshop_videos/posters/',
+        blank=True,
+        null=True,
+    )
+    order = models.PositiveIntegerField('Порядок', default=0)
+    is_active = models.BooleanField('Показывать на сайте', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Видеоролик мастерской'
+        verbose_name_plural = 'Видеоролики мастерской (до 10 шт.)'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.title or f"Ролик мастерской #{self.id or 'новый'}"
+
+    @property
+    def get_video_src(self):
+        if self.video_file:
+            return self.video_file.url
+        return (self.video_url or '').strip()
+
+    @property
+    def is_direct_video(self):
+        if self.video_file:
+            return True
+        src = (self.video_url or '').split('?', 1)[0].strip().lower()
+        return os.path.splitext(src)[1] in ALLOWED_VIDEO_EXTENSIONS

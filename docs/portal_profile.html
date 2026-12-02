@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="msnLK7jc2UGubFkusewBG3ukulfgnvdkNZL9weSowAFBxX7iA9iqbp6e9DnBXSxH">
+    <meta name="csrf-token" content="nZHQpHA9NRJDtsY1jyndL8Ux4kMBsWUzIZIUZHovjofmNzV9l46cbo0B5h1C0pAA">
     <title>Профиль заказчика и технические пожелания — Golden Brush Studio</title>
     <meta name="description" content="Персональный профиль партнера Golden Brush Studio: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.">
     <meta name="robots" content="noindex, nofollow">
@@ -365,7 +365,7 @@
                     </div>
 
                     <form method="POST" action="/portal/profile/" class="profile-wishes-form">
-                        <input type="hidden" name="csrfmiddlewaretoken" value="msnLK7jc2UGubFkusewBG3ukulfgnvdkNZL9weSowAFBxX7iA9iqbp6e9DnBXSxH">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="nZHQpHA9NRJDtsY1jyndL8Ux4kMBsWUzIZIUZHovjofmNzV9l46cbo0B5h1C0pAA">
                         <input type="hidden" name="action" value="save_profile">
 
                         <!-- 1. Preferred Materials & Techniques -->
@@ -653,7 +653,7 @@
                         
                         <!-- 1. Request Sample Box -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="msnLK7jc2UGubFkusewBG3ukulfgnvdkNZL9weSowAFBxX7iA9iqbp6e9DnBXSxH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="nZHQpHA9NRJDtsY1jyndL8Ux4kMBsWUzIZIUZHovjofmNzV9l46cbo0B5h1C0pAA">
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
                                 <strong>Architect Sample Box</strong>
@@ -666,7 +666,7 @@
 
                         <!-- 2. Request Art Fitting -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="msnLK7jc2UGubFkusewBG3ukulfgnvdkNZL9weSowAFBxX7iA9iqbp6e9DnBXSxH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="nZHQpHA9NRJDtsY1jyndL8Ux4kMBsWUzIZIUZHovjofmNzV9l46cbo0B5h1C0pAA">
                             <input type="hidden" name="action" value="request_art_fitting">
                             <div class="concierge-item-info">
                                 <strong>Примерка полотен в интерьере</strong>
@@ -679,7 +679,7 @@
 
                         <!-- 3. Request Laser Audit -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="msnLK7jc2UGubFkusewBG3ukulfgnvdkNZL9weSowAFBxX7iA9iqbp6e9DnBXSxH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="nZHQpHA9NRJDtsY1jyndL8Ux4kMBsWUzIZIUZHovjofmNzV9l46cbo0B5h1C0pAA">
                             <input type="hidden" name="action" value="request_laser_audit">
                             <div class="concierge-item-info">
                                 <strong>Аудит стен и лазерный замер</strong>
@@ -958,13 +958,28 @@
 
     <!-- Video Reel Modal -->
     <div class="modal-backdrop" id="videoModal">
-        <div class="modal-box" style="max-width: 860px; padding: 1.5rem; background: #000;">
-            <button class="modal-close">&times;</button>
-            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm);">
-                <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div class="modal-box" style="max-width: 860px; padding: 2.5rem 1.5rem 1.35rem; background: #0a0c10; border-color: rgba(255,255,255,0.12); color: #ffffff;">
+            <button type="button" class="modal-close" aria-label="Закрыть видео" style="top: 0.65rem; right: 0.9rem; color: rgba(255,255,255,0.85);">&times;</button>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm); background: #000000;">
+                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none;"></video>
+                <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0; display: none;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+                <div id="videoEmptyState" style="position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; background: #0d121c; color: rgba(255,255,255,0.82);">
+                    <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.45rem;">Видеоматериалы мастерской обновляются</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.58); max-width: 420px; line-height: 1.5;">
+                        Скоро здесь появятся короткие ролики процесса нанесения фактур, художественной росписи и работы с золочением.
+                    </div>
+                </div>
             </div>
-            <div style="margin-top: 1rem; text-align: center;">
-                <p style="font-size: 0.95rem; color: var(--text-main);">Процесс создания авторских минеральных фактур и полотен в мастерской Golden Brush Studio</p>
+            <div style="margin-top: 0.95rem; text-align: center;">
+                <p id="videoModalTitle" style="font-size: 0.95rem; color: rgba(255,255,255,0.92); margin: 0;">Процесс создания авторских минеральных фактур и полотен в мастерской Golden Brush Studio</p>
+            </div>
+            <div id="videoPlaylistBar" class="video-playlist-bar">
+                <span id="videoModalCounter" style="font-size: 0.8rem; color: rgba(255,255,255,0.72); font-weight: 600;"></span>
+                <div id="videoPlaylistPills" class="video-playlist-pills"></div>
+                <div class="video-playlist-controls">
+                    <button type="button" id="videoPrevClipBtn" class="video-playlist-nav-btn" aria-label="Предыдущий ролик">‹</button>
+                    <button type="button" id="videoNextClipBtn" class="video-playlist-nav-btn" aria-label="Следующий ролик">›</button>
+                </div>
             </div>
         </div>
     </div>

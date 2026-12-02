@@ -1,227 +1,268 @@
 {% extends 'base.html' %}
 
-{% block title %}Каталог декоративных покрытий и расчет сметы — Golden Brush Studio{% endblock %}
-{% block meta_desc %}Полный каталог авторских минеральных покрытий Golden Brush Studio: рельефные штукатурки, бесшовный микроцемент, фрески, барельефы. Онлайн-калькулятор стоимости по площади стен.{% endblock %}
+{% block title %}Декоративные покрытия — Golden Brush Studio{% endblock %}
+{% block meta_desc %}Авторские декоративные покрытия Golden Brush Studio: минеральные штукатурки, бесшовный микроцемент, фрески, золочение и скульптурные барельефы под ключ.{% endblock %}
 {% block canonical %}https://gbstudio.ru/materials/{% endblock %}
-{% block og_title %}Каталог декоративных покрытий и калькулятор — Golden Brush Studio{% endblock %}
-{% block og_desc %}Авторские штукатурки, бесшовный микроцемент, фрески и барельефы. Онлайн-расчет стоимости нанесения и заказ образцов.{% endblock %}
+{% block og_title %}Декоративные покрытия — Golden Brush Studio{% endblock %}
+{% block og_desc %}Авторские минеральные штукатурки, бесшовный микроцемент, фрески и барельефы. Индивидуальные выкрасы и образцы под проект.{% endblock %}
 {% block og_image %}https://gbstudio.ru/static/images/mat_mural.jpg{% endblock %}
 {% block og_url %}https://gbstudio.ru/materials/{% endblock %}
 
 {% block content %}
-<div class="materials-catalog-page bg-texture-plaster">
+<div class="projects-page-wrap bg-texture-plaster" style="padding-top: clamp(4.5rem, 6.5vh, 5.5rem); padding-bottom: 5rem;">
     <div class="container">
-        <!-- Header -->
-        <div class="materials-catalog-header">
-            <div class="eyebrow">Классическое и авторское нанесение любой сложности</div>
-            <h1 class="materials-catalog-title">
-                Каталог декоративных покрытий
+        <!-- Compact Poster Header (Single Showcase Window, No Category Split, No Fixed Prices) -->
+        <div class="projects-compact-header" style="text-align: center; max-width: 860px; margin: 0 auto clamp(1.2rem, 2.5vh, 2rem);">
+            <h1 style="font-size: clamp(1.85rem, 3.4vw, 2.65rem); font-family: var(--font-heading); font-weight: 800; color: var(--text-main); margin: 0 0 0.5rem; letter-spacing: -0.02em;">
+                Декоративные покрытия
             </h1>
-            <p class="materials-catalog-intro">
-                Собственные рецептуры минеральных составов, бесшовных микроцементов, монументальных росписей и объемных барельефов. Прямые поставки компонентов и профессиональное нанесение мастерами Golden Brush Studio.
+            <p style="font-size: clamp(0.92rem, 1.4vw, 1.05rem); color: var(--text-muted); line-height: 1.6; margin: 0;">
+                Минеральные штукатурки, микроцемент, роспись, золочение и скульптурные фактуры • Индивидуальный расчёт
             </p>
         </div>
 
-        <!-- Filter Bar -->
-        <div class="filter-pills-bar" id="materialsFilterBar">
-            <a href="{% url 'materials:list' %}" 
-               class="btn btn-secondary {% if not current_category %}active{% endif %}">
-                Все покрытия
-            </a>
-            {% for cat in categories %}
-            <a href="{% url 'materials:list' %}?category={{ cat.slug }}" 
-               class="btn btn-secondary {% if current_category == cat.slug %}active{% endif %}">
-                {{ cat.name }}
-            </a>
-            {% endfor %}
+        <!-- Unified Showcase Window (Same architecture as /projects/: 3s slideshow + deep modal gallery) -->
+        <div class="unified-projects-showcase" style="max-width: 1060px; margin: 0 auto clamp(2rem, 4vh, 3.5rem); background: #ffffff; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.04);">
+            <!-- Top Bar -->
+            <div style="padding: 0.9rem 1.4rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);">
+                <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                    <span style="font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.08em;">
+                        Витрина покрытий
+                    </span>
+                    <span style="color: var(--border-subtle);">•</span>
+                    <span style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted);">
+                        Авторские фактуры и выкрасы студии
+                    </span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <span class="slide-counter-badge" id="matShowcaseCounter" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; background: var(--bg-primary); padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
+                        1 / {{ unified_materials|length }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Single Grand Showcase Frame -->
+            <div id="matShowcaseFrame" class="card-slide-frame" style="position: relative; width: 100%; height: clamp(340px, 56vh, 560px); background: #071735; overflow: hidden; cursor: pointer;" title="Нажмите, чтобы рассмотреть образцы фактуры">
+                <img id="matShowcaseImg" src="{{ unified_materials.0.image }}" alt="{{ unified_materials.0.title }}" style="width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease;">
+
+                <!-- Bottom Dark Gradient -->
+                <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(7, 23, 53, 0.92) 0%, rgba(7, 23, 53, 0.45) 45%, transparent 75%);"></div>
+
+                <!-- Left Bottom Architectural Caption -->
+                <div class="showcase-caption-overlay" style="position: absolute; bottom: clamp(1.2rem, 3vh, 2rem); left: clamp(1.2rem, 3vw, 2.5rem); right: clamp(1.2rem, 3vw, 2.5rem); pointer-events: none; z-index: 5;">
+                    <div id="matShowcaseCategory" style="font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent-bronze); font-weight: 700; margin-bottom: 0.35rem;">
+                        {{ unified_materials.0.category_name }}
+                    </div>
+                    <h2 id="matShowcaseTitle" style="font-family: var(--font-heading); font-size: clamp(1.2rem, 2.6vw, 1.85rem); color: #ffffff; margin: 0 0 0.45rem; font-weight: 700; line-height: 1.25;">
+                        {{ unified_materials.0.title }}
+                    </h2>
+                    <div id="matShowcaseDesc" style="font-size: clamp(0.78rem, 1.2vw, 0.88rem); color: rgba(255, 255, 255, 0.85); line-height: 1.5; font-weight: 400; max-width: 720px;">
+                        {{ unified_materials.0.short_desc }}
+                    </div>
+                </div>
+
+                <!-- On-Card Arrows -->
+                <button type="button" id="matShowcasePrevBtn" class="slide-nav-btn prev-btn" aria-label="Предыдущее покрытие" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(7, 23, 53, 0.75); color: #fff; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.2s; z-index: 10;">
+                    ‹
+                </button>
+                <button type="button" id="matShowcaseNextBtn" class="slide-nav-btn next-btn" aria-label="Следующее покрытие" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(7, 23, 53, 0.75); color: #fff; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.2s; z-index: 10;">
+                    ›
+                </button>
+
+                <!-- Hint Badge (Top Right) -->
+                <div id="matExpandHintBadge" class="expand-hint-badge" style="position: absolute; top: 1rem; right: 1rem; background: rgba(7, 23, 53, 0.75); color: #fff; font-size: 0.72rem; padding: 0.3rem 0.75rem; border-radius: 4px; letter-spacing: 0.04em; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.15); pointer-events: none; z-index: 10;">
+                    {% if unified_materials.0.photos|length > 1 %}Рассмотреть детально ({{ unified_materials.0.photos|length }} фото){% else %}Рассмотреть детально{% endif %}
+                </div>
+            </div>
+
+            <!-- Bottom Action & Meta Row (No prices — individual calculation) -->
+            <div style="padding: 1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; background: #ffffff; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.75rem;">
+                <div id="matShowcaseMeta" style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">
+                    {% if unified_materials.0.composition %}{{ unified_materials.0.composition }}{% else %}Индивидуальный подбор фактуры и оттенка под ваш интерьер{% endif %}
+                </div>
+                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                    <button type="button" id="matShowcaseOpenModalBtn" class="btn btn-secondary" style="padding: 0.55rem 1.2rem; font-size: 0.82rem;">
+                        Рассмотреть
+                    </button>
+                    <a id="matShowcaseDetailLink" href="{{ unified_materials.0.url }}" class="btn btn-primary" style="padding: 0.55rem 1.25rem; font-size: 0.82rem;">
+                        Страница покрытия
+                    </a>
+                </div>
+            </div>
+
+            <script type="application/json" id="unifiedMaterialsData">
+                {{ unified_materials_json|safe }}
+            </script>
         </div>
 
-        <!-- Materials Cards Grid -->
-        <div class="materials-catalog-grid">
-            {% for mat in materials %}
-            <article class="material-catalog-card" id="{% if mat.slug == 'mural' %}murals{% else %}{{ mat.slug }}{% endif %}">
-                <!-- Image Preview -->
-                <a href="{{ mat.get_absolute_url }}" class="mat-catalog-card-media">
-                    <img src="{{ mat.display_image }}" alt="{{ mat.name }}" loading="lazy">
-                    {% if mat.badge %}
-                    <div class="mat-catalog-card-badge">
-                        {{ mat.badge }}
-                    </div>
-                    {% endif %}
-                    {% if mat.category %}
-                    <div class="mat-catalog-card-cat">
-                        {{ mat.category.name }}
-                    </div>
-                    {% endif %}
-                </a>
+        <!-- 2/3 Screen Lightbox Modal for Decorative Coatings (Sample Photos Strip at Bottom, No Prices) -->
+        <div id="materialModal23" class="project-modal-backdrop">
+            <div class="project-modal-window">
+                <button type="button" id="matModalCloseBtn" aria-label="Закрыть" style="position: absolute; top: 1rem; right: 1rem; z-index: 20; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; border: none; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                    ✕
+                </button>
 
-                <!-- Body -->
-                <div class="mat-catalog-card-body">
-                    <h3 class="mat-catalog-card-title">
-                        <a href="{{ mat.get_absolute_url }}">
-                            {{ mat.name }}
+                <!-- Left: Main Sample Stage + Bottom Sample Thumbnails -->
+                <div class="modal-media-col">
+                    <div class="modal-media-stage">
+                        <img id="matModalImg" src="" alt="">
+
+                        <button type="button" id="matModalPrevBtn" aria-label="Предыдущий образец" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+                            ‹
+                        </button>
+                        <button type="button" id="matModalNextBtn" aria-label="Следующий образец" style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+                            ›
+                        </button>
+
+                        <div id="matModalCounter" style="position: absolute; bottom: 0.9rem; left: 0.9rem; background: rgba(0,0,0,0.72); color: #fff; font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 4px;">
+                            1 / 1
+                        </div>
+
+                        <div id="matModalPhotoCaption" class="modal-photo-caption">
+                            <span id="matModalPhotoCaptionText"></span>
+                        </div>
+                    </div>
+
+                    <div id="matModalThumbs" class="modal-thumbs-strip" aria-label="Образцы и примеры покрытия"></div>
+                    <div id="matModalCategoryWrap" class="modal-category-thumbs-wrap">
+                        <div id="matModalCategoryLabel" class="modal-category-thumbs-label"></div>
+                        <div id="matModalCategoryThumbs" class="modal-category-thumbs-strip" aria-label="Похожие и другие фактуры"></div>
+                    </div>
+                </div>
+
+                <!-- Right: Coating Details (No fixed prices) -->
+                <div class="modal-info-col">
+                    <div class="modal-info-scroll">
+                        <div class="modal-header-row">
+                            <div id="matModalCategory" style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-bronze); font-weight: 700;">
+                                Покрытие
+                            </div>
+                            <div id="matModalItemSwitcher" class="modal-item-switcher">
+                                <span id="matModalItemIdx" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;"></span>
+                                <button type="button" id="matModalSwitchPrevBtn" class="modal-item-switcher-btn" aria-label="Предыдущее покрытие" title="Предыдущее покрытие">‹</button>
+                                <button type="button" id="matModalSwitchNextBtn" class="modal-item-switcher-btn" aria-label="Следующее покрытие" title="Следующее покрытие">›</button>
+                            </div>
+                        </div>
+
+                        <h2 id="matModalTitle" style="font-family: var(--font-heading); font-size: clamp(1.25rem, 2vw, 1.65rem); color: var(--text-main); margin: 0 0 0.65rem; line-height: 1.25;">
+                            Название покрытия
+                        </h2>
+
+                        <div style="font-size: 0.82rem; color: var(--accent-bronze); font-weight: 600; margin-bottom: 0.9rem;">
+                            Стоимость рассчитывается индивидуально под проект
+                        </div>
+
+                        <p id="matModalDesc" style="font-size: 0.92rem; color: var(--text-main); line-height: 1.6; margin: 0 0 1.15rem;">
+                            Описание покрытия...
+                        </p>
+
+                        <div id="matModalSpecs" style="background: var(--bg-primary); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 0.8rem 1rem; display: grid; gap: 0.55rem; font-size: 0.84rem;">
+                            <div>
+                                <span style="color: var(--text-muted);">Основа:</span>
+                                <strong id="matModalComposition" style="color: var(--text-main); font-weight: 600;"></strong>
+                            </div>
+                            <div>
+                                <span style="color: var(--text-muted);">Применение:</span>
+                                <strong id="matModalAreas" style="color: var(--text-main); font-weight: 600;"></strong>
+                            </div>
+                            <div>
+                                <span style="color: var(--text-muted);">Свойства:</span>
+                                <strong id="matModalProps" style="color: var(--text-main); font-weight: 600;"></strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <a id="matModalDetailLink" href="#" class="btn btn-primary" style="flex: 1; text-align: center; padding: 0.75rem 1.1rem; font-size: 0.88rem;">
+                            Подробнее о фактуре
                         </a>
-                    </h3>
-                    <p class="mat-catalog-card-desc">
-                        {{ mat.short_desc }}
-                    </p>
-
-                    <!-- Quick Specs Chips -->
-                    <div class="mat-catalog-card-specs">
-                        <span class="spec-chip">
-                            {{ mat.fire_rating }}
-                        </span>
-                        <span class="spec-chip">
-                            {{ mat.speed_sqm_per_day }} м²/день
-                        </span>
-                    </div>
-
-                    <!-- Price & Actions -->
-                    <div class="mat-catalog-card-footer">
-                        <div class="mat-catalog-card-price-col">
-                            <span class="mat-catalog-price-label">Стоимость под ключ</span>
-                            <div class="mat-catalog-price-val">
-                                от {{ mat.formatted_price }} <span class="mat-catalog-price-unit">/ м²</span>
-                            </div>
-                        </div>
-                        <div class="mat-catalog-card-actions">
-                            <a href="{{ mat.get_absolute_url }}" class="btn btn-secondary mat-catalog-btn">
-                                Подробнее
-                            </a>
-                            <a href="#calculator" class="btn btn-primary mat-catalog-btn" data-calc-select="{{ mat.slug }}">
-                                В калькулятор
-                            </a>
-                        </div>
+                        <button type="button" class="btn btn-secondary btn-open-contact" style="flex: 1; text-align: center; padding: 0.75rem 1.1rem; font-size: 0.88rem;">
+                            Обсудить задачу
+                        </button>
                     </div>
                 </div>
-            </article>
-            {% empty %}
-            <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
-                <p>В выбранной категории пока нет материалов. Выберите другую категорию или свяжитесь с куратором.</p>
             </div>
-            {% endfor %}
         </div>
-
-        <!-- 3. SURFACES CATALOG & LIVE WALL CALCULATOR (INTEGRATED ON MATERIALS PAGE) -->
-        <section class="calculator-catalog-section" id="calculator" style="margin-top: 6rem; padding-top: 4rem; border-top: 1px solid var(--border-subtle);">
-            <div class="section-header" style="text-align: center; max-width: 820px; margin: 0 auto 3rem;">
-                <div class="eyebrow">Интерактивный расчет сметы</div>
-                <h2 class="section-title">Калькулятор стоимости по площади стен</h2>
-                <p class="section-desc" style="margin: 0.75rem auto 0;">
-                    Выберите покрытие и укажите метраж стен для моментального расчета сметы материалов и работы мастеров с выездом технолога.
-                </p>
-            </div>
-
-            <div class="calc-catalog-wrapper" id="decor">
-                <!-- Left: Material Selector Cards -->
-                <div class="calc-materials-col">
-                    <div class="materials-grid" id="materialsGrid">
-                        {% for mat in materials %}
-                        <div class="material-card {% if forloop.first %}active{% endif %}" 
-                             data-id="{{ mat.slug }}" 
-                             data-name="{{ mat.name }}" 
-                             data-price-sqm="{{ mat.price_per_sqm }}" 
-                             data-speed="{{ mat.speed_sqm_per_day }}"
-                             data-ratio="{{ mat.material_cost_ratio }}"
-                             data-desc="{{ mat.short_desc }}">
-                            
-                            <div class="mat-texture-bg" style="background-image: url('{{ mat.display_image }}');"></div>
-                            <div class="mat-active-indicator">Выбрано</div>
-
-                            <div class="mat-card-base">
-                                {% if mat.badge %}
-                                <div class="mat-badge">{{ mat.badge }}</div>
-                                {% endif %}
-                                <h4 class="mat-title">{{ mat.name }}</h4>
-                                <div class="mat-price-tag">от {{ mat.formatted_price }} / м² <span class="mat-sub">(работа + материал)</span></div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-
-                <!-- Right: Interactive Wall Size & Price Calculator Box -->
-                <div class="calc-panel-col">
-                    <div class="calc-panel-card">
-                        <div class="calc-panel-header">
-                            <span class="calc-panel-eyebrow">Интерактивный расчет</span>
-                            <h3 class="calc-selected-title" id="calcSelectedName">
-                                {% if materials.first %}{{ materials.first.name }}{% else %}Минеральная фактурная штукатурка{% endif %}
-                            </h3>
-                            <p class="calc-selected-desc" id="calcSelectedDesc">
-                                {% if materials.first %}{{ materials.first.short_desc }}{% else %}Природные минеральные компоненты.{% endif %}
-                            </p>
-                        </div>
-
-                        <!-- Wall Area Control -->
-                        <div class="calc-control-group">
-                            <div class="calc-label-row">
-                                <label class="calc-label" for="wallAreaInput">Укажите площадь стен помещения:</label>
-                                <div class="calc-area-display">
-                                    <input type="number" id="wallAreaInput" value="45" min="5" max="2000" class="calc-number-input">
-                                    <span class="calc-unit">м²</span>
-                                </div>
-                            </div>
-                            <input type="range" id="wallAreaSlider" value="45" min="5" max="500" step="1" class="calc-range-slider">
-                            <div class="calc-range-ticks">
-                                <span>10 м²<span class="tick-sub"> (комната)</span></span>
-                                <span>50 м²</span>
-                                <span>150 м²<span class="tick-sub"> (квартира)</span></span>
-                                <span>300+ м²</span>
-                            </div>
-                        </div>
-
-                        <!-- Live Calculation Breakdown Ledger -->
-                        <div class="calc-ledger-box">
-                            <div class="ledger-row">
-                                <span class="ledger-name">Материалы, грунты и защита:</span>
-                                <span class="ledger-val" id="ledgerMaterialCost">67&nbsp;500&nbsp;₽</span>
-                            </div>
-                            <div class="ledger-row">
-                                <span class="ledger-name">Работа мастеров-декораторов:</span>
-                                <span class="ledger-val" id="ledgerWorkCost">121&nbsp;500&nbsp;₽</span>
-                            </div>
-                            <div class="ledger-row">
-                                <span class="ledger-name">Ориентировочный срок:</span>
-                                <span class="ledger-val" id="ledgerDuration">3–5&nbsp;дней</span>
-                            </div>
-                            <div class="ledger-total-row">
-                                <div class="ledger-total-main">
-                                    <span class="ledger-total-label">Итоговая смета:</span>
-                                    <div class="ledger-total-price" id="ledgerTotalPrice">189&nbsp;000&nbsp;₽</div>
-                                </div>
-                                <span class="ledger-note">* Фиксируется договором</span>
-                            </div>
-                        </div>
-
-                        <!-- Actions -->
-                        <div class="calc-action-block">
-                            <button type="button" class="btn btn-primary btn-block" id="btnFixCalcLead">
-                                Зафиксировать расчет и связаться для заказа
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
 
         <!-- Architectural Consultation Callout -->
         <div class="materials-consultation-callout">
             <h3 class="consultation-callout-title">
-                Нужен индивидуальный подбор фактуры или цвета?
+                Нужен индивидуальный подбор фактуры или выкрасы?
             </h3>
             <p class="consultation-callout-desc">
-                Мастера студии разработают индивидуальные выкрасы под ваш дизайн-проект или освещение помещения.
+                Мастера студии разработают индивидуальные образцы под ваш дизайн-проект и освещение помещения, а стоимость рассчитаем точно по вашему объекту.
             </p>
             <div class="consultation-callout-actions">
-                <a href="{% url 'main:contacts' %}" class="btn btn-primary consultation-btn">
+                <button type="button" class="btn btn-primary btn-open-samplebox consultation-btn">
+                    Заказать образцы
+                </button>
+                <a href="{% url 'main:contacts' %}" class="btn btn-secondary consultation-btn">
                     Связаться с нами
-                </a>
-                <a href="{% url 'main:projects_list' %}" class="btn btn-secondary consultation-btn">
-                    Наши проекты
                 </a>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof window.initUnifiedShowcaseModal !== 'function') return;
+
+    const modalTitle = document.getElementById('matModalTitle');
+    const modalCategory = document.getElementById('matModalCategory');
+    const modalDesc = document.getElementById('matModalDesc');
+    const modalComposition = document.getElementById('matModalComposition');
+    const modalAreas = document.getElementById('matModalAreas');
+    const modalProps = document.getElementById('matModalProps');
+    const modalDetailLink = document.getElementById('matModalDetailLink');
+
+    window.initUnifiedShowcaseModal({
+        dataId: 'unifiedMaterialsData',
+        itemLabel: 'Покрытие',
+        showcaseImgId: 'matShowcaseImg',
+        showcaseCounterId: 'matShowcaseCounter',
+        showcaseCategoryId: 'matShowcaseCategory',
+        showcaseTitleId: 'matShowcaseTitle',
+        showcaseDescId: 'matShowcaseDesc',
+        showcaseMetaId: 'matShowcaseMeta',
+        showcaseLinkId: 'matShowcaseDetailLink',
+        showcasePrevBtnId: 'matShowcasePrevBtn',
+        showcaseNextBtnId: 'matShowcaseNextBtn',
+        showcaseFrameId: 'matShowcaseFrame',
+        showcaseOpenModalBtnId: 'matShowcaseOpenModalBtn',
+        expandHintBadgeId: 'matExpandHintBadge',
+        modalId: 'materialModal23',
+        modalCloseBtnId: 'matModalCloseBtn',
+        modalImgId: 'matModalImg',
+        modalCounterId: 'matModalCounter',
+        modalPrevBtnId: 'matModalPrevBtn',
+        modalNextBtnId: 'matModalNextBtn',
+        modalThumbsId: 'matModalThumbs',
+        modalPhotoCaptionId: 'matModalPhotoCaption',
+        modalPhotoCaptionTextId: 'matModalPhotoCaptionText',
+        modalItemSwitcherId: 'matModalItemSwitcher',
+        modalItemIdxId: 'matModalItemIdx',
+        modalSwitchPrevBtnId: 'matModalSwitchPrevBtn',
+        modalSwitchNextBtnId: 'matModalSwitchNextBtn',
+        modalCategoryWrapId: 'matModalCategoryWrap',
+        modalCategoryLabelId: 'matModalCategoryLabel',
+        modalCategoryThumbsId: 'matModalCategoryThumbs',
+        formatCategoryLabel: (m, total) => `Все фактуры и похожие образцы (${total})`,
+        formatShowcaseDesc: (m) => m.short_desc || '',
+        formatShowcaseMeta: (m) => m.composition || 'Индивидуальный подбор фактуры и оттенка под ваш интерьер',
+        renderModalDetails: (m) => {
+            if (modalTitle) modalTitle.textContent = m.title || '';
+            if (modalCategory) modalCategory.textContent = m.category_name || 'Декоративное покрытие';
+            if (modalDesc) modalDesc.textContent = m.full_desc || m.short_desc || '';
+            if (modalComposition) modalComposition.textContent = m.composition || 'Минеральные компоненты';
+            if (modalAreas) modalAreas.textContent = m.application_areas || 'Интерьеры и коммерческие пространства';
+            if (modalProps) {
+                const propsParts = [m.fire_rating, m.moisture_resistance].filter(Boolean);
+                modalProps.textContent = propsParts.join(' • ') || 'Авторское ручное нанесение';
+            }
+            if (modalDetailLink && m.url) modalDetailLink.href = m.url;
+        },
+    });
+});
+</script>
 {% endblock %}

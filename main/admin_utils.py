@@ -1,12 +1,22 @@
+import os
 from django import forms
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Max
 from django.utils.html import format_html
 
 
-class MultipleImageInput(forms.FileInput):
-    """HTML <input type='file' multiple accept='image/*'> compatible with Django 5+/6+."""
+ALLOWED_VIDEO_EXTENSIONS = ('.mp4', '.webm', '.mov', '.m4v')
+MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024
+
+
+class MultipleFileInput(forms.FileInput):
+    """HTML <input type='file' multiple> compatible with Django 5+/6+."""
     allow_multiple_selected = True
+
+
+class MultipleImageInput(MultipleFileInput):
+    """Backward-compatible alias for multiple image file selection."""
 
 
 class MultipleImageField(forms.FileField):
@@ -30,19 +40,68 @@ class MultipleImageField(forms.FileField):
         return [image_validator.clean(item, initial) for item in files if item]
 
 
+def validate_video_upload(uploaded_file):
+    """Validates extension and size limit for uploaded workshop video files."""
+    if not uploaded_file:
+        return uploaded_file
+    ext = os.path.splitext(uploaded_file.name or '')[1].lower()
+    if ext not in ALLOWED_VIDEO_EXTENSIONS:
+        raise ValidationError(
+            f'Файл «{uploaded_file.name}» не поддерживается. Загрузите MP4, WebM или MOV.'
+        )
+    if getattr(uploaded_file, 'size', 0) > MAX_VIDEO_UPLOAD_BYTES:
+        size_mb = uploaded_file.size / (1024 * 1024)
+        raise ValidationError(
+            f'Видео «{uploaded_file.name}» весит {size_mb:.1f} МБ (максимум сервера 50 МБ).'
+        )
+    return uploaded_file
+
+
+class MultipleVideoField(forms.FileField):
+    """Validates 0..N uploaded short MP4/WebM/MOV clips from a single bulk field."""
+    widget = MultipleFileInput
+
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault(
+            'widget',
+            MultipleFileInput(attrs={'multiple': True, 'accept': 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v'})
+        )
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        base_validator = forms.FileField(required=self.required)
+        if not data:
+            if self.required:
+                base_validator.clean(data, initial)
+            return []
+        files = data if isinstance(data, (list, tuple)) else [data]
+        cleaned = []
+        for item in files:
+            if not item:
+                continue
+            validated = base_validator.clean(item, initial)
+            validate_video_upload(validated)
+            cleaned.append(validated)
+        return cleaned
+
+
+def _get_next_order(model_cls, fk_field_name, obj):
+    """Returns next order base from existing child items for bulk appends."""
+    existing_max = (
+        model_cls.objects.filter(**{fk_field_name: obj})
+        .aggregate(Max('order'))
+        .get('order__max')
+    )
+    return existing_max if existing_max is not None else 0
+
+
 def handle_bulk_image_upload(request, obj, form, image_model, fk_field_name, field_name='extra_photos'):
     """Creates gallery image records for every file uploaded via bulk field."""
     files = form.cleaned_data.get(field_name) or []
     if not files:
         return 0
 
-    existing_max = (
-        image_model.objects.filter(**{fk_field_name: obj})
-        .aggregate(Max('order'))
-        .get('order__max')
-    )
-    start_order = existing_max if existing_max is not None else 0
-
+    start_order = _get_next_order(image_model, fk_field_name, obj)
     for offset, uploaded in enumerate(files, start=1):
         image_model.objects.create(
             **{
@@ -59,6 +118,32 @@ def handle_bulk_image_upload(request, obj, form, image_model, fk_field_name, fie
     return len(files)
 
 
+def handle_bulk_video_upload(request, obj, form, video_model, fk_field_name, field_name='extra_videos'):
+    """Creates workshop video playlist items for every uploaded video clip."""
+    files = form.cleaned_data.get(field_name) or []
+    if not files:
+        return 0
+
+    start_order = _get_next_order(video_model, fk_field_name, obj)
+    for offset, uploaded in enumerate(files, start=1):
+        raw_title = os.path.splitext(uploaded.name or '')[0].replace('_', ' ').replace('-', ' ').strip()
+        video_model.objects.create(
+            **{
+                fk_field_name: obj,
+                'title': raw_title[:150],
+                'video_file': uploaded,
+                'order': start_order + offset,
+                'is_active': True,
+            }
+        )
+
+    messages.success(
+        request,
+        f'В блок мастерской добавлено видеороликов: {len(files)}.'
+    )
+    return len(files)
+
+
 def collect_entity_photos(primary_url, extra_images):
     """Returns unified photo dicts [cover, ...extras] for modals and detail views."""
     photos = []
@@ -71,9 +156,10 @@ def collect_entity_photos(primary_url, extra_images):
     for extra in extra_images:
         img_url = extra.get_image
         if img_url:
+            caption = getattr(extra, 'caption', '') or getattr(extra, 'title', '') or ''
             photos.append({
                 'url': img_url,
-                'caption': getattr(extra, 'caption', '') or '',
+                'caption': caption,
                 'is_cover': False,
             })
     return photos
