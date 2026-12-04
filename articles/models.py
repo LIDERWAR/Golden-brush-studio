@@ -80,7 +80,7 @@ class Exhibition(models.Model):
 
     class Meta:
         verbose_name = 'Выставка'
-        verbose_name_plural = 'Выставочная деятельность Саши'
+        verbose_name_plural = 'Выставочная деятельность'
         ordering = ['-year', 'order']
 
     def __str__(self):
