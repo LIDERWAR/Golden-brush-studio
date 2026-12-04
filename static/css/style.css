@@ -4833,12 +4833,16 @@ img {
 }
 
 .partners-grid-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 1.5rem;
 }
 
 .partner-card {
+  flex: 0 1 calc((100% - 3rem) / 3);
+  min-width: 280px;
+  max-width: 100%;
   background: #ffffff;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
@@ -4877,14 +4881,15 @@ img {
 }
 
 @media (max-width: 991px) {
-  .partners-grid-cards {
-    grid-template-columns: repeat(2, 1fr);
+  .partner-card {
+    flex: 0 1 calc((100% - 1.5rem) / 2);
   }
 }
 
 @media (max-width: 600px) {
-  .partners-grid-cards {
-    grid-template-columns: 1fr;
+  .partner-card {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 }
 
