@@ -69,7 +69,7 @@ class HomePageConfig(models.Model):
     )
     portal1_img_url = models.CharField('Портал 1: Резервный URL / путь', max_length=255, default='/static/images/case_bar_coyote.jpg', blank=True)
 
-    portal2_title = models.CharField('Портал 2: Заголовок', max_length=150, default='Декоративные покрытия', blank=True)
+    portal2_title = models.CharField('Портал 2: Заголовок', max_length=150, default='Декоративные покрытия и роспись стен', blank=True)
     portal2_link = models.CharField('Портал 2: Ссылка', max_length=200, default='/materials/', blank=True)
     portal2_image = models.ImageField(
         'Портал 2: Загрузить фото',
@@ -243,7 +243,7 @@ class WorkshopVideo(models.Model):
 
     class Meta:
         verbose_name = 'Видеоролик мастерской'
-        verbose_name_plural = 'Видеоролики мастерской (до 10 шт.)'
+        verbose_name_plural = 'Видео мастерской (до 10 роликов)'
         ordering = ['order', 'id']
 
     def __str__(self):

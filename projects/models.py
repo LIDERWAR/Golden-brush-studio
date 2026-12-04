@@ -35,8 +35,8 @@ class Project(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Объект Fit-Out (Кейс)'
-        verbose_name_plural = 'Объекты Fit-Out (Портфолио)'
+        verbose_name = 'Проект'
+        verbose_name_plural = 'Проекты'
         ordering = ['order', '-year']
 
     def __str__(self):

@@ -118,19 +118,24 @@ def handle_bulk_image_upload(request, obj, form, image_model, fk_field_name, fie
     return len(files)
 
 
-def handle_bulk_video_upload(request, obj, form, video_model, fk_field_name, field_name='extra_videos'):
+def extract_video_title(uploaded_file):
+    """Derives clean readable clip title from uploaded video filename."""
+    raw_name = os.path.splitext(getattr(uploaded_file, 'name', '') or '')[0]
+    return raw_name.replace('_', ' ').replace('-', ' ').strip()[:150]
+
+
+def handle_bulk_video_upload(request, obj, form, video_model, fk_field_name, field_name='extra_videos', files_override=None):
     """Creates workshop video playlist items for every uploaded video clip."""
-    files = form.cleaned_data.get(field_name) or []
+    files = files_override if files_override is not None else (form.cleaned_data.get(field_name) or [])
     if not files:
         return 0
 
     start_order = _get_next_order(video_model, fk_field_name, obj)
     for offset, uploaded in enumerate(files, start=1):
-        raw_title = os.path.splitext(uploaded.name or '')[0].replace('_', ' ').replace('-', ' ').strip()
         video_model.objects.create(
             **{
                 fk_field_name: obj,
-                'title': raw_title[:150],
+                'title': extract_video_title(uploaded),
                 'video_file': uploaded,
                 'order': start_order + offset,
                 'is_active': True,

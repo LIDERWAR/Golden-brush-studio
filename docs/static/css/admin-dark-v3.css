@@ -900,3 +900,48 @@ input#id_extra_videos:focus {
     color: #dfb279;
     font-weight: 600;
 }
+
+/* ------------------------------------------------------------------------------
+   12. INLINE PHOTO / VIDEO DELETE CHECKBOX VISIBILITY
+   ------------------------------------------------------------------------------ */
+.inline-group td.delete {
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+}
+
+.inline-group td.delete input[type="checkbox"] {
+    accent-color: #ef4444;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.inline-delete-label {
+    display: inline-block;
+    margin-left: 6px;
+    margin-bottom: 0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    background: rgba(239, 68, 68, 0.08);
+    color: #fca5a5 !important;
+    font-size: 0.76rem !important;
+    font-weight: 600 !important;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: all 0.15s ease;
+}
+
+.inline-delete-label:hover,
+.inline-delete-label.checked {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #ef4444;
+    color: #ffffff !important;
+}
+
+.inline-group tr.inline-row-marked-delete {
+    background-color: rgba(239, 68, 68, 0.12) !important;
+    opacity: 0.72;
+}

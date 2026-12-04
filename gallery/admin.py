@@ -26,9 +26,10 @@ class ArtworkAdminForm(forms.ModelForm):
 
 class ArtworkImageInline(admin.TabularInline):
     model = ArtworkImage
-    extra = 1
+    extra = 0
     fields = ('image_thumb', 'image', 'image_url', 'caption', 'order')
     readonly_fields = ('image_thumb',)
+    verbose_name_plural = 'Загруженные доп. фото и ракурсы (чтобы удалить фото, отметьте «Удалить» справа и нажмите «Сохранить»)'
 
     @admin.display(description='Миниатюра')
     def image_thumb(self, obj):

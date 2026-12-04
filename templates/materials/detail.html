@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ material.name }} — Декоративные покрытия Golden Brush Studio{% endblock %}
-{% block meta_desc %}{{ material.short_desc }} Авторское нанесение мастерами студии под надзором Александра Попыкина. Индивидуальный расчёт стоимости и разработка выкрасов.{% endblock %}
+{% block title %}{{ material.name }} — Декоративные покрытия и роспись стен Golden Brush Studio{% endblock %}
+{% block meta_desc %}{{ material.name }} — декоративные покрытия и роспись стен Golden Brush Studio.{% endblock %}
 
 {% block content %}
 <div class="material-detail-page" style="padding-top: 8rem; padding-bottom: 6rem; background-color: var(--bg-primary);">
@@ -11,7 +11,7 @@
             <ol style="display: flex; list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-muted); gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                 <li><a href="/" style="color: var(--text-muted); text-decoration: none;">Главная</a></li>
                 <li style="color: var(--border-subtle);">/</li>
-                <li><a href="{% url 'materials:list' %}" style="color: var(--text-muted); text-decoration: none;">Каталог материалов</a></li>
+                <li><a href="{% url 'materials:list' %}" style="color: var(--text-muted); text-decoration: none;">Декоративные покрытия и роспись стен</a></li>
                 <li style="color: var(--border-subtle);">/</li>
                 <li style="color: var(--text-main); font-weight: 500;">{{ material.name }}</li>
             </ol>
@@ -58,97 +58,42 @@
                 {% endif %}
             </div>
 
-            <!-- Info Column -->
+            <!-- Info Column (Minimal Visual Mode) -->
             <div>
-                <div class="eyebrow">
-                    {% if material.category %}{{ material.category.name }}{% else %}Минеральное покрытие{% endif %}
-                </div>
+                <div class="eyebrow">Декоративные покрытия и роспись стен</div>
                 <h1 style="font-family: var(--font-heading); font-size: clamp(2rem, 4vw, 3rem); color: var(--text-main); margin: 0 0 1.25rem; font-weight: 500; line-height: 1.2;">
                     {{ material.name }}
                 </h1>
-                
-                <!-- Individual Calculation Note (No Fixed Prices) -->
-                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.35rem 1.5rem; margin-bottom: 2rem;">
-                    <div style="font-size: 0.8rem; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; margin-bottom: 0.4rem;">
-                        Индивидуальный расчёт
-                    </div>
-                    <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0; line-height: 1.55;">
-                        Стоимость материалов, колеровки и ручного нанесения рассчитывается индивидуально под объём помещения, подготовку стен и выбранную фактуру.
-                    </p>
-                </div>
 
-                <p style="font-size: 1.05rem; color: var(--text-main); line-height: 1.8; margin-bottom: 2rem;">
+                {% if material.short_desc %}
+                <p style="font-size: 1.05rem; color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem;">
                     {{ material.short_desc }}
                 </p>
+                {% endif %}
 
                 <!-- Actions -->
-                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem;">
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
                     <button type="button" class="btn btn-primary btn-open-contact" style="padding: 0.85rem 1.75rem;">
-                        Обсудить проект и расчёт
+                        Связаться с нами
                     </button>
-                    <button type="button" class="btn btn-secondary btn-open-samplebox" style="padding: 0.85rem 1.75rem;">
-                        Заказать выкрас этого покрытия
-                    </button>
-                </div>
-
-                <!-- Technical Specs Grid -->
-                <div style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden;">
-                    <div style="padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-subtle); font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-main);">
-                        Технический паспорт покрытия
-                    </div>
-                    <div style="padding: 1.25rem 1.5rem; display: grid; gap: 0.85rem; font-size: 0.92rem;">
-                        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.65rem;">
-                            <span style="color: var(--text-muted);">Состав / основа:</span>
-                            <span style="font-weight: 500; text-align: right; max-width: 60%;">{{ material.composition }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.65rem;">
-                            <span style="color: var(--text-muted);">Зоны применения:</span>
-                            <span style="font-weight: 500; text-align: right; max-width: 60%;">{{ material.application_areas }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.65rem;">
-                            <span style="color: var(--text-muted);">Пожаробезопасность:</span>
-                            <span style="font-weight: 500; color: #388e3c; text-align: right;">{{ material.fire_rating }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 0.65rem;">
-                            <span style="color: var(--text-muted);">Влагостойкость:</span>
-                            <span style="font-weight: 500; text-align: right;">{{ material.moisture_resistance }}</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; padding-bottom: 0.2rem;">
-                            <span style="color: var(--text-muted);">Скорость выполнения:</span>
-                            <span style="font-weight: 500; text-align: right;">до {{ material.speed_sqm_per_day }} м² в рабочий день</span>
-                        </div>
-                    </div>
+                    <a href="{% url 'materials:list' %}" class="btn btn-secondary" style="padding: 0.85rem 1.75rem;">
+                        Все примеры
+                    </a>
                 </div>
             </div>
         </div>
-
-        <!-- Full Description & Technology -->
-        {% if material.full_desc %}
-        <section style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: clamp(1.5rem, 4vw, 3.5rem); margin-bottom: 4.5rem;">
-            <div style="max-width: 860px; margin: 0 auto;">
-                <div class="eyebrow">Технология & Художественный метод</div>
-                <h2 style="font-family: var(--font-heading); font-size: 2rem; color: var(--text-main); margin: 0 0 1.5rem;">
-                    Особенности нанесения и свойства покрытия
-                </h2>
-                <div style="color: var(--text-muted); font-size: 1.05rem; line-height: 1.9;">
-                    {{ material.full_desc|linebreaks }}
-                </div>
-            </div>
-        </section>
-        {% endif %}
 
         <!-- Related Materials -->
         {% if related_materials %}
         <div>
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
                 <div>
-                    <div class="eyebrow">Сочетания фактур</div>
                     <h3 style="font-family: var(--font-heading); font-size: 1.85rem; color: var(--text-main); margin: 0;">
-                        Другие авторские покрытия
+                        Другие примеры
                     </h3>
                 </div>
                 <a href="{% url 'materials:list' %}" class="btn btn-secondary">
-                    Весь каталог материалов
+                    Декоративные покрытия и роспись стен
                 </a>
             </div>
 
@@ -163,7 +108,7 @@
                             <a href="{{ rel.get_absolute_url }}" style="color: var(--text-main); text-decoration: none;">{{ rel.name }}</a>
                         </h4>
                         <a href="{{ rel.get_absolute_url }}" class="btn btn-secondary" style="font-size: 0.8rem; width: 100%; text-align: center; display: block; box-sizing: border-box;">
-                            Смотреть фактуру
+                            Смотреть
                         </a>
                     </div>
                 </div>

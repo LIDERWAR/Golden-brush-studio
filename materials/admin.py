@@ -12,11 +12,11 @@ from .models import MaterialCategory, DecorativeMaterial, MaterialSampleImage
 class MaterialAdminForm(forms.ModelForm):
     extra_photos = MultipleImageField(
         required=False,
-        label='Загрузить сразу несколько доп. фото / образцов (пачкой)',
+        label='Загрузить сразу несколько доп. фото (пачкой)',
         help_text=(
-            'Выберите сразу несколько фотографий похожих выкрасов, оттенков или фактур '
+            'Выберите сразу несколько фотографий фактур, росписи или готовых интерьеров '
             '(удерживая Ctrl или Shift). После нажатия «Сохранить» они автоматически добавятся '
-            'во внутреннюю галерею и будут открываться внизу окна при просмотре покрытия.'
+            'во внутреннюю галерею и будут открываться внизу окна при просмотре.'
         ),
     )
 
@@ -27,9 +27,10 @@ class MaterialAdminForm(forms.ModelForm):
 
 class MaterialSampleImageInline(admin.TabularInline):
     model = MaterialSampleImage
-    extra = 1
+    extra = 0
     fields = ('image_thumb', 'image', 'title', 'order')
     readonly_fields = ('image_thumb',)
+    verbose_name_plural = 'Загруженные доп. фото (чтобы удалить фото, отметьте «Удалить» справа и нажмите «Сохранить»)'
 
     @admin.display(description='Миниатюра')
     def image_thumb(self, obj):
@@ -67,17 +68,16 @@ class DecorativeMaterialAdmin(admin.ModelAdmin):
     inlines = [MaterialSampleImageInline]
 
     fieldsets = (
-        ('Основные параметры покрытия', {
+        ('Основные параметры', {
             'fields': (
                 'name',
                 'slug',
                 'category',
-                'badge',
                 'order',
                 'is_active',
             )
         }),
-        ('Главное фото и массовая загрузка образцов', {
+        ('Главное фото и массовая загрузка фото', {
             'fields': (
                 'display_preview',
                 'image',
@@ -85,34 +85,28 @@ class DecorativeMaterialAdmin(admin.ModelAdmin):
                 'extra_photos',
             ),
             'description': (
-                '«Главное фото выкраса / текстуры» отображается в основном окне витрины. '
-                'Чтобы добавить похожие образцы, цвета и фактуры внутрь окна («вглубь»), '
-                'выберите сразу несколько файлов в поле «Загрузить сразу несколько доп. фото» или добавляйте в таблицу ниже.'
+                '«Главное фото» отображается в основном окне витрины. '
+                'Чтобы добавить дополнительные фотографии и примеры внутрь окна («вглубь»), '
+                'выберите сразу несколько файлов в поле «Загрузить сразу несколько доп. фото (пачкой)». '
+                'Удалить уже загруженные фото можно в таблице ниже, отметив галочку «Удалить» справа и нажав «Сохранить».'
             ),
         }),
-        ('Описания и эстетика', {
+        ('Дополнительные описания и характеристики (необязательно)', {
+            'classes': ('collapse',),
             'fields': (
+                'badge',
                 'short_desc',
                 'full_desc',
-            ),
-            'description': '«Краткое описание» — подпись на витрине. «Подробное описание» — текст внутри карточки покрытия.'
-        }),
-        ('Технические характеристики', {
-            'fields': (
                 'composition',
                 'application_areas',
                 'fire_rating',
                 'moisture_resistance',
-            )
-        }),
-        ('Служебные параметры (скрыты на витрине — цены индивидуальны)', {
-            'classes': ('collapse',),
-            'fields': (
                 'price_per_sqm',
                 'material_cost_ratio',
                 'speed_sqm_per_day',
                 'show_in_calculator',
             ),
+            'description': 'Раздел работает в минималистичном визуальном режиме без цен и лишнего текста.'
         }),
     )
 

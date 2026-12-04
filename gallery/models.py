@@ -55,8 +55,8 @@ class Artwork(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Произведение искусства'
-        verbose_name_plural = 'Арт-Галерея (Работы Саши)'
+        verbose_name = 'Работа галереи'
+        verbose_name_plural = 'Арт-галерея'
         ordering = ['order', '-year']
 
     def __str__(self):

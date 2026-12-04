@@ -14,7 +14,30 @@ document.addEventListener('DOMContentLoaded', function() {
     initPriceHelpers();
     initBulkPhotoPreview();
     initBulkVideoPreview();
+    initInlineDeleteEnhancer();
 });
+
+function initInlineDeleteEnhancer() {
+    const deleteCells = document.querySelectorAll('.inline-group td.delete');
+    deleteCells.forEach(cell => {
+        const checkbox = cell.querySelector('input[type="checkbox"]');
+        if (!checkbox || cell.querySelector('.inline-delete-label')) return;
+
+        const label = document.createElement('label');
+        label.className = 'inline-delete-label';
+        label.setAttribute('for', checkbox.id);
+        label.textContent = 'Удалить';
+        cell.appendChild(label);
+
+        const row = cell.closest('tr');
+        const syncRowState = () => {
+            if (row) row.classList.toggle('inline-row-marked-delete', checkbox.checked);
+            label.classList.toggle('checked', checkbox.checked);
+        };
+        checkbox.addEventListener('change', syncRowState);
+        syncRowState();
+    });
+}
 
 function initBulkVideoPreview() {
     const videoInput = document.getElementById('id_extra_videos');

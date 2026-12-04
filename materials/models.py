@@ -106,8 +106,8 @@ class DecorativeMaterial(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = 'Декоративное покрытие'
-        verbose_name_plural = 'Каталог материалов & Калькулятор'
+        verbose_name = 'Покрытие и роспись'
+        verbose_name_plural = 'Декоративные покрытия и роспись стен'
         ordering = ['order', 'price_per_sqm']
 
     def __str__(self):
