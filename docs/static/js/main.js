@@ -1004,10 +1004,21 @@ function initVideoReelModal() {
         }
     }
 
+    const defaultBadgeText = previewTitle ? previewTitle.textContent.trim() : 'Мастерская Golden Brush Studio';
+    function sanitizeVideoTitle(raw) {
+        const t = (raw || '').trim();
+        if (!t) return defaultBadgeText;
+        if (/^(?:(?:vid|img|mov|pxl|dcim|dsc|mvi|video|clip|screen|recording|rpreplay|whatsapp[\s_\-]*video|telegram[\s_\-]*video)[\s_\-]*\d[\d\s_\-]*|[\d\s_\-\.]{5,}|[0-9a-f]{8,})(?:\s*\(\d+\))?$/i.test(t)) {
+            return defaultBadgeText;
+        }
+        return t;
+    }
+
     function updatePreviewClip(idx) {
         if (!videos.length) return;
         currentIdx = ((idx % videos.length) + videos.length) % videos.length;
         const vid = videos[currentIdx];
+        const safeTitle = sanitizeVideoTitle(vid.title);
 
         if (previewCounter) {
             if (videos.length > 1) {
@@ -1017,8 +1028,8 @@ function initVideoReelModal() {
                 previewCounter.classList.remove('visible');
             }
         }
-        if (previewTitle && vid.title) {
-            previewTitle.textContent = vid.title;
+        if (previewTitle) {
+            previewTitle.textContent = safeTitle;
         }
         if (mediaCol && vid.poster) {
             mediaCol.style.backgroundImage = `url('${vid.poster}')`;
@@ -1086,7 +1097,7 @@ function initVideoReelModal() {
         currentIdx = ((idx % videos.length) + videos.length) % videos.length;
         const vid = videos[currentIdx];
         if (emptyState) emptyState.style.display = 'none';
-        if (modalTitle) modalTitle.textContent = vid.title || 'Процесс создания в мастерской Golden Brush Studio';
+        if (modalTitle) modalTitle.textContent = sanitizeVideoTitle(vid.title);
 
         if (vid.is_direct) {
             if (iframe) {
@@ -1124,7 +1135,7 @@ function initVideoReelModal() {
                         pill.type = 'button';
                         pill.className = 'video-playlist-pill' + (i === currentIdx ? ' active' : '');
                         pill.textContent = String(i + 1);
-                        pill.title = item.title || `Ролик ${i + 1}`;
+                        pill.title = sanitizeVideoTitle(item.title);
                         pill.addEventListener('click', () => renderModalClip(i));
                         pillsWrap.appendChild(pill);
                     });

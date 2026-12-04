@@ -1,4 +1,5 @@
 import os
+import re
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -8,6 +9,18 @@ from django.utils.html import format_html
 
 ALLOWED_VIDEO_EXTENSIONS = ('.mp4', '.webm', '.mov', '.m4v')
 MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024
+RAW_CAMERA_TITLE_RE = re.compile(
+    r'^(?:(?:vid|img|mov|pxl|dcim|dsc|mvi|video|clip|screen|recording|screen[\s_\-]*recording|rpreplay|whatsapp[\s_\-]*video|telegram[\s_\-]*video)[\s_\-]*\d[\d\s_\-]*|[\d\s_\-\.]{5,}|[0-9a-f]{8,})(?:\s*\(\d+\))?$',
+    re.IGNORECASE,
+)
+
+
+def is_raw_camera_title(title):
+    """Returns True when a string looks like an auto-generated camera/phone filename."""
+    cleaned = (title or '').strip()
+    if not cleaned:
+        return False
+    return bool(RAW_CAMERA_TITLE_RE.match(cleaned))
 
 
 class MultipleFileInput(forms.FileInput):
@@ -119,9 +132,12 @@ def handle_bulk_image_upload(request, obj, form, image_model, fk_field_name, fie
 
 
 def extract_video_title(uploaded_file):
-    """Derives clean readable clip title from uploaded video filename."""
+    """Derives clean readable clip title from uploaded video filename, ignoring camera codes."""
     raw_name = os.path.splitext(getattr(uploaded_file, 'name', '') or '')[0]
-    return raw_name.replace('_', ' ').replace('-', ' ').strip()[:150]
+    cleaned = raw_name.replace('_', ' ').replace('-', ' ').strip()[:150]
+    if not cleaned or is_raw_camera_title(cleaned):
+        return ''
+    return cleaned
 
 
 def handle_bulk_video_upload(request, obj, form, video_model, fk_field_name, field_name='extra_videos', files_override=None):

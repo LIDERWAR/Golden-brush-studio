@@ -1,7 +1,7 @@
 import os
 from django.db import models
 from django.core.validators import RegexValidator
-from main.admin_utils import ALLOWED_VIDEO_EXTENSIONS, validate_video_upload
+from main.admin_utils import ALLOWED_VIDEO_EXTENSIONS, is_raw_camera_title, validate_video_upload
 
 metrika_validator = RegexValidator(
     regex=r'^\d{5,15}$',
@@ -183,14 +183,17 @@ class HomePageConfig(models.Model):
 
     def get_active_videos(self):
         """Returns serialized workshop video clips (with legacy process_video_url fallback)."""
+        default_badge = self.process_badge or 'Мастерская Golden Brush Studio'
         items = []
         for vid in self.videos.filter(is_active=True).order_by('order', 'id'):
             src = vid.get_video_src
             if not src:
                 continue
+            raw_title = (vid.title or '').strip()
+            clean_title = '' if is_raw_camera_title(raw_title) else raw_title
             items.append({
                 'id': vid.id,
-                'title': vid.title or 'Мастерская Golden Brush Studio',
+                'title': clean_title or default_badge,
                 'src': src,
                 'poster': vid.poster.url if vid.poster else '/static/images/fresco_texture.jpg',
                 'is_direct': vid.is_direct_video,
@@ -200,7 +203,7 @@ class HomePageConfig(models.Model):
             ext = os.path.splitext(src.split('?', 1)[0])[1].lower()
             items.append({
                 'id': 0,
-                'title': self.process_badge or 'Мастерская Golden Brush Studio',
+                'title': default_badge,
                 'src': src,
                 'poster': '/static/images/fresco_texture.jpg',
                 'is_direct': ext in ALLOWED_VIDEO_EXTENSIONS,
