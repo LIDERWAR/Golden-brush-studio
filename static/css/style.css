@@ -130,6 +130,7 @@ p {
 }
 
 .hero-atelier-title,
+.process-hero-title,
 .restoration-slide-title,
 .portal-title,
 .section-title,
@@ -2619,6 +2620,17 @@ img {
   margin: 0 auto;
   letter-spacing: -0.015em;
   text-align: center;
+}
+
+.process-hero-title {
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 3.6vw, 2.5rem);
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--color-hero-navy, #071735);
+  margin: 0 0 1.5rem;
+  letter-spacing: -0.015em;
+  text-align: left;
 }
 
 @media (max-width: 480px) {
