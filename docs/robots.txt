@@ -4,5 +4,5 @@ Disallow: /admin/
 Disallow: /portal/
 Disallow: /api/
 
-Host: https://gbstudio.ru
-Sitemap: https://gbstudio.ru/sitemap.xml
+Host: https://equipage-studio.ru
+Sitemap: https://equipage-studio.ru/sitemap.xml

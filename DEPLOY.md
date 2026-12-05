@@ -9,7 +9,7 @@
 - **Сервер:** Любой надежный VPS (Reg.ru, Timeweb, Selectel, Hetzner, Beget и др.).
 - **Конфигурация:** Минимум 1 vCPU, 1–2 GB RAM (при 1 GB рекомендуется включить 2 GB Swap), 15+ GB SSD.
 - **ОС:** Ubuntu 22.04 LTS или 24.04 LTS (рекомендуется).
-- **Домен:** Привязанная A-запись домена (например, `gb-studio.art` и `www.gb-studio.art`), направленная на IP-адрес вашего VPS.
+- **Домен:** Привязанная A-запись домена (например, `equipage-studio.ru` и `www.equipage-studio.ru`), направленная на IP-адрес вашего VPS.
 
 ---
 
@@ -70,14 +70,14 @@ nano .env
 1. `SECRET_KEY` — сгенерируйте случайный ключ (или запустите `openssl rand -hex 32`).
 2. `ALLOWED_HOSTS` — укажите ваш домен и IP сервера:
    ```env
-   ALLOWED_HOSTS=gb-studio.art,www.gb-studio.art,<IP_СЕРВЕРА>,localhost
+   ALLOWED_HOSTS=equipage-studio.ru,www.equipage-studio.ru,<IP_СЕРВЕРА>,localhost
    ```
 3. `CSRF_TRUSTED_ORIGINS` — укажите HTTPS адрес вашего домена:
    ```env
-   CSRF_TRUSTED_ORIGINS=https://gb-studio.art,https://www.gb-studio.art
+   CSRF_TRUSTED_ORIGINS=https://equipage-studio.ru,https://www.equipage-studio.ru
    ```
 4. `POSTGRES_PASSWORD` — придумайте надежный пароль для базы данных.
-5. `DOMAIN_NAME` — ваш основной домен (например, `gb-studio.art`).
+5. `DOMAIN_NAME` — ваш основной домен (например, `equipage-studio.ru`).
 6. `CERTBOT_EMAIL` — ваш email для уведомлений Certbot.
 7. `AUTO_SEED_DB=true` — автоматически создаст суперпользователя и демо-проекты при первом старте.
 

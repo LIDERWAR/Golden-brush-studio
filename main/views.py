@@ -616,15 +616,15 @@ def robots_txt(request):
         "Disallow: /portal/",
         "Disallow: /api/",
         "",
-        "Host: https://gbstudio.ru",
-        "Sitemap: https://gbstudio.ru/sitemap.xml",
+        "Host: https://equipage-studio.ru",
+        "Sitemap: https://equipage-studio.ru/sitemap.xml",
     ]
     return HttpResponse("\n".join(lines), content_type="text/plain; charset=utf-8")
 
 
 def sitemap_xml(request):
     """Динамическая генерация XML-карты сайта (sitemap.xml)"""
-    base_url = "https://gbstudio.ru"
+    base_url = "https://equipage-studio.ru"
 
     static_pages = [
         ('/', '1.0', 'weekly'),
