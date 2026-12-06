@@ -28,7 +28,7 @@ class Partner(models.Model):
 class HomePageConfig(models.Model):
     """
     Единая панель управления текстовым и визуальным контентом главной страницы
-    и общими настройками студии Golden Brush Studio.
+    и общими настройками студии Equipage Studio.
     Singleton-модель: в базе хранится 1 запись.
     """
     # 1. Hero-блок и 3 Портала
@@ -92,7 +92,7 @@ class HomePageConfig(models.Model):
     portal3_img_url = models.CharField('Портал 3: Резервный URL / путь', max_length=255, default='/static/images/art_canvas.jpg', blank=True)
 
     # 2. Процесс мастерской (Reel & Метрики)
-    process_badge = models.CharField('Процесс: Подпись на бейдже', max_length=150, default='Мастерская Golden Brush Studio', blank=True)
+    process_badge = models.CharField('Процесс: Подпись на бейдже', max_length=150, default='Мастерская Equipage Studio', blank=True)
     process_eyebrow = models.CharField('Процесс: Надстрочник', max_length=200, default='Процесс создания', blank=True)
     process_title = models.CharField('Процесс: Заголовок', max_length=200, default='Мастерская и авторские техники', blank=True)
     process_video_url = models.CharField('Процесс: Видео (URL ролика или mp4)', max_length=255, blank=True, default='')
@@ -122,9 +122,9 @@ class HomePageConfig(models.Model):
 
     # 5. Прямые контакты и соцсети студии
     contact_phone = models.CharField('Телефон для связи', max_length=50, default='+7 (495) 890-44-22', blank=True)
-    contact_email = models.EmailField('Email', default='welcome@gbstudio.ru', blank=True)
+    contact_email = models.EmailField('Email', default='welcome@equipage-studio.ru', blank=True)
     contact_address = models.CharField('Адрес студии / мастерской', max_length=255, default='Москва, Центр дизайна ARTPLAY / Мастерская на Яузе', blank=True)
-    telegram_url = models.CharField('Ссылка Telegram', max_length=200, default='https://t.me/gbstudio', blank=True)
+    telegram_url = models.CharField('Ссылка Telegram', max_length=200, default='https://t.me/equipage_studio', blank=True)
     whatsapp_url = models.CharField('Ссылка / номер WhatsApp', max_length=200, default='https://wa.me/74958904422', blank=True)
     yandex_metrika_id = models.CharField(
         'Номер счетчика Яндекс.Метрики',
@@ -142,7 +142,7 @@ class HomePageConfig(models.Model):
         verbose_name_plural = 'Главная страница & Настройки'
 
     def __str__(self):
-        return f"Golden Brush Studio — Тексты и настройки (обновлено {self.updated_at.strftime('%d.%m.%Y')})"
+        return f"Equipage Studio — Тексты и настройки (обновлено {self.updated_at.strftime('%d.%m.%Y')})"
 
     @property
     def get_hero_bg_image(self):
@@ -183,7 +183,7 @@ class HomePageConfig(models.Model):
 
     def get_active_videos(self):
         """Returns serialized workshop video clips (with legacy process_video_url fallback)."""
-        default_badge = self.process_badge or 'Мастерская Golden Brush Studio'
+        default_badge = self.process_badge or 'Мастерская Equipage Studio'
         items = []
         for vid in self.videos.filter(is_active=True).order_by('order', 'id'):
             src = vid.get_video_src

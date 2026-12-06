@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}Профиль заказчика и технические пожелания — Golden Brush Studio{% endblock %}
-{% block meta_desc %}Персональный профиль партнера Golden Brush Studio: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.{% endblock %}
+{% block title %}Профиль заказчика и технические пожелания — Equipage Studio{% endblock %}
+{% block meta_desc %}Персональный профиль партнера Equipage Studio: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.{% endblock %}
 {% block robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
@@ -51,7 +51,7 @@
         <!-- Top Header Bar -->
         <header class="portal-header-bar">
             <div>
-                <div class="eyebrow">Личный кабинет партнера • Golden Brush Studio</div>
+                <div class="eyebrow">Личный кабинет партнера • Equipage Studio</div>
                 <h1 class="portal-user-title">
                     {{ profile.full_name|default:'Уважаемый партнер' }}
                 </h1>
@@ -371,7 +371,7 @@
                         <div class="curator-buttons">
                             <a href="tel:+74958904422" class="btn btn-secondary" style="width: 100%; text-align: center;">Позвонить</a>
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
-                                <a href="https://t.me/gbstudio" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">Telegram</a>
+                                <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">Telegram</a>
                                 <a href="https://wa.me/74958904422" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">WhatsApp</a>
                             </div>
                         </div>

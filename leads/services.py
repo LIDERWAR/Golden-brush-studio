@@ -24,7 +24,7 @@ def send_telegram_notification(lead) -> bool:
     source_title = lead.get_source_display() if hasattr(lead, 'get_source_display') else lead.source
     
     text_lines = [
-        "🏛 <b>НОВАЯ ЗАЯВКА: GB STUDIO</b>",
+        "🏛 <b>НОВАЯ ЗАЯВКА: EQUIPAGE STUDIO</b>",
         "────────────────────",
         f"👤 <b>Клиент:</b> {lead.name}",
     ]

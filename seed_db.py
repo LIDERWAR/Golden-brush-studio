@@ -15,7 +15,7 @@ User = get_user_model()
 
 # 1. Superuser
 if not User.objects.filter(username='admin').exists():
-    User.objects.create_superuser('admin', 'admin@gbstudio.ru', 'admin2026')
+    User.objects.create_superuser('admin', 'admin@equipage-studio.ru', 'admin2026')
     print("Superuser created: admin / admin2026")
 else:
     print("Superuser already exists")
@@ -505,7 +505,7 @@ cfg.portal2_img_url = '/static/images/mat_mural.jpg'
 cfg.portal3_title = 'Арт-галерея'
 cfg.portal3_link = '/gallery/'
 cfg.portal3_img_url = '/static/images/art_canvas.jpg'
-cfg.process_badge = 'Мастерская Golden Brush Studio'
+cfg.process_badge = 'Мастерская Equipage Studio'
 cfg.process_eyebrow = 'Процесс создания'
 cfg.process_title = 'Мастерская и авторские техники'
 cfg.metric1_val = '25+'
@@ -520,13 +520,13 @@ cfg.restoration_desc = 'Восстановление архитектурных 
 cfg.restoration_img_url = '/static/images/restoration_craft.jpg'
 cfg.calc_guarantee_text = 'Бесплатный выезд технолога с образцами по Москве и МО • Замер и точная смета'
 cfg.contact_phone = '+7 (495) 890-44-22'
-cfg.contact_email = 'welcome@gbstudio.ru'
+cfg.contact_email = 'welcome@equipage-studio.ru'
 cfg.contact_address = 'Москва'
-cfg.telegram_url = 'https://t.me/gbstudio'
+cfg.telegram_url = 'https://t.me/equipage_studio'
 cfg.whatsapp_url = 'https://wa.me/74958904422'
 if not hasattr(cfg, 'yandex_metrika_id') or cfg.yandex_metrika_id is None:
     cfg.yandex_metrika_id = ''
 cfg.save()
-print("HomePageConfig initialized with Golden Brush Studio defaults successfully")
+print("HomePageConfig initialized with Equipage Studio defaults successfully")
 
 print("All seed data created successfully!")

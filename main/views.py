@@ -101,7 +101,7 @@ def gallery_view(request):
     return render(request, 'gallery.html', context)
 
 def contacts_view(request):
-    """Выделенная страница контактов студии Golden Brush Studio"""
+    """Выделенная страница контактов студии Equipage Studio"""
     home_config = HomePageConfig.get_solo()
     context = {
         'home_config': home_config,
@@ -554,7 +554,7 @@ def submit_partner_inquiry(request):
 
 @require_POST
 def submit_paint_order(request):
-    """Заказ интерьерных красок официального партнера с персональной клубной скидкой Golden Brush (12%)"""
+    """Заказ интерьерных красок официального партнера с персональной клубной скидкой Equipage Studio (12%)"""
     try:
         if request.content_type == 'application/json':
             data = json.loads(request.body)
@@ -577,7 +577,7 @@ def submit_paint_order(request):
         address = data.get('address', '').strip()
 
         order_msg = (
-            f"Заказ красок партнера со скидкой Golden Brush (12%):\n"
+            f"Заказ красок партнера со скидкой Equipage Studio (12%):\n"
             f"Литраж: {liters} л (на площадь ~{area} м²)\n"
             f"Цвет / Колеровка: {color_code}\n"
             f"Ориентировочная сумма со скидкой: {discount_price}\n"
@@ -593,7 +593,7 @@ def submit_paint_order(request):
             message=order_msg,
             source='quick_call',
             status='new',
-            manager_notes='Заказ краски партнера по клубной скидке Golden Brush. Передать заявку в салон красок для комплектации.'
+            manager_notes='Заказ краски партнера по клубной скидке Equipage Studio. Передать заявку в салон красок для комплектации.'
         )
 
         send_telegram_notification(lead)

@@ -107,7 +107,7 @@ def get_demo_context():
                 'url': '#download-act',
             },
             {
-                'title': 'Официальный сертификат 5-летней гарантии Golden Brush Studio',
+                'title': 'Официальный сертификат 5-летней гарантии Equipage Studio',
                 'doc_type_display': 'Гарантийный сертификат',
                 'size_label': 'PDF, 410 КБ',
                 'url': '#download-warranty',

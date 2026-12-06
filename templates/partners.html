@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %}Партнёрская программа — Golden Brush Studio | Архитекторам, дизайнерам и скидка на краски{% endblock %}
-{% block meta_desc %}Партнёрская программа Golden Brush Studio: агентские условия для дизайнеров и архитекторов, бесплатный Sample Box, 3D-текстуры и клубная скидка 12% на интерьерные краски партнера.{% endblock %}
+{% block title %}Партнёрская программа — Equipage Studio | Архитекторам, дизайнерам и скидка на краски{% endblock %}
+{% block meta_desc %}Партнёрская программа Equipage Studio: агентские условия для дизайнеров и архитекторов, бесплатный Sample Box, 3D-текстуры и клубная скидка 12% на интерьерные краски партнера.{% endblock %}
 {% block canonical %}https://equipage-studio.ru/partners/{% endblock %}
-{% block og_title %}Партнёрская программа — Golden Brush Studio | Архитекторам и дизайнерам{% endblock %}
+{% block og_title %}Партнёрская программа — Equipage Studio | Архитекторам и дизайнерам{% endblock %}
 {% block og_desc %}Сотрудничество с архитектурными бюро и дизайнерами: образцы Sample Box, 3D-текстуры и клубная скидка 12% на интерьерные краски.{% endblock %}
 {% block og_url %}https://equipage-studio.ru/partners/{% endblock %}
 
@@ -231,7 +231,7 @@
                     Интерьерные краски премиум-класса с клубной скидкой 12%
                 </h2>
                 <p class="paint-main-desc">
-                    Golden Brush Studio сотрудничает с ведущим официальным дистрибьютором экологичных интерьерных красок и эмалей (Италия / Швейцария). Заказывая краски через наш сайт, вы автоматически получаете нашу корпоративную скидку 12% и бесплатную консультацию колориста студии.
+                    Equipage Studio сотрудничает с ведущим официальным дистрибьютором экологичных интерьерных красок и эмалей (Италия / Швейцария). Заказывая краски через наш сайт, вы автоматически получаете нашу корпоративную скидку 12% и бесплатную консультацию колориста студии.
                 </p>
             </div>
 
@@ -279,7 +279,7 @@
                             <span style="text-decoration: line-through; color: var(--text-subtle);" id="paintRetailPrice">44 800 ₽</span>
                         </div>
                         <div class="ledger-row highlight">
-                            <span style="color: var(--accent-bronze); font-weight: 700;">Клубная цена Golden Brush Studio (-12%):</span>
+                            <span style="color: var(--accent-bronze); font-weight: 700;">Клубная цена Equipage Studio (-12%):</span>
                             <strong style="color: var(--accent-bronze); font-size: 1.4rem;" id="paintClubPrice">39 424 ₽</strong>
                         </div>
                         <div class="ledger-row save-row">
@@ -354,7 +354,7 @@
                     </div>
                     <div>
                         <span class="mini-lbl">Telegram для дизайнеров:</span>
-                        <a href="https://t.me/gbstudio" target="_blank" rel="noopener" class="mini-link">@gbstudio</a>
+                        <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="mini-link">@equipage_studio</a>
                     </div>
                 </div>
             </div>

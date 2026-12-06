@@ -814,7 +814,10 @@ function initLiveWallCalculator() {
             const prefilledMsg = `Здравствуйте! Хочу зафиксировать расчет на покрытие «${selectedName}», площадь стен: ${area} м², ориентировочная смета: ${priceStr}.`;
             const tgBtn = document.getElementById('calcTelegramDirect');
             const maxBtn = document.getElementById('calcMaxDirect');
-            if (tgBtn) tgBtn.href = `https://t.me/gbstudio?text=${encodeURIComponent(prefilledMsg)}`;
+            if (tgBtn) {
+                const baseTg = (tgBtn.getAttribute('data-base-href') || tgBtn.href.split('?')[0] || 'https://t.me/equipage_studio');
+                tgBtn.href = `${baseTg}?text=${encodeURIComponent(prefilledMsg)}`;
+            }
             if (maxBtn) maxBtn.href = `https://wa.me/74958904422?text=${encodeURIComponent(prefilledMsg)}`;
 
             modal.classList.add('active');
@@ -1004,7 +1007,7 @@ function initVideoReelModal() {
         }
     }
 
-    const defaultBadgeText = previewTitle ? previewTitle.textContent.trim() : 'Мастерская Golden Brush Studio';
+    const defaultBadgeText = previewTitle ? previewTitle.textContent.trim() : 'Мастерская Equipage Studio';
     function sanitizeVideoTitle(raw) {
         const t = (raw || '').trim();
         if (!t) return defaultBadgeText;
@@ -1225,7 +1228,7 @@ function initGeneralContactModal() {
             name: name,
             phone: phone,
             object_type: interest,
-            message: `Запрос с сайта (Golden Brush Studio): ${interest}. ${message}`.trim(),
+            message: `Запрос с сайта (Equipage Studio): ${interest}. ${message}`.trim(),
             source: 'contact_modal',
             website_check: website_check
         };
