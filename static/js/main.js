@@ -1623,6 +1623,47 @@ window.initUnifiedShowcaseModal = function(cfg) {
     let activePhotoIndex = 0;
     let autoTimer = null;
 
+    function lockShowcaseMetaRowHeight() {
+        if (!showcaseMeta || typeof cfg.formatShowcaseMeta !== 'function') return;
+        const metaRow = showcaseMeta.parentElement;
+        if (!metaRow) return;
+        metaRow.style.minHeight = '';
+
+        const actionsEl = metaRow.lastElementChild;
+        const actionsW = (actionsEl && actionsEl !== showcaseMeta) ? actionsEl.getBoundingClientRect().width : 0;
+        const availW = Math.max(180, Math.floor(metaRow.clientWidth - actionsW - 64));
+
+        metaRow.style.position = metaRow.style.position || 'relative';
+        const probe = showcaseMeta.cloneNode(true);
+        probe.removeAttribute('id');
+        probe.style.position = 'absolute';
+        probe.style.visibility = 'hidden';
+        probe.style.pointerEvents = 'none';
+        probe.style.width = `${availW}px`;
+        metaRow.appendChild(probe);
+
+        let maxMetaH = 0;
+        items.forEach((item) => {
+            probe.textContent = cfg.formatShowcaseMeta(item);
+            const h = Math.ceil(probe.getBoundingClientRect().height);
+            if (h > maxMetaH) maxMetaH = h;
+        });
+        metaRow.removeChild(probe);
+        if (maxMetaH > 0) {
+            showcaseMeta.style.minHeight = `${maxMetaH}px`;
+        }
+    }
+
+    lockShowcaseMetaRowHeight();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(lockShowcaseMetaRowHeight);
+    }
+    let showcaseResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(showcaseResizeTimer);
+        showcaseResizeTimer = setTimeout(lockShowcaseMetaRowHeight, 120);
+    });
+
     function getPhotos(item) {
         if (item && Array.isArray(item.photos) && item.photos.length) return item.photos;
         return item && item.image ? [{ url: item.image, caption: '' }] : [];

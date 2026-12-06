@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="s2hsnywwJnMwbSIeyyesFOW6oYaBpUrLWMedb5ipyMIZCVaIrgsjAORA2iL6KbPs">
+    <meta name="csrf-token" content="7wBJ3lMF3lOkQeDwBijLtIj8hEf6sbLtgG2L0OWNoCg12yrUqsVYp8aopmr7zq9R">
     <title>Арт-галерея — Equipage Studio | Александр Попыкин</title>
     <meta name="description" content="Официальная арт-галерея Equipage Studio. Автор произведений — художник Александр Попыкин. Интерьерная живопись, графика, керамика и арт-объекты для оформления частных резиденций, представительских офисов и пентхаусов.">
     <meta name="robots" content="index, follow">
@@ -103,7 +103,7 @@
 
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261201-v1">
+    <link rel="stylesheet" href="static/css/style.css?v=20261206-v2">
     
     <!-- Favicon Suite: Architectural Luxury ES Monogram -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261206">
@@ -667,6 +667,80 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeModalIndex = 0;
     let activeArtPhotoIndex = 0;
     const cardTimers = [];
+
+    function lockGalleryCardHeights() {
+        const cardMeasurements = [];
+        cards.forEach((card) => {
+            const jsonEl = card.querySelector('.folder-data-json');
+            const infoWrap = card.querySelector('.card-info-wrap');
+            if (!jsonEl || !infoWrap) return;
+
+            let artworks = [];
+            try {
+                artworks = JSON.parse(jsonEl.textContent.trim()) || [];
+            } catch (e) {
+                return;
+            }
+            if (!artworks.length) return;
+
+            infoWrap.style.minHeight = '';
+
+            // Measure tallest slide inside an invisible same-width probe so page height stays locked
+            const probe = infoWrap.cloneNode(true);
+            probe.style.position = 'absolute';
+            probe.style.top = '0';
+            probe.style.left = '0';
+            probe.style.width = '100%';
+            probe.style.height = 'auto';
+            probe.style.minHeight = '0';
+            probe.style.flex = '0 0 auto';
+            probe.style.visibility = 'hidden';
+            probe.style.pointerEvents = 'none';
+            probe.style.zIndex = '-1';
+            card.appendChild(probe);
+
+            const pYear = probe.querySelector('.meta-year');
+            const pTitle = probe.querySelector('.folder-artwork-title');
+            const pMed = probe.querySelector('.folder-artwork-medium');
+            const pDim = probe.querySelector('.folder-artwork-dimensions');
+
+            let cardMax = 0;
+            artworks.forEach((a) => {
+                if (pYear) pYear.textContent = a.year || '';
+                if (pTitle) pTitle.textContent = a.title ? `«${a.title}»` : '';
+                if (pMed) pMed.textContent = a.medium || '';
+                if (pDim) pDim.textContent = a.dimensions || '';
+                const h = Math.ceil(probe.getBoundingClientRect().height);
+                if (h > cardMax) cardMax = h;
+            });
+
+            card.removeChild(probe);
+            cardMeasurements.push({ card, infoWrap, cardMax });
+        });
+
+        const rows = new Map();
+        cardMeasurements.forEach((entry) => {
+            const rowKey = Math.round(entry.card.getBoundingClientRect().top / 6);
+            if (!rows.has(rowKey)) rows.set(rowKey, []);
+            rows.get(rowKey).push(entry);
+        });
+        rows.forEach((entries) => {
+            const rowMax = Math.max(...entries.map(e => e.cardMax));
+            entries.forEach((e) => {
+                if (rowMax > 0) e.infoWrap.style.minHeight = `${rowMax}px`;
+            });
+        });
+    }
+
+    lockGalleryCardHeights();
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(lockGalleryCardHeights);
+    }
+    let galleryResizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(galleryResizeTimer);
+        galleryResizeTimer = setTimeout(lockGalleryCardHeights, 120);
+    });
 
     function getArtworkPhotos(art) {
         if (art && Array.isArray(art.photos) && art.photos.length) {
@@ -1234,6 +1308,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261206-v1"></script>
+    <script src="static/js/main.js?v=20261206-v2"></script>
 </body>
 </html>
