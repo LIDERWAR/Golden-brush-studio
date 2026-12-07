@@ -334,11 +334,12 @@ img {
   font-size: clamp(1.18rem, 4.2vw, 1.72rem);
   font-weight: 400;
   letter-spacing: 0.2em;
-  color: #98662a;
-  background: linear-gradient(135deg, #7a4b18 0%, #c69146 28%, #8f5c20 54%, #d3a256 78%, #6d4314 100%);
+  color: #8b5920;
+  background: linear-gradient(135deg, #6e4312 0%, #b07c34 28%, #825219 54%, #bc893f 78%, #5e380d 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0.5px 0 rgba(7, 23, 53, 0.2));
+  -webkit-text-stroke: 0.35px rgba(105, 65, 18, 0.28);
+  filter: drop-shadow(0 0.5px 0 rgba(7, 23, 53, 0.22));
   line-height: 1.08;
   text-transform: uppercase;
   white-space: nowrap;
@@ -850,8 +851,8 @@ img {
     text-overflow: ellipsis;
   }
   .brand-logo .brand-subtitle {
-    font-size: 0.44rem;
-    letter-spacing: 0.04em;
+    font-size: clamp(0.36rem, 1.72vw, 0.44rem);
+    letter-spacing: 0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
