@@ -93,7 +93,7 @@
 
                     <div style="margin-top: 1.5rem; text-align: center;">
                         <button type="button" onclick="switchPortalTab('master')" style="background: none; border: none; color: var(--accent-bronze, #926f34); font-size: 0.86rem; cursor: pointer; text-decoration: underline; font-weight: 600; padding: 0.25rem;">
-                            Вход для Александра и Натальи (по логину и паролю)
+                            Вход для Александра и Наталии (по логину и паролю)
                         </button>
                     </div>
                 </form>
@@ -201,16 +201,13 @@
                         <small class="portal-hint">Используется для быстрого доступа без паролей</small>
                     </div>
 
+                    {% include 'partials/form_consents.html' with prefix='reg_' %}
+
                     <div class="portal-form-actions">
                         <button type="submit" class="btn btn-primary btn-portal-submit">
                             Зарегистрироваться и закрепить условия
                         </button>
                     </div>
-                    <p class="portal-privacy-notice" style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); text-align: center; line-height: 1.5;">
-                        Нажимая кнопку «Зарегистрироваться», вы подтверждаете согласие на 
-                        <a href="/privacy/" target="_blank" style="text-decoration: underline; color: var(--accent-bronze);">обработку персональных данных</a> 
-                        в соответствии с Федеральным законом № 152-ФЗ.
-                    </p>
                 </form>
             </div>
 

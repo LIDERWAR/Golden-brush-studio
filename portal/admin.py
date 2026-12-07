@@ -21,13 +21,16 @@ class ClientAccountAdmin(admin.ModelAdmin):
     list_display = ('full_name', 'phone', 'company', 'client_type', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'access_pin', 'created_at')
     search_fields = ('full_name', 'phone', 'email', 'company')
     list_filter = ('client_type', 'custom_tier', 'created_at')
-    readonly_fields = ('created_at', 'updated_at', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'total_projects_count')
+    readonly_fields = ('pd_consent', 'marketing_consent', 'consent_timestamp', 'created_at', 'updated_at', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'total_projects_count')
     fieldsets = (
         ('Основная информация', {
             'fields': ('user', 'full_name', 'phone', 'email', 'company', 'client_type', 'access_pin')
         }),
         ('Пожелания заказчика и логистика', {
             'fields': ('delivery_address', 'preferred_messenger', 'preferred_materials', 'preferred_spaces', 'service_options', 'client_wishes')
+        }),
+        ('Согласия 152-ФЗ и 38-ФЗ', {
+            'fields': ('pd_consent', 'marketing_consent', 'consent_timestamp')
         }),
         ('Программа долгосрочного партнерства и скидок', {
             'fields': ('custom_tier', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'total_projects_count')

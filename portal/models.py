@@ -30,7 +30,10 @@ class ClientAccount(models.Model):
     preferred_spaces = models.JSONField('Типы помещений и специфика', default=list, blank=True)
     service_options = models.JSONField('Сервисные требования и опции', default=list, blank=True)
     client_wishes = models.TextField('Индивидуальные пожелания и технические детали', blank=True, null=True)
-    notes = models.TextField('Служебные заметки Натальи / CRM', blank=True, null=True)
+    notes = models.TextField('Служебные заметки Наталии / CRM', blank=True, null=True)
+    pd_consent = models.BooleanField('Согласие на обработку ПДн (152-ФЗ)', default=False)
+    marketing_consent = models.BooleanField('Согласие на рассылку (38-ФЗ)', default=False)
+    consent_timestamp = models.DateTimeField('Дата и время фиксации согласия', null=True, blank=True)
     created_at = models.DateTimeField('Дата регистрации', auto_now_add=True)
     updated_at = models.DateTimeField('Последняя активность', auto_now=True)
 

@@ -144,6 +144,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 15. Universal Analytics Click Tracking (Messengers, Phone)
     initUniversalClickTracking();
+
+    // 16. About Us Photo Window Slider
+    initAboutPhotoWindow();
+
+    // 17. Cookie & Technical Data Notice Banner
+    initCookieConsentBanner();
 });
 
 // Analytics Goal Dispatcher (Yandex.Metrika)
@@ -173,19 +179,25 @@ function initUniversalClickTracking() {
         if (href.includes('t.me')) {
             window.triggerGoal('click_telegram', { href });
         }
-        // 2. WhatsApp clicks
-        else if (href.includes('wa.me') || href.includes('whatsapp.com')) {
-            window.triggerGoal('click_whatsapp', { href });
+        // 2. MAX messenger clicks
+        else if (href.includes('max.ru') || link.classList.contains('max-btn') || link.innerText.toLowerCase().includes('max')) {
+            window.triggerGoal('click_messenger_max', { href });
         }
         // 3. Direct Phone call clicks
         else if (href.startsWith('tel:')) {
             window.triggerGoal('click_phone', { phone: href.replace('tel:', '') });
         }
-        // 4. Max messenger clicks
-        else if (href.includes('max') || link.classList.contains('max-btn') || link.innerText.toLowerCase().includes('max')) {
-            window.triggerGoal('click_messenger_max', { href });
-        }
     });
+}
+
+// Shared 152-FZ & 38-FZ consent collector
+function collectConsentFlags(form) {
+    const pdBox = form ? form.querySelector('input[name="pd_consent"]') : null;
+    const mktBox = form ? form.querySelector('input[name="marketing_consent"]') : null;
+    return {
+        pd_consent: pdBox ? Boolean(pdBox.checked) : true,
+        marketing_consent: mktBox ? Boolean(mktBox.checked) : false,
+    };
 }
 
 // Universal Modal Closer
@@ -359,6 +371,7 @@ function initQuiz() {
             quizData.email = quizForm.querySelector('input[name="email"]').value;
             quizData.message = quizForm.querySelector('textarea[name="message"]').value;
             quizData.website_check = quizForm.querySelector('input[name="website_check"]')?.value || '';
+            Object.assign(quizData, collectConsentFlags(quizForm));
 
             let res;
             try {
@@ -385,12 +398,12 @@ function initQuiz() {
                             <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 1rem;">Расчет объекта успешно сформирован!</h3>
                             <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 580px; margin: 0 auto 2rem; line-height: 1.7;">
                                 Предварительная смета: <strong style="color: var(--accent-gold);">${quizData.estimated_cost}</strong>.<br>
-                                Руководитель B2B-направления <strong>Наталья</strong> уже получила параметры вашего объекта и свяжется с вами по номеру <strong>${quizData.phone}</strong> для согласования выезда главного инженера.
+                                Руководитель B2B-направления <strong>Наталия</strong> уже получила параметры вашего объекта и свяжется с вами по номеру <strong>${quizData.phone}</strong> для согласования выезда главного инженера.
                             </p>
                             <a href="/" class="btn btn-secondary">Вернуться на главную</a>
                         </div>
                     `;
-                    showToast('Заявка на расчет объекта принята! Наталья свяжется с вами.');
+                    showToast('Заявка на расчет объекта принята! Наталия свяжется с вами.');
                 } else {
                     showToast(res.error || 'Ошибка при отправке', false);
                     submitBtn.disabled = false;
@@ -441,12 +454,21 @@ function initSampleBoxModal() {
             btn.disabled = true;
             btn.textContent = 'Оформление...';
 
+            const consents = collectConsentFlags(form);
+            if (!consents.pd_consent) {
+                showToast('Пожалуйста, подтвердите согласие на обработку персональных данных', false);
+                btn.disabled = false;
+                btn.textContent = 'Заказать кейс образцов';
+                return;
+            }
             const payload = {
                 name: form.querySelector('input[name="name"]').value,
                 company: form.querySelector('input[name="company"]').value,
                 phone: form.querySelector('input[name="phone"]').value,
                 address: form.querySelector('input[name="address"]').value,
                 website_check: form.querySelector('input[name="website_check"]')?.value || '',
+                pd_consent: consents.pd_consent,
+                marketing_consent: consents.marketing_consent,
             };
 
             let res;
@@ -469,7 +491,7 @@ function initSampleBoxModal() {
                 if (res.success) {
                     window.triggerGoal('lead_sample_box');
                     modal.classList.remove('active');
-                    showToast('Кейс с образцами успешно заказан! Мы отправим трек-номер в WhatsApp.');
+                    showToast('Кейс с образцами успешно заказан! Мы свяжемся с вами по указанному номеру.');
                     form.reset();
                 } else {
                     showToast(res.error || 'Ошибка отправки', false);
@@ -522,6 +544,13 @@ function initLightbox() {
             btn.disabled = true;
             btn.textContent = 'Отправка...';
 
+            const consents = collectConsentFlags(artForm);
+            if (!consents.pd_consent) {
+                showToast('Пожалуйста, подтвердите согласие на обработку персональных данных', false);
+                btn.disabled = false;
+                btn.textContent = 'Забронировать работу';
+                return;
+            }
             const payload = {
                 name: artForm.querySelector('input[name="name"]').value,
                 phone: artForm.querySelector('input[name="phone"]').value,
@@ -529,6 +558,8 @@ function initLightbox() {
                 source: 'art_inquiry',
                 object_type: 'Частная коллекция',
                 website_check: artForm.querySelector('input[name="website_check"]')?.value || '',
+                pd_consent: consents.pd_consent,
+                marketing_consent: consents.marketing_consent,
             };
 
             let res;
@@ -818,7 +849,12 @@ function initLiveWallCalculator() {
                 const baseTg = (tgBtn.getAttribute('data-base-href') || tgBtn.href.split('?')[0] || 'https://t.me/equipage_studio');
                 tgBtn.href = `${baseTg}?text=${encodeURIComponent(prefilledMsg)}`;
             }
-            if (maxBtn) maxBtn.href = `https://wa.me/74958904422?text=${encodeURIComponent(prefilledMsg)}`;
+            if (maxBtn) {
+                const baseMax = maxBtn.getAttribute('data-base-href') || maxBtn.href.split('?')[0];
+                if (baseMax && baseMax.includes('max.ru')) {
+                    maxBtn.href = baseMax;
+                }
+            }
 
             modal.classList.add('active');
             document.body.classList.add('drawer-open');
@@ -835,9 +871,16 @@ function initLiveWallCalculator() {
             submitBtn.disabled = true;
             submitBtn.textContent = 'Отправка...';
 
+            const consents = collectConsentFlags(calcLeadForm);
+            if (!consents.pd_consent) {
+                showToast('Пожалуйста, подтвердите согласие на обработку персональных данных', false);
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+                return;
+            }
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             const formData = new FormData(calcLeadForm);
-            const payload = Object.fromEntries(formData.entries());
+            const payload = Object.assign(Object.fromEntries(formData.entries()), consents);
 
             try {
                 const res = await fetch('/api/calculator-lead/', {
@@ -919,9 +962,16 @@ function initArtFittingModal() {
             submitBtn.disabled = true;
             submitBtn.textContent = 'Отправка заявки...';
 
+            const consents = collectConsentFlags(form);
+            if (!consents.pd_consent) {
+                showToast('Пожалуйста, подтвердите согласие на обработку персональных данных', false);
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+                return;
+            }
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
             const formData = new FormData(form);
-            const payload = Object.fromEntries(formData.entries());
+            const payload = Object.assign(Object.fromEntries(formData.entries()), consents);
 
             try {
                 const res = await fetch('/api/art-fitting/', {
@@ -1218,6 +1268,13 @@ function initGeneralContactModal() {
         submitBtn.textContent = 'Отправка...';
 
         const formData = new FormData(form);
+        const consents = collectConsentFlags(form);
+        if (!consents.pd_consent) {
+            showToast('Пожалуйста, подтвердите согласие на обработку персональных данных', false);
+            submitBtn.disabled = false;
+            submitBtn.textContent = origText;
+            return;
+        }
         const name = formData.get('name');
         const phone = formData.get('phone');
         const interest = formData.get('interest') || '';
@@ -1228,9 +1285,11 @@ function initGeneralContactModal() {
             name: name,
             phone: phone,
             object_type: interest,
-            message: `Запрос с сайта (Equipage Studio): ${interest}. ${message}`.trim(),
+            message: `Запрос с сайта (ЭКИПАЖ): ${interest}. ${message}`.trim(),
             source: 'contact_modal',
-            website_check: website_check
+            website_check: website_check,
+            pd_consent: consents.pd_consent,
+            marketing_consent: consents.marketing_consent
         };
 
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -1854,3 +1913,79 @@ window.initUnifiedShowcaseModal = function(cfg) {
         else if (e.key === 'ArrowRight') { activePhotoIndex += 1; renderModalPhotos(); }
     });
 };
+
+// 16. About Us Photo Window Switcher
+function initAboutPhotoWindow() {
+    const dataEl = document.getElementById('aboutPhotosData');
+    const imgEl = document.getElementById('aboutPhotoImg');
+    if (!dataEl || !imgEl) return;
+
+    let photos = [];
+    try {
+        photos = JSON.parse(dataEl.textContent.trim()) || [];
+    } catch (e) {
+        photos = [];
+    }
+    if (photos.length <= 1) return;
+
+    const prevBtn = document.getElementById('aboutPhotoPrev');
+    const nextBtn = document.getElementById('aboutPhotoNext');
+    const counterEl = document.getElementById('aboutPhotoCounter');
+    const captionEl = document.getElementById('aboutPhotoCaption');
+    let idx = 0;
+
+    function renderAboutPhoto(nextIdx) {
+        idx = ((nextIdx % photos.length) + photos.length) % photos.length;
+        const item = photos[idx];
+        imgEl.style.opacity = '0.35';
+        setTimeout(() => {
+            imgEl.src = item.url;
+            imgEl.style.opacity = '1';
+        }, 120);
+        if (counterEl) counterEl.textContent = `${idx + 1} / ${photos.length}`;
+        if (captionEl) {
+            if (item.caption) {
+                captionEl.textContent = item.caption;
+                captionEl.style.display = 'block';
+            } else {
+                captionEl.style.display = 'none';
+            }
+        }
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => renderAboutPhoto(idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => renderAboutPhoto(idx + 1));
+}
+
+// 17. Cookie & Analytics Notice Banner (152-FZ)
+function initCookieConsentBanner() {
+    const banner = document.getElementById('cookieConsentBanner');
+    if (!banner) return;
+
+    let savedChoice = null;
+    try {
+        savedChoice = localStorage.getItem('eq_cookie_consent');
+    } catch (e) {
+        savedChoice = null;
+    }
+
+    if (!savedChoice) {
+        banner.classList.add('visible');
+    }
+
+    const acceptBtn = document.getElementById('cookieAcceptAll');
+    const essentialBtn = document.getElementById('cookieAcceptEssential');
+
+    function applyChoice(mode) {
+        try {
+            localStorage.setItem('eq_cookie_consent', mode);
+        } catch (e) {}
+        banner.classList.remove('visible');
+        if (mode === 'all' && typeof window.__initYandexMetrika === 'function') {
+            window.__initYandexMetrika();
+        }
+    }
+
+    if (acceptBtn) acceptBtn.addEventListener('click', () => applyChoice('all'));
+    if (essentialBtn) essentialBtn.addEventListener('click', () => applyChoice('essential'));
+}

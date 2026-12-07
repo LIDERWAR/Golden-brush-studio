@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="rkGZoTdnDoPy2VwD4Z92rxu1peVbyFf0rpwb5oJLIivyibE8SfTfrrPMQDjT9Diq">
+    <meta name="csrf-token" content="JqcIzazOw9hLbcQQkCYUCmXbWVoOOFh6EIpCmImcncI2ruRatYlRnpwjrCOxcRdV">
     <title>Презентация шрифтовой айдентики — Equipage Studio</title>
     <meta name="description" content="Интерактивная примерка 6 контрастных архитектурных и художественных архетипов для Equipage Studio: от римской монументальной классики до авторской скульптурной пластики.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://equipage-studio.ru/fonts/">
 
-    <!-- Open Graph / Facebook / VK / Telegram / WhatsApp -->
+    <!-- Open Graph / VK / Telegram -->
     <meta property="og:site_name" content="ЭКИПАЖ — Equipage Studio">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://equipage-studio.ru/fonts/">
@@ -85,7 +85,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261207-v2">
+    <link rel="stylesheet" href="static/css/style.css?v=20261207-v3">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261207">
@@ -95,10 +95,10 @@
     <link rel="manifest" href="static/site.webmanifest?v=20261207">
     <meta name="theme-color" content="#14161a">
 
-    <!-- FontAwesome icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local FontAwesome icons (zero external CDN requests) -->
+    <link rel="stylesheet" href="static/vendor/fontawesome-free/css/all.min.css?v=20261207">
 
-    <!-- Yandex.Metrika Analytics Suite -->
+    <!-- Yandex.Metrika Analytics Suite (activated after cookie consent) -->
     
 </head>
 <body>
@@ -179,15 +179,21 @@
                         </a>
                     </li>
                     <li>
-                        <a href="contacts.html" class="drawer-link">
+                        <a href="index.html#about" class="drawer-link">
                             <span class="drawer-num">06</span>
-                            <span class="drawer-text">Контакты <small>Telegram и Max • Ежедневно 10:00–19:00</small></span>
+                            <span class="drawer-text">О нас <small>История мастерской и команда</small></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="contacts.html" class="drawer-link">
+                            <span class="drawer-num">07</span>
+                            <span class="drawer-text">Контакты <small>Telegram и телефон • Ежедневно 10:00–19:00</small></span>
                         </a>
                     </li>
                     
                     <li>
                         <a href="portal_login.html" class="drawer-link">
-                            <span class="drawer-num">07</span>
+                            <span class="drawer-num">08</span>
                             <span class="drawer-text">Вход в кабинет <small>Накопительные скидки на материалы и работы</small></span>
                         </a>
                     </li>
@@ -1014,6 +1020,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <li><a href="gallery.html">Арт-галерея</a></li>
                         <li><a href="index.html#restoration">Реставрация</a></li>
                         <li><a href="partners.html">Партнёры</a></li>
+                        <li><a href="index.html#about">О нас</a></li>
                         <li><a href="contacts.html">Контакты</a></li>
                     </ul>
                 </div>
@@ -1026,9 +1033,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         <li><a href="portal_login.html?tab=register">Регистрация в клубе</a></li>
                         
                         <li><a href="https://t.me/equipage_studio" target="_blank" rel="noopener">Telegram</a></li>
-                        <li><a href="https://wa.me/74958904422" target="_blank" rel="noopener">Max</a></li>
+                        
                         <li><a href="/journal/">Журнал студии</a></li>
-                        <li><a href="privacy.html">Конфиденциальность</a></li>
+                        <li><a href="privacy.html">Политика конфиденциальности</a></li>
+                        <li><a href="consent.html">Согласие на обработку ПДн</a></li>
+                        <li><a href="offer.html">Условия оказания услуг</a></li>
                         <li style="margin-top: 1rem; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.08);">
                             <a href="/admin/" style="color: var(--accent-gold); display: inline-flex; align-items: center; gap: 0.5rem;">
                                 <span>Панель управления</span>
@@ -1039,7 +1048,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 <div>
                     <h4 class="footer-col-title">Контакты</h4>
-                    <p style="font-size: 0.95rem; margin-bottom: 0.5rem; color: #fff;"><strong>Наталья Попыкина</strong></p>
+                    <p style="font-size: 0.95rem; margin-bottom: 0.5rem; color: #fff;"><strong>Наталия Татаринцева</strong></p>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Директор по развитию проектов</p>
                     <p style="font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.65rem;">
                         <a href="tel:+7 (495) 890-44-22">+7 (495) 890-44-22</a>
@@ -1051,25 +1060,27 @@ document.addEventListener('DOMContentLoaded', function() {
                         График: Ежедневно с 10:00 до 19:00 (МСК)
                     </p>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.35rem;">
-                        Локация: Москва
+                        Локация: Москва (регистрация ИП: г. Краснодар)
                     </p>
                 </div>
             </div>
 
-            <div class="footer-bottom">
-                <p>© 2026 ЭКИПАЖ (Equipage Studio). ИП Попыкина Н. В., ОГРНИП 321774600123456, ИНН 772012345678. Все права защищены.</p>
-                <p><a href="privacy.html">Политика конфиденциальности</a> • <a href="portal_login.html">Личный кабинет</a></p>
+            <div class="footer-bottom" style="flex-wrap: wrap; gap: 0.85rem;">
+                <div>
+                    <p style="margin: 0 0 0.35rem;">© 2026 ЭКИПАЖ. ИП Попыкин Александр Алексеевич, ОГРНИП 326237500208697, ИНН 230806579500. Все права защищены.</p>
+                    <p style="margin: 0; font-size: 0.78rem; color: #697282;">Информация на сайте носит справочный характер и не является публичной офертой (ст. 437 ГК РФ).</p>
+                </div>
+                <p style="margin: 0;"><a href="privacy.html">Политика ПДн</a> • <a href="consent.html">Согласие на ПДн</a> • <a href="offer.html">Условия услуг</a> • <a href="portal_login.html">Личный кабинет</a></p>
             </div>
         </div>
     </footer>
 
     <!-- Sample Box Modal -->
-    <!-- Sample Box Modal -->
     <div class="modal-backdrop" id="sampleBoxModal">
         <div class="modal-box">
             <button class="modal-close">&times;</button>
             <div class="eyebrow">Для архитекторов и дизайнеров</div>
-            <h3 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.75rem;">Заказ «Architect Sample Box»</h3>
+            <h3 style="font-size: 1.8rem; color: var(--text-main); margin-bottom: 0.75rem;">Заказ кейса с образцами</h3>
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
                 Мы бесплатно доставим фирменный деревянный кейс с живыми выкрасами авторских штукатурок, микроцемента и минеральных текстур в ваше бюро.
             </p>
@@ -1091,7 +1102,22 @@ document.addEventListener('DOMContentLoaded', function() {
                     <label class="form-label">Адрес доставки образцов</label>
                     <input type="text" name="address" class="form-input" placeholder="г. Москва, ул. Арбат 10, офис 4" required>
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Заказать кейс образцов</button>
+                <div class="form-consents-group">
+    <label class="consent-check-row" for="sb_pdConsent">
+        <input type="checkbox" id="sb_pdConsent" name="pd_consent" value="1" required>
+        <span>
+            Даю согласие на обработку персональных данных на условиях <a href="consent.html" target="_blank" rel="noopener">Согласия</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *
+        </span>
+    </label>
+    <label class="consent-check-row" for="sb_mktConsent">
+        <input type="checkbox" id="sb_mktConsent" name="marketing_consent" value="1">
+        <span>
+            Согласен(на) получать информационные и рекламные сообщения о новых коллекциях и акциях (<a href="marketing_consent.html" target="_blank" rel="noopener">условия</a>)
+        </span>
+    </label>
+</div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Заказать кейс образцов</button>
             </form>
         </div>
     </div>
@@ -1118,6 +1144,21 @@ document.addEventListener('DOMContentLoaded', function() {
                         <input type="text" name="name" class="form-input" placeholder="Ваше имя" style="padding: 0.6rem 0.8rem; font-size: 0.85rem;" required>
                         <input type="tel" name="phone" class="form-input" placeholder="+7 (___) ___-__-__" style="padding: 0.6rem 0.8rem; font-size: 0.85rem;" required>
                     </div>
+                    <div class="form-consents-group">
+    <label class="consent-check-row" for="art_pdConsent">
+        <input type="checkbox" id="art_pdConsent" name="pd_consent" value="1" required>
+        <span>
+            Даю согласие на обработку персональных данных на условиях <a href="consent.html" target="_blank" rel="noopener">Согласия</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *
+        </span>
+    </label>
+    <label class="consent-check-row" for="art_mktConsent">
+        <input type="checkbox" id="art_mktConsent" name="marketing_consent" value="1">
+        <span>
+            Согласен(на) получать информационные и рекламные сообщения о новых коллекциях и акциях (<a href="marketing_consent.html" target="_blank" rel="noopener">условия</a>)
+        </span>
+    </label>
+</div>
+
                     <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 0.85rem; padding: 0.7rem;">Забронировать работу</button>
                 </form>
             </div>
@@ -1155,6 +1196,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     <label class="form-label">Комментарий к интерьеру (цветовая гамма, высота потолков)</label>
                     <textarea name="message" class="form-input" rows="2" placeholder="Гостиная 45 м², светлые фактурные стены, высота 3.2 м..."></textarea>
                 </div>
+                <div class="form-consents-group">
+    <label class="consent-check-row" for="fit_pdConsent">
+        <input type="checkbox" id="fit_pdConsent" name="pd_consent" value="1" required>
+        <span>
+            Даю согласие на обработку персональных данных на условиях <a href="consent.html" target="_blank" rel="noopener">Согласия</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *
+        </span>
+    </label>
+    <label class="consent-check-row" for="fit_mktConsent">
+        <input type="checkbox" id="fit_mktConsent" name="marketing_consent" value="1">
+        <span>
+            Согласен(на) получать информационные и рекламные сообщения о новых коллекциях и акциях (<a href="marketing_consent.html" target="_blank" rel="noopener">условия</a>)
+        </span>
+    </label>
+</div>
+
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Заказать бесплатную примерку</button>
             </form>
         </div>
@@ -1179,13 +1235,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600;">
                     Отправить расчет напрямую в мессенджер:
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem;">
                     <a id="calcTelegramDirect" href="https://t.me/equipage_studio" data-base-href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
                         Telegram
                     </a>
-                    <a id="calcMaxDirect" href="https://wa.me/74958904422" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
-                        Max
-                    </a>
+                    
                 </div>
             </div>
 
@@ -1212,6 +1266,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     <label class="form-label">Комментарий к объекту</label>
                     <textarea name="message" class="form-input" rows="2" placeholder="Адрес / специфика помещения..."></textarea>
                 </div>
+                <div class="form-consents-group">
+    <label class="consent-check-row" for="calc_pdConsent">
+        <input type="checkbox" id="calc_pdConsent" name="pd_consent" value="1" required>
+        <span>
+            Даю согласие на обработку персональных данных на условиях <a href="consent.html" target="_blank" rel="noopener">Согласия</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *
+        </span>
+    </label>
+    <label class="consent-check-row" for="calc_mktConsent">
+        <input type="checkbox" id="calc_mktConsent" name="marketing_consent" value="1">
+        <span>
+            Согласен(на) получать информационные и рекламные сообщения о новых коллекциях и акциях (<a href="marketing_consent.html" target="_blank" rel="noopener">условия</a>)
+        </span>
+    </label>
+</div>
+
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Зафиксировать расчет и связаться для заказа</button>
             </form>
         </div>
@@ -1258,9 +1327,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 <a href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Telegram
                 </a>
-                <a href="https://wa.me/74958904422" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
-                    Max
+                
+                <a href="tel:+7 (495) 890-44-22" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                    Позвонить
                 </a>
+                
             </div>
             <form id="generalContactForm">
                 <input type="text" name="website_check" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -1280,6 +1351,21 @@ document.addEventListener('DOMContentLoaded', function() {
                     <label class="form-label">Сообщение / пожелания</label>
                     <textarea name="message" class="form-input" rows="2" placeholder="Опишите в свободной форме ваш объект или вопрос..."></textarea>
                 </div>
+                <div class="form-consents-group">
+    <label class="consent-check-row" for="gen_pdConsent">
+        <input type="checkbox" id="gen_pdConsent" name="pd_consent" value="1" required>
+        <span>
+            Даю согласие на обработку персональных данных на условиях <a href="consent.html" target="_blank" rel="noopener">Согласия</a> и ознакомлен(а) с <a href="privacy.html" target="_blank" rel="noopener">Политикой обработки персональных данных</a> *
+        </span>
+    </label>
+    <label class="consent-check-row" for="gen_mktConsent">
+        <input type="checkbox" id="gen_mktConsent" name="marketing_consent" value="1">
+        <span>
+            Согласен(на) получать информационные и рекламные сообщения о новых коллекциях и акциях (<a href="marketing_consent.html" target="_blank" rel="noopener">условия</a>)
+        </span>
+    </label>
+</div>
+
                 <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Отправить сообщение</button>
             </form>
         </div>
@@ -1294,9 +1380,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <a href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="contact-bubble-item tg">
                 <i class="fab fa-telegram"></i> <span>Telegram мастера</span>
             </a>
-            <a href="https://wa.me/74958904422" target="_blank" rel="noopener" class="contact-bubble-item wa">
-                <i class="fab fa-whatsapp"></i> <span>Max студии</span>
-            </a>
+            
             <a href="tel:+7 (495) 890-44-22" class="contact-bubble-item tel">
                 <i class="fas fa-phone-alt"></i> <span>+7 (495) 890-44-22</span>
             </a>
@@ -1310,7 +1394,18 @@ document.addEventListener('DOMContentLoaded', function() {
         </button>
     </div>
 
+    <!-- Cookie & Analytics Notice Banner (152-FZ) -->
+    <div class="cookie-consent-banner" id="cookieConsentBanner" role="dialog" aria-label="Уведомление об использовании файлов cookie">
+        <div class="cookie-consent-text">
+            Мы используем технические файлы cookie для работы сайта и сервис веб-аналитики «Яндекс.Метрика» (хранение данных на серверах в РФ). Продолжая работу, вы можете согласиться со всеми cookie или оставить только технические. Подробнее — в <a href="privacy.html#cookies">Политике обработки персональных данных</a>.
+        </div>
+        <div class="cookie-consent-actions">
+            <button type="button" class="cookie-btn-accept" id="cookieAcceptAll">Принять</button>
+            <button type="button" class="cookie-btn-essential" id="cookieAcceptEssential">Только технические</button>
+        </div>
+    </div>
+
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261206-v2"></script>
+    <script src="static/js/main.js?v=20261207-v3"></script>
 </body>
 </html>

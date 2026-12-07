@@ -1,10 +1,10 @@
 {% extends 'base.html' %}
 
 {% block title %}Партнёрская программа — ЭКИПАЖ | Архитекторам, дизайнерам и скидка на краски{% endblock %}
-{% block meta_desc %}Партнёрская программа ЭКИПАЖ: агентские условия для дизайнеров и архитекторов, бесплатный Sample Box, 3D-текстуры и клубная скидка 12% на интерьерные краски партнера.{% endblock %}
+{% block meta_desc %}Партнёрская программа ЭКИПАЖ: агентские условия для дизайнеров и архитекторов, бесплатный кейс с образцами, 3D-текстуры и клубная скидка 12% на интерьерные краски партнера.{% endblock %}
 {% block canonical %}https://equipage-studio.ru/partners/{% endblock %}
 {% block og_title %}Партнёрская программа — ЭКИПАЖ | Архитекторам и дизайнерам{% endblock %}
-{% block og_desc %}Сотрудничество с архитектурными бюро и дизайнерами: образцы Sample Box, 3D-текстуры и клубная скидка 12% на интерьерные краски.{% endblock %}
+{% block og_desc %}Сотрудничество с архитектурными бюро и дизайнерами: кейс с образцами выкрасов, 3D-текстуры и клубная скидка 12% на интерьерные краски.{% endblock %}
 {% block og_url %}https://equipage-studio.ru/partners/{% endblock %}
 
 {% block content %}
@@ -47,12 +47,12 @@
                 <h3 class="pillar-title">Комплектация жилых и частных объектов</h3>
                 <ul class="pillar-perks-list">
                     <li><strong>Агентское вознаграждение:</strong> прозрачные фиксированные бонусы комплектатора по договору.</li>
-                    <li><strong>Бесплатный Sample Box:</strong> чемодан с реальными планшетами выкрасов микроцемента и рельефов для презентаций заказчикам.</li>
+                    <li><strong>Бесплатный кейс с образцами:</strong> чемодан с реальными планшетами выкрасов микроцемента и рельефов для презентаций заказчикам.</li>
                     <li><strong>3D-текстуры для рендеров:</strong> бесшовные карты высокого разрешения (4K/8K) под 3ds Max, Corona, SketchUp.</li>
                     <li><strong>Выезд технолога на объект:</strong> профессиональная защита нестандартных узлов и примыканий перед клиентом.</li>
                 </ul>
                 <div class="pillar-footer">
-                    <a href="#partner-form" class="btn btn-outline-gold" style="width: 100%;">Заказать Sample Box</a>
+                    <a href="#partner-form" class="btn btn-outline-gold" style="width: 100%;">Заказать кейс образцов</a>
                 </div>
             </div>
 
@@ -63,7 +63,7 @@
                     <span class="pillar-num">02</span>
                 </div>
                 <div class="pillar-type">Девелоперам & Подрядчикам</div>
-                <h3 class="pillar-title">Коммерческий Fit-Out от 500 м²</h3>
+                <h3 class="pillar-title">Коммерческая отделка от 500 м²</h3>
                 <ul class="pillar-perks-list">
                     <li><strong>Официальный договор и гарантия:</strong> работа с НДС, строгое соблюдение регламентов и технологических карт.</li>
                     <li><strong>Высокая производительность:</strong> собственные мобильные бригады с механизированным и ручным нанесением до 10 000+ м².</li>
@@ -125,7 +125,7 @@
                         <span>Базовый прайс</span>
                     </div>
                     <div class="ledger-row">
-                        <span>Sample Box выкрасов:</span>
+                        <span>Кейс с выкрасами образцов:</span>
                         <span>Бесплатно</span>
                     </div>
                     <div class="ledger-row">
@@ -175,7 +175,7 @@
             <!-- Tier 3 -->
             <div class="loyalty-tier-card">
                 <div class="tier-stage-badge">03. Корпоративный клуб</div>
-                <h3 class="tier-card-title">Corporate Syndicate</h3>
+                <h3 class="tier-card-title">Корпоративный статус</h3>
                 <p class="tier-card-desc">
                     Максимальный привилегированный статус для системных девелоперов, генеральных подрядчиков и ведущих архитектурных бюро от 3 объектов.
                 </p>
@@ -321,12 +321,14 @@
                                 <input type="text" id="paintAddress" name="address" class="portal-input" placeholder="Москва, Центр / Самовывоз из салона">
                             </div>
 
-                            <button type="submit" class="btn btn-primary" id="btnSubmitPaintOrder" style="width: 100%; margin-top: 0.75rem;">
+                            {% include 'partials/form_consents.html' with prefix='paint_' %}
+
+                            <button type="submit" class="btn btn-primary" id="btnSubmitPaintOrder" style="width: 100%; margin-top: 0.5rem;">
                                 Зафиксировать скидку 12% и заказать
                             </button>
 
                             <p class="paint-privacy-note">
-                                Без предоплаты на этапе заявки. Оплата краски производится при получении в салоне партнера или курьеру с чеком.
+                                Без предоплаты на этапе заявки. Информация носит справочный характер и не является публичной офертой (ст. 437 ГК РФ). Оплата производится при получении по чеку или договору.
                             </p>
                         </form>
                     </div>
@@ -344,7 +346,7 @@
                 <div class="eyebrow">Присоединиться к партнёрской программе</div>
                 <h2>Давайте создавать знаковые интерьеры вместе</h2>
                 <p>
-                    Заполните короткую форму ниже — мы вышлем вам персональные агентские условия, презентацию фактур и организуем доставку Sample Box с образцами прямо в ваш офис или студию.
+                    Заполните короткую форму ниже — мы вышлем вам персональные агентские условия, презентацию фактур и организуем доставку кейса с образцами прямо в ваш офис или студию.
                 </p>
 
                 <div class="partner-contacts-mini">
@@ -395,6 +397,8 @@
                         <label for="pMessage" class="portal-label">Текущий объект или комментарий (опционально)</label>
                         <textarea id="pMessage" name="message" class="portal-textarea" rows="3" placeholder="Расскажите о текущем проекте, площади или требуемых образцах..."></textarea>
                     </div>
+
+                    {% include 'partials/form_consents.html' with prefix='part_' %}
 
                     <button type="submit" class="btn btn-primary" id="btnSubmitGeneralPartner" style="width: 100%;">
                         Отправить заявку на партнёрство

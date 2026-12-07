@@ -39,6 +39,9 @@ ROADMAP*
 *estimate*
 *smeta*
 *offer*
+!templates/offer.html
+!docs/offer.html
+!offer.html
 *kp*
 *.docx
 *.doc

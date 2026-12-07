@@ -13,7 +13,7 @@
         <div class="master-control-bar">
             <div class="master-bar-header">
                 <div>
-                    <div class="eyebrow">Режим Мастера • Управление клиентами (Александр & Наталья)</div>
+                    <div class="eyebrow">Режим Мастера • Управление клиентами (Александр & Наталия)</div>
                     <h2 class="master-bar-title">Профиль и CRM-параметры заказчика</h2>
                 </div>
                 <div class="master-bar-actions">
@@ -166,7 +166,7 @@
                         <div class="profile-form-section">
                             <h3 class="profile-section-heading">05. Логистика и доставка образцов</h3>
                             <div class="form-group">
-                                <label for="deliveryAddress" class="portal-label">Адрес доставки Architect Sample Box и проектных документов</label>
+                                <label for="deliveryAddress" class="portal-label">Адрес доставки кейса с образцами и проектных документов</label>
                                 <input type="text" id="deliveryAddress" name="delivery_address" class="portal-input" value="{{ profile.delivery_address }}" placeholder="г. Москва, ул. Арбат 10, архитектурное бюро, офис 4">
                                 <small class="portal-hint">По этому адресу мы бесплатно доставляем фирменные деревянные кейсы с образцами</small>
                             </div>
@@ -175,7 +175,7 @@
                                 <label for="prefMessenger" class="portal-label">Предпочтительный канал для оперативных согласований</label>
                                 <select id="prefMessenger" name="preferred_messenger" class="portal-input">
                                     <option value="telegram" {% if profile.preferred_messenger == 'telegram' %}selected{% endif %}>Telegram (быстрые фотоотчеты и согласования)</option>
-                                    <option value="whatsapp" {% if profile.preferred_messenger == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+                                    <option value="max" {% if profile.preferred_messenger == 'max' or profile.preferred_messenger == 'whatsapp' %}selected{% endif %}>Мессенджер MAX</option>
                                     <option value="phone" {% if profile.preferred_messenger == 'phone' %}selected{% endif %}>Телефонный звонок ведущего мастера</option>
                                     <option value="email" {% if profile.preferred_messenger == 'email' %}selected{% endif %}>Официальная электронная почта</option>
                                 </select>
@@ -241,7 +241,7 @@
                 {% if is_master and not is_demo and client %}
                 <!-- Master CRM Box (Visible ONLY to Sasha & Natalia) -->
                 <div class="portal-card master-crm-card" style="border-color: rgba(197, 160, 89, 0.4); margin-bottom: 2rem;">
-                    <div class="eyebrow">Служебный раздел CRM • Александр & Наталья</div>
+                    <div class="eyebrow">Служебный раздел CRM • Александр & Наталия</div>
                     <h3 class="side-card-title">Управление партнерским статусом и заметками</h3>
                     <p class="side-card-sub">Закрытая служебная карточка CRM. Клиент эти данные не видит.</p>
 
@@ -253,14 +253,14 @@
                             <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: var(--accent-gold);">Ручной уровень лояльности:</label>
                             <select name="custom_tier" class="master-form-input">
                                 <option value="" {% if not profile.custom_tier %}selected{% endif %}>Автоматический расчет по проектам</option>
-                                <option value="welcome" {% if profile.custom_tier == 'welcome' %}selected{% endif %}>01. Дебютный проект (Welcome: 5% материалы)</option>
-                                <option value="resident" {% if profile.custom_tier == 'resident' %}selected{% endif %}>02. Постоянный партнер (Resident: 10% материалы / 5% работы)</option>
-                                <option value="corporate" {% if profile.custom_tier == 'corporate' %}selected{% endif %}>03. Корпоративный клуб (Corporate: 15% материалы / 10% работы)</option>
+                                <option value="welcome" {% if profile.custom_tier == 'welcome' %}selected{% endif %}>01. Дебютный проект (Старт: 5% материалы)</option>
+                                <option value="resident" {% if profile.custom_tier == 'resident' %}selected{% endif %}>02. Постоянный партнер (Резидент: 10% материалы / 5% работы)</option>
+                                <option value="corporate" {% if profile.custom_tier == 'corporate' %}selected{% endif %}>03. Корпоративный клуб (15% материалы / 10% работы)</option>
                             </select>
                         </div>
 
                         <div class="form-group" style="margin-bottom: 1.25rem;">
-                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #fff;">Служебные заметки Натальи / CRM:</label>
+                            <label style="display: block; font-weight: 600; margin-bottom: 0.5rem; color: #fff;">Служебные заметки Наталии / CRM:</label>
                             <textarea name="notes" rows="4" class="master-form-input" placeholder="История звонков, договоренности о выезде, скидки на выкрасы, особые требования к объекту...">{{ profile.notes }}</textarea>
                         </div>
 
@@ -321,7 +321,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
-                                <strong>Architect Sample Box</strong>
+                                <strong>Кейс с образцами покрытий</strong>
                                 <span>Деревянный кейс с живыми выкрасами микроцемента и штукатурок</span>
                             </div>
                             <button type="submit" class="btn btn-secondary concierge-btn">
@@ -365,14 +365,16 @@
                     
                     <div class="curator-profile-box">
                         <div class="curator-meta">
-                            <strong>Наталья Попыкина</strong>
+                            <strong>Наталия Татаринцева</strong>
                             <span>Директор по развитию и договорам</span>
                         </div>
                         <div class="curator-buttons">
                             <a href="tel:+74958904422" class="btn btn-secondary" style="width: 100%; text-align: center;">Позвонить</a>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
                                 <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">Telegram</a>
-                                <a href="https://wa.me/74958904422" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">WhatsApp</a>
+                                {% if home_config.whatsapp_url %}
+                                <a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">MAX</a>
+                                {% endif %}
                             </div>
                         </div>
                     </div>

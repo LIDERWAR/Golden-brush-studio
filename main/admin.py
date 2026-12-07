@@ -5,7 +5,7 @@ from main.admin_utils import (
     extract_video_title,
     handle_bulk_video_upload,
 )
-from .models import Partner, HomePageConfig, WorkshopVideo
+from .models import Partner, HomePageConfig, WorkshopVideo, AboutPhoto
 
 
 def _make_extra_videos_field():
@@ -116,10 +116,17 @@ class WorkshopVideoInline(admin.TabularInline):
     verbose_name_plural = 'Загруженные видеоролики (чтобы удалить ролик, отметьте «Удалить» справа и нажмите «Сохранить»)'
 
 
+class AboutPhotoInline(admin.TabularInline):
+    model = AboutPhoto
+    extra = 1
+    fields = ('image', 'caption', 'order', 'is_active')
+    verbose_name_plural = 'Дополнительные фотографии для окна блока «О нас»'
+
+
 @admin.register(HomePageConfig)
 class HomePageConfigAdmin(admin.ModelAdmin):
     form = HomePageConfigAdminForm
-    inlines = [WorkshopVideoInline]
+    inlines = [AboutPhotoInline, WorkshopVideoInline]
     fieldsets = (
         ('1. Главный экран (Hero) и 3 Портала', {
             'fields': (
@@ -148,7 +155,15 @@ class HomePageConfigAdmin(admin.ModelAdmin):
             ),
             'description': 'Загрузите до 10 коротких MP4-роликов пачкой или редактируйте список в таблице ниже — они будут автоматически обновляться и чередоваться в окне мастерской.'
         }),
-        ('3. Реставрация (Блок на главной странице)', {
+        ('3. Блок «О нас» (История мастерской и фото)', {
+            'fields': (
+                'about_title',
+                'about_text',
+                ('about_image', 'about_img_url'),
+            ),
+            'description': 'Текст слева и окно для фотографий справа на главной странице. Дополнительные фотографии можно загрузить в таблице выше.'
+        }),
+        ('4. Реставрация (Блок на главной странице)', {
             'fields': (
                 'restoration_eyebrow',
                 'restoration_title',
@@ -156,14 +171,14 @@ class HomePageConfigAdmin(admin.ModelAdmin):
                 ('restoration_image', 'restoration_img_url'),
             )
         }),
-        ('4. Калькулятор материалов (раздел /materials/)', {
+        ('5. Калькулятор материалов (раздел /materials/)', {
             'classes': ('collapse',),
             'fields': (
                 'calc_guarantee_text',
             ),
             'description': 'Служебное поле (сейчас раздел покрытий работает в режиме витрины без фиксированных цен).'
         }),
-        ('5. Прямые контакты и соцсети', {
+        ('6. Прямые контакты и соцсети', {
             'fields': (
                 'contact_phone',
                 'contact_email',

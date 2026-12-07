@@ -104,7 +104,28 @@ class HomePageConfig(models.Model):
     metric3_val = models.CharField('Метрика 3: Число', max_length=50, default='100%', blank=True)
     metric3_lbl = models.CharField('Метрика 3: Подпись', max_length=100, default='ручное нанесение мастерами', blank=True)
 
-    # 3. Реставрационный блок (Превью на главной)
+    # 3. Блок «О нас» (История мастерской и фотогалерея)
+    about_title = models.CharField('О нас: Заголовок', max_length=200, default='О нас', blank=True)
+    about_text = models.TextField(
+        'О нас: История студии',
+        default=(
+            'Мастерская «ЭКИПАЖ» объединяет многолетнюю художественную практику и инженерный подход к оформлению интерьеров. '
+            'Творческий путь основателя студии Александра Попыкина начался с уличной графики и станковой живописи в 1998 году, '
+            'а с 2011 года команда реализует комплексные художественно-декоративные проекты под ключ: от авторских минеральных '
+            'покрытий и росписи стен до реставрации и интеграции предметов искусства в частные и общественные пространства.'
+        ),
+        blank=True,
+    )
+    about_image = models.ImageField(
+        'О нас: Основное фото',
+        upload_to='home/',
+        blank=True,
+        null=True,
+        help_text='Загрузите основное фото мастерской или команды с компьютера. Дополнительные фото можно добавить в таблице ниже.',
+    )
+    about_img_url = models.CharField('О нас: Резервный URL / путь', max_length=255, default='/static/images/fresco_texture.jpg', blank=True)
+
+    # 4. Реставрационный блок (Превью на главной)
     restoration_eyebrow = models.CharField('Реставрация: Надстрочник', max_length=200, default='Мастерство & Наследие', blank=True)
     restoration_title = models.CharField('Реставрация: Заголовок', max_length=200, default='Реставрация и оформление', blank=True)
     restoration_desc = models.TextField('Реставрация: Описание', default='Восстановление архитектурных элементов, лепного декора, мебели, позолоты и авторских поверхностей на объектах любого масштаба.', blank=True)
@@ -117,15 +138,21 @@ class HomePageConfig(models.Model):
     )
     restoration_img_url = models.CharField('Реставрация: Резервный URL / путь', max_length=255, default='/static/images/restoration_craft.jpg', blank=True)
 
-    # 4. Внутренние разделы: Калькулятор покрытий (/materials/)
+    # 5. Внутренние разделы: Калькулятор покрытий (/materials/)
     calc_guarantee_text = models.CharField('Калькулятор: Текст гарантии под кнопкой', max_length=255, default='Бесплатный выезд технолога с образцами по Москве и МО • Замер и точная смета', blank=True)
 
-    # 5. Прямые контакты и соцсети студии
+    # 6. Прямые контакты и соцсети студии
     contact_phone = models.CharField('Телефон для связи', max_length=50, default='+7 (495) 890-44-22', blank=True)
     contact_email = models.EmailField('Email', default='welcome@equipage-studio.ru', blank=True)
     contact_address = models.CharField('Адрес студии / мастерской', max_length=255, default='Москва, Центр дизайна ARTPLAY / Мастерская на Яузе', blank=True)
     telegram_url = models.CharField('Ссылка Telegram', max_length=200, default='https://t.me/equipage_studio', blank=True)
-    whatsapp_url = models.CharField('Ссылка / номер WhatsApp', max_length=200, default='https://wa.me/74958904422', blank=True)
+    whatsapp_url = models.CharField(
+        'Ссылка на мессенджер MAX (max.ru)',
+        max_length=200,
+        default='',
+        blank=True,
+        help_text='Вставьте личную или канальную ссылку из российского мессенджера MAX (например: https://max.ru/u/...).',
+    )
     yandex_metrika_id = models.CharField(
         'Номер счетчика Яндекс.Метрики',
         max_length=50,
@@ -173,6 +200,25 @@ class HomePageConfig(models.Model):
         if self.restoration_image:
             return self.restoration_image.url
         return self.restoration_img_url or '/static/images/restoration_craft.jpg'
+
+    @property
+    def get_about_image(self):
+        if self.about_image:
+            return self.about_image.url
+        return self.about_img_url or '/static/images/fresco_texture.jpg'
+
+    def get_about_photos(self):
+        """Returns active photos for the About Us photo window on the homepage."""
+        photos = []
+        if self.about_image:
+            photos.append({'url': self.about_image.url, 'caption': ''})
+        for ph in self.about_photos.filter(is_active=True).order_by('order', 'id'):
+            url = ph.get_image
+            if url:
+                photos.append({'url': url, 'caption': (ph.caption or '').strip()})
+        if not photos:
+            photos.append({'url': self.get_about_image, 'caption': ''})
+        return photos
 
     @classmethod
     def get_solo(cls):
@@ -264,3 +310,30 @@ class WorkshopVideo(models.Model):
             return True
         src = (self.video_url or '').split('?', 1)[0].strip().lower()
         return os.path.splitext(src)[1] in ALLOWED_VIDEO_EXTENSIONS
+
+
+class AboutPhoto(models.Model):
+    """Фотография для окна блока «О нас» на главной странице."""
+    home_config = models.ForeignKey(
+        HomePageConfig,
+        on_delete=models.CASCADE,
+        related_name='about_photos',
+        verbose_name='Настройки главной',
+    )
+    image = models.ImageField('Фотография', upload_to='about/')
+    caption = models.CharField('Подпись к фото (необязательно)', max_length=200, blank=True)
+    order = models.PositiveIntegerField('Порядок', default=0)
+    is_active = models.BooleanField('Показывать на сайте', default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Фото блока «О нас»'
+        verbose_name_plural = 'Фотографии блока «О нас»'
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return self.caption or f"Фото «О нас» #{self.id or 'новое'}"
+
+    @property
+    def get_image(self):
+        return self.image.url if self.image else ''

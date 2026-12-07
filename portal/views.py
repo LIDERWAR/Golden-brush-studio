@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 import re
 from .models import ClientAccount, ProjectContract, ProjectStage, StageUpdatePhoto, ProjectDocument
@@ -11,7 +12,7 @@ def get_demo_context():
             'full_name': 'Евгений Михайлович Воронов',
             'phone': '+7 (985) 211-40-55',
             'company': 'Частный заказчик / Пентхаус',
-            'email': 'voronov.art@gmail.com',
+            'email': 'voronov.art@yandex.ru',
         },
         'project': {
             'title': 'Пентхаус на Патриарших прудах, 240 м²',
@@ -107,7 +108,7 @@ def get_demo_context():
                 'url': '#download-act',
             },
             {
-                'title': 'Официальный сертификат 5-летней гарантии Equipage Studio',
+                'title': 'Официальный сертификат 5-летней гарантии ЭКИПАЖ',
                 'doc_type_display': 'Гарантийный сертификат',
                 'size_label': 'PDF, 410 КБ',
                 'url': '#download-warranty',
@@ -250,6 +251,15 @@ def portal_register(request):
         email = request.POST.get('email', '').strip()
         client_type = request.POST.get('client_type', 'architect').strip()
         pin = request.POST.get('pin', '').strip() or '1234'
+        pd_consent = str(request.POST.get('pd_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
+        marketing_consent = str(request.POST.get('marketing_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
+
+        if not pd_consent:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Для регистрации необходимо подтвердить согласие на обработку персональных данных.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
 
         if not full_name or not phone:
             return render(request, 'portal/login.html', {
@@ -272,6 +282,7 @@ def portal_register(request):
             request.session['client_phone'] = existing_client.phone
             return redirect('portal:dashboard')
 
+        now = timezone.now()
         # Создаем профиль заказчика
         client = ClientAccount.objects.create(
             full_name=full_name,
@@ -280,9 +291,12 @@ def portal_register(request):
             email=email if email else None,
             client_type=client_type,
             access_pin=pin,
+            pd_consent=True,
+            marketing_consent=marketing_consent,
+            consent_timestamp=now,
         )
 
-        # Создаем лид для Натальи и Александра в CRM
+        # Создаем лид для Наталии и Александра в CRM
         try:
             from leads.models import Lead
             Lead.objects.create(
@@ -294,6 +308,9 @@ def portal_register(request):
                 object_type=f"Партнерский кабинет ({client.get_client_type_display()})",
                 service_needed="Накопительная скидка: 5% на материалы со старта",
                 message=f"Клиент зарегистрировался на сайте. Статус: {client.tier_name}. ПИН: {pin}. Контакт: {phone}",
+                pd_consent=True,
+                marketing_consent=marketing_consent,
+                consent_timestamp=now,
             )
         except Exception:
             pass

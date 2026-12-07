@@ -26,6 +26,9 @@ def build_docs():
         'portal_login': ('/portal/login/', 'portal_login'),
         'contacts': ('/contacts/', 'contacts'),
         'privacy': ('/privacy/', 'privacy'),
+        'consent': ('/consent/', 'consent'),
+        'marketing_consent': ('/marketing-consent/', 'marketing_consent'),
+        'offer': ('/offer/', 'offer'),
     }
 
     raw_htmls = {}
@@ -86,6 +89,15 @@ def build_docs():
         html = html.replace('href="/privacy/#', 'href="privacy.html#')
         html = html.replace('href="/privacy/"', 'href="privacy.html"')
         html = html.replace('href="/privacy"', 'href="privacy.html"')
+        html = html.replace('href="/consent/#', 'href="consent.html#')
+        html = html.replace('href="/consent/"', 'href="consent.html"')
+        html = html.replace('href="/consent"', 'href="consent.html"')
+        html = html.replace('href="/marketing-consent/#', 'href="marketing_consent.html#')
+        html = html.replace('href="/marketing-consent/"', 'href="marketing_consent.html"')
+        html = html.replace('href="/marketing-consent"', 'href="marketing_consent.html"')
+        html = html.replace('href="/offer/#', 'href="offer.html#')
+        html = html.replace('href="/offer/"', 'href="offer.html"')
+        html = html.replace('href="/offer"', 'href="offer.html"')
 
         if page_type == 'main':
             html = html.replace('href="/#', 'href="#')

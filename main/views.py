@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse, HttpResponse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 import json
 import re
@@ -23,6 +24,7 @@ def index(request):
     partners = Partner.objects.filter(is_active=True).order_by('order', 'id')
     home_config = HomePageConfig.get_solo()
     workshop_videos = home_config.get_active_videos()
+    about_photos = home_config.get_about_photos()
     
     context = {
         'projects': projects,
@@ -35,6 +37,8 @@ def index(request):
         'home_config': home_config,
         'workshop_videos': workshop_videos,
         'workshop_videos_json': json.dumps(workshop_videos),
+        'about_photos': about_photos,
+        'about_photos_json': json.dumps(about_photos),
     }
     return render(request, 'index.html', context)
 
@@ -112,6 +116,21 @@ def privacy_view(request):
     """Страница политики конфиденциальности и обработки персональных данных (152-ФЗ)"""
     home_config = HomePageConfig.get_solo()
     return render(request, 'privacy.html', {'home_config': home_config})
+
+def consent_view(request):
+    """Отдельное согласие на обработку персональных данных (ст. 9 152-ФЗ)"""
+    home_config = HomePageConfig.get_solo()
+    return render(request, 'consent.html', {'home_config': home_config})
+
+def marketing_consent_view(request):
+    """Согласие на получение информационных и рекламных сообщений (ст. 18 38-ФЗ)"""
+    home_config = HomePageConfig.get_solo()
+    return render(request, 'marketing_consent.html', {'home_config': home_config})
+
+def offer_view(request):
+    """Условия оказания услуг и пользовательское соглашение (ГК РФ, ЗоЗПП)"""
+    home_config = HomePageConfig.get_solo()
+    return render(request, 'offer.html', {'home_config': home_config})
 
 def journal_list(request):
     """Журнал Мастерской / Atelier Journal: авторские заметки, Work in Progress, фактуры и события"""
@@ -218,15 +237,29 @@ def article_detail(request, slug):
         'related_articles': related_articles
     })
 
+def _parse_bool_flag(value):
+    """Normalizes checkbox / JSON boolean values sent from frontend forms."""
+    if isinstance(value, bool):
+        return value
+    if value is None:
+        return False
+    return str(value).strip().lower() in ('1', 'true', 'on', 'yes', 'да')
+
+
 def validate_and_clean_lead_data(data):
     """
-    Валидация телефона и фильтрация спам-ботов через honeypot-ловушку.
+    Валидация согласия 152-ФЗ, телефона и фильтрация спам-ботов через honeypot-ловушку.
     Возвращает: (is_valid, cleaned_phone, is_bot, error_msg)
     """
     # 1. Проверка поля-ловушки honeypot (скрыто для человека, но заполняется спам-ботами)
-    honeypot = data.get('website_check', '') or data.get('website_url_check', '')
+    honeypot = data.get('website_check', '') or data.get('website_url_check', '') or data.get('website_hp', '')
     if honeypot and str(honeypot).strip():
         return False, None, True, 'Spam detected'
+
+    # 2. Обязательное отдельное согласие на обработку персональных данных (ст. 9 152-ФЗ)
+    has_pd_consent = _parse_bool_flag(data.get('pd_consent')) or _parse_bool_flag(data.get('consent'))
+    if not has_pd_consent:
+        return False, None, False, 'Пожалуйста, подтвердите согласие на обработку персональных данных'
 
     name = str(data.get('name', '')).strip()
     phone_raw = str(data.get('phone', '')).strip()
@@ -236,7 +269,7 @@ def validate_and_clean_lead_data(data):
     if not phone_raw:
         return False, None, False, 'Пожалуйста, укажите контактный телефон'
 
-    # 2. Очистка и валидация телефона
+    # 3. Очистка и валидация телефона
     digits = re.sub(r'\D', '', phone_raw)
     if len(digits) < 10 or len(digits) > 15:
         return False, None, False, 'Пожалуйста, введите корректный номер телефона (не менее 10 цифр)'
@@ -254,6 +287,19 @@ def validate_and_clean_lead_data(data):
         cleaned_phone = f"+{digits}"
 
     return True, cleaned_phone, False, None
+
+
+def _create_lead_and_notify(data, **lead_kwargs):
+    """Persists lead with explicit 152-FZ / 38-FZ consent flags and sends Telegram alert."""
+    marketing_consent = _parse_bool_flag(data.get('marketing_consent'))
+    lead = Lead.objects.create(
+        pd_consent=True,
+        marketing_consent=marketing_consent,
+        consent_timestamp=timezone.now(),
+        **lead_kwargs,
+    )
+    send_telegram_notification(lead)
+    return lead
 
 
 @require_POST
@@ -279,11 +325,12 @@ def submit_quiz_lead(request):
         area_range = data.get('area_range', '').strip()
         service_needed = data.get('service_needed', '').strip()
         timeline = data.get('timeline', '').strip()
-        message = data.get('message', '').strip()
+        message = (data.get('message', '') or data.get('comments', '')).strip()
         estimated_cost = data.get('estimated_cost', '').strip()
         source = data.get('source', 'quiz')
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             company=company,
@@ -296,23 +343,20 @@ def submit_quiz_lead(request):
             message=message,
             source=source,
             status='new',
-            manager_notes='Заявка из конфигуратора сметы Fit-Out объекта. Требуется обратный звонок руководителя проекта.'
+            manager_notes='Заявка с сайта. Требуется обратный звонок руководителя проекта Наталии Татаринцевой.',
         )
-
-        # Мгновенная отправка пуша Наталье в Telegram
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
             'lead_id': lead.id,
-            'message': 'Заявка успешно принята! Руководитель коммерческого направления Наталья свяжется с вами в ближайшее время.'
+            'message': 'Заявка успешно принята! Руководитель коммерческого направления Наталия свяжется с вами в ближайшее время.'
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 @require_POST
 def submit_sample_box(request):
-    """Заказ физического Sample Box фактурных покрытий для архитекторов и девелоперов"""
+    """Заказ физического кейса образцов фактурных покрытий для архитекторов и девелоперов"""
     try:
         if request.content_type == 'application/json':
             data = json.loads(request.body)
@@ -330,18 +374,16 @@ def submit_sample_box(request):
         company = data.get('company', '').strip()
         address = data.get('address', '').strip()
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             company=company,
-            message=f"Заказ Architect Sample Box. Адрес доставки кейса: {address}",
+            message=f"Заказ кейса образцов. Адрес доставки кейса: {address}",
             source='sample_box',
             status='new',
-            manager_notes='Наталья: Заказ образцов фактур для архитектора/дизайнера. Подготовить бокс и отправить курьером/СДЭК.'
+            manager_notes='Наталия: Заказ образцов фактур для архитектора/дизайнера. Подготовить бокс и отправить курьером/СДЭК.',
         )
-
-        # Мгновенная отправка пуша в Telegram
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
@@ -376,17 +418,15 @@ def submit_art_inquiry(request):
         if message:
             lead_message += f"\nПожелания заказчика: {message}"
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             message=lead_message,
             source='art_inquiry',
             status='new',
-            manager_notes=f'Запрос на резерв произведения Саши Попыкина: «{artwork_title}». Согласовать условия показа в мастерской.'
+            manager_notes=f'Запрос на резерв произведения Александра Попыкина: «{artwork_title}». Согласовать условия показа в мастерской.',
         )
-
-        # Мгновенная отправка пуша в Telegram
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
@@ -421,16 +461,15 @@ def submit_art_fitting(request):
         if message:
             lead_msg += f"\nПожелания / интерьер: {message}"
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             message=lead_msg,
             source='art_fitting',
             status='new',
-            manager_notes='Бесплатная примерка картин на объекте. Согласовать удобное время визита и отобрать полотна в мастерской.'
+            manager_notes='Бесплатная примерка картин на объекте. Согласовать удобное время визита и отобрать полотна в мастерской.',
         )
-
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
@@ -466,7 +505,8 @@ def submit_calculator_lead(request):
         if message:
             lead_msg += f"\nКомментарий: {message}"
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             service_needed=material,
@@ -475,10 +515,8 @@ def submit_calculator_lead(request):
             message=lead_msg,
             source='calculator',
             status='new',
-            manager_notes='Расчет по калькулятору поверхностей. Согласовать выезд технолога с планшетами выкрасов.'
+            manager_notes='Расчет по калькулятору поверхностей. Согласовать выезд технолога с планшетами выкрасов.',
         )
-
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
@@ -530,7 +568,8 @@ def submit_partner_inquiry(request):
         if message:
             lead_msg += f"\nПожелания / проекты: {message}"
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             company=company,
@@ -538,15 +577,13 @@ def submit_partner_inquiry(request):
             message=lead_msg,
             source='sample_box',
             status='new',
-            manager_notes='Запрос на партнёрскую программу. Направить Sample Box и условия агентского вознаграждения.'
+            manager_notes='Запрос на партнёрскую программу. Направить кейс образцов и условия агентского вознаграждения.',
         )
-
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
             'lead_id': lead.id,
-            'message': 'Партнёрская заявка принята! Мы свяжемся с вами для передачи каталогов и согласования доставки Sample Box.'
+            'message': 'Партнёрская заявка принята! Мы свяжемся с вами для передачи каталогов и согласования доставки кейса образцов.'
         })
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
@@ -554,7 +591,7 @@ def submit_partner_inquiry(request):
 
 @require_POST
 def submit_paint_order(request):
-    """Заказ интерьерных красок официального партнера с персональной клубной скидкой Equipage Studio (12%)"""
+    """Заказ интерьерных красок официального партнера с персональной клубной скидкой ЭКИПАЖ (12%)"""
     try:
         if request.content_type == 'application/json':
             data = json.loads(request.body)
@@ -577,14 +614,15 @@ def submit_paint_order(request):
         address = data.get('address', '').strip()
 
         order_msg = (
-            f"Заказ красок партнера со скидкой Equipage Studio (12%):\n"
+            f"Заказ красок партнера со скидкой ЭКИПАЖ (12%):\n"
             f"Литраж: {liters} л (на площадь ~{area} м²)\n"
             f"Цвет / Колеровка: {color_code}\n"
             f"Ориентировочная сумма со скидкой: {discount_price}\n"
             f"Адрес доставки / Шоурум: {address}"
         )
 
-        lead = Lead.objects.create(
+        lead = _create_lead_and_notify(
+            data,
             name=name,
             phone=phone,
             service_needed=f"Заказ красок партнера: {liters} л",
@@ -593,10 +631,8 @@ def submit_paint_order(request):
             message=order_msg,
             source='quick_call',
             status='new',
-            manager_notes='Заказ краски партнера по клубной скидке Equipage Studio. Передать заявку в салон красок для комплектации.'
+            manager_notes='Заказ краски партнера по клубной скидке ЭКИПАЖ. Передать заявку в салон красок для комплектации.',
         )
-
-        send_telegram_notification(lead)
 
         return JsonResponse({
             'success': True,
@@ -635,6 +671,9 @@ def sitemap_xml(request):
         ('/journal/', '0.8', 'weekly'),
         ('/contacts/', '0.7', 'monthly'),
         ('/privacy/', '0.3', 'yearly'),
+        ('/consent/', '0.3', 'yearly'),
+        ('/marketing-consent/', '0.2', 'yearly'),
+        ('/offer/', '0.3', 'yearly'),
     ]
 
     urls = []

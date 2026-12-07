@@ -240,7 +240,7 @@
             <div class="partner-card">
                 <span class="partner-type">Дизайн & Комплектация</span>
                 <h4 class="partner-title">Архитектурные бюро и студии</h4>
-                <p class="partner-desc">Бонусы комплектатора, авторский Sample Box с реальными выкрасами и 3D-текстуры.</p>
+                <p class="partner-desc">Бонусы комплектатора, авторский кейс с реальными выкрасами и 3D-текстуры.</p>
             </div>
             <div class="partner-card">
                 <span class="partner-type">Официальный дистрибьютор</span>
@@ -249,8 +249,8 @@
             </div>
             <div class="partner-card">
                 <span class="partner-type">Проектное сотрудничество</span>
-                <h4 class="partner-title">Интерьерный Fit-Out</h4>
-                <p class="partner-desc">Комплексная реализация авторских настенных покрытий, барельефов и золочения в жилых и общественных пространствах.</p>
+                <h4 class="partner-title">Комплексная отделка интерьеров</h4>
+                <p class="partner-desc">Реализация авторских настенных покрытий, барельефов и золочения в жилых и общественных пространствах.</p>
             </div>
             {% endfor %}
         </div>
@@ -263,7 +263,36 @@
     </div>
 </section>
 
-<!-- 5. FINAL CONSULTATION CALLOUT -->
+<!-- 5. ABOUT US SECTION (Anchor #about) -->
+<section class="about-atelier-section" id="about">
+    <div class="container">
+        <div class="about-atelier-grid">
+            <div class="about-text-col">
+                <h2 class="section-title">{{ home_config.about_title|default:'О нас' }}</h2>
+                <div class="about-story-body">{{ home_config.about_text }}</div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-primary btn-open-contact">Связаться с нами</button>
+                    <a href="{% url 'main:projects_list' %}" class="btn btn-secondary">Наши проекты</a>
+                </div>
+            </div>
+
+            <div class="about-media-col">
+                <div class="about-photo-window" id="aboutPhotoWindow">
+                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'О нас — ЭКИПАЖ' }}" loading="lazy">
+                    <div id="aboutPhotoCaption" class="about-photo-caption" {% if not about_photos.0.caption %}style="display: none;"{% endif %}>{{ about_photos.0.caption }}</div>
+                    {% if about_photos|length > 1 %}
+                    <span id="aboutPhotoCounter" class="about-photo-counter">1 / {{ about_photos|length }}</span>
+                    <button type="button" id="aboutPhotoPrev" class="about-photo-nav prev" aria-label="Предыдущее фото">‹</button>
+                    <button type="button" id="aboutPhotoNext" class="about-photo-nav next" aria-label="Следующее фото">›</button>
+                    {% endif %}
+                </div>
+                <script type="application/json" id="aboutPhotosData">{{ about_photos_json|default:'[]'|safe }}</script>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. FINAL CONSULTATION CALLOUT -->
 <section class="home-callout-section" style="padding: 5rem 0;">
     <div class="container" style="text-align: center; max-width: 740px; margin: 0 auto;">
         <h2 class="section-title" style="margin-bottom: 1rem;">Готовы обсудить ваш проект?</h2>

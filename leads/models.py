@@ -12,7 +12,7 @@ class Lead(models.Model):
 
     SOURCE_CHOICES = [
         ('quiz', 'Интерактивный B2B-квиз'),
-        ('sample_box', 'Заказ Sample Box для архитекторов'),
+        ('sample_box', 'Заказ кейса образцов для архитекторов'),
         ('audit_form', 'Заявка на аудит объекта'),
         ('art_inquiry', 'Запрос на арт-работу (Галерея)'),
         ('portal_reg', 'Регистрация в клубе / Портал заказчика'),
@@ -33,7 +33,10 @@ class Lead(models.Model):
     message = models.TextField('Комментарий заказчика / ТЗ', blank=True, null=True)
     source = models.CharField('Источник лида', max_length=50, choices=SOURCE_CHOICES, default='quiz')
     status = models.CharField('Статус обработки', max_length=30, choices=STATUS_CHOICES, default='new')
-    manager_notes = models.TextField('Заметки Натальи / Менеджера', blank=True, null=True)
+    manager_notes = models.TextField('Заметки Наталии / Менеджера', blank=True, null=True)
+    pd_consent = models.BooleanField('Согласие на обработку ПДн (152-ФЗ)', default=False)
+    marketing_consent = models.BooleanField('Согласие на информационные и рекламные сообщения (38-ФЗ)', default=False)
+    consent_timestamp = models.DateTimeField('Дата и время фиксации согласия', null=True, blank=True)
     
     created_at = models.DateTimeField('Дата и время поступления', auto_now_add=True)
     updated_at = models.DateTimeField('Последнее обновление', auto_now=True)

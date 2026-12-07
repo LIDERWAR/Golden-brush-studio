@@ -41,6 +41,21 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://equipage-studio.ru/consent/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://equipage-studio.ru/marketing-consent/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://equipage-studio.ru/offer/</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://equipage-studio.ru/projects/coyote-ugly-bars/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

@@ -4,7 +4,7 @@
 {% block meta_desc %}Контакты мастерской ЭКИПАЖ. Прямой диалог с создателями: телефон, Telegram, Max. Реализация проектов в Москве и по всей России.{% endblock %}
 {% block canonical %}https://equipage-studio.ru/contacts/{% endblock %}
 {% block og_title %}Контакты студии — ЭКИПАЖ | Москва{% endblock %}
-{% block og_desc %}Прямой диалог с создателями и мастерами ЭКИПАЖ: телефон, Telegram, WhatsApp, Max. Обсуждение проектов и заказ выкрасов.{% endblock %}
+{% block og_desc %}Прямой диалог с создателями и мастерами ЭКИПАЖ: телефон, Telegram, мессенджер MAX. Обсуждение проектов и заказ выкрасов.{% endblock %}
 {% block og_url %}https://equipage-studio.ru/contacts/{% endblock %}
 
 {% block content %}
@@ -50,9 +50,11 @@
                             <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 Telegram
                             </a>
-                            <a href="{{ home_config.whatsapp_url|default:'https://wa.me/74958904422' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
-                                Max
+                            {% if home_config.whatsapp_url %}
+                            <a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                                MAX
                             </a>
+                            {% endif %}
                         </div>
                     </div>
 
@@ -85,10 +87,12 @@
                             Юридические реквизиты
                         </div>
                         <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
-                            ИП Попыкина Наталья Владимировна<br>
-                            ОГРНИП 321774600123456 • ИНН 772012345678<br>
-                            Официальный договор подряда, расчеты с НДС и без НДС.<br>
-                            <a href="/privacy/" style="color: var(--accent-bronze); text-decoration: underline; margin-top: 0.4rem; display: inline-block;">Политика конфиденциальности</a>
+                            ИП Попыкин Александр Алексеевич<br>
+                            ОГРНИП 326237500208697 • ИНН 230806579500<br>
+                            Регистрация: 350024, Краснодарский край, г. Краснодар<br>
+                            Официальный договор подряда, расчётный счёт в АО «ТБанк».<br>
+                            <a href="/privacy/" style="color: var(--accent-bronze); text-decoration: underline; margin-top: 0.4rem; display: inline-block;">Политика конфиденциальности</a> •
+                            <a href="/offer/" style="color: var(--accent-bronze); text-decoration: underline; margin-top: 0.4rem; display: inline-block;">Условия оказания услуг</a>
                         </div>
                     </div>
                 </div>
@@ -144,12 +148,7 @@
                         <textarea id="contactTask" name="comments" rows="3" placeholder="Кратко опишите задачу (например: декоративная штукатурка стен, роспись или реставрация)..." style="width: 100%; padding: 0.85rem 1rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.95rem; background: var(--bg-primary); color: var(--text-main); resize: vertical;"></textarea>
                     </div>
 
-                    <div style="margin-bottom: 1.5rem; display: flex; align-items: flex-start; gap: 0.65rem;">
-                        <input type="checkbox" id="contactConsent" name="consent" required checked style="margin-top: 0.2rem; cursor: pointer;">
-                        <label for="contactConsent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; cursor: pointer;">
-                            Согласен на обработку персональных данных в соответствии с <a href="/privacy/" target="_blank" style="color: var(--accent-bronze); text-decoration: underline;">Политикой конфиденциальности</a>
-                        </label>
-                    </div>
+                    {% include 'partials/form_consents.html' with prefix='cnt_' %}
 
                     <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 0.95rem;">
                         Отправить запрос
@@ -175,7 +174,15 @@ document.addEventListener('DOMContentLoaded', () => {
         submitBtn.textContent = 'Отправка...';
 
         const formData = new FormData(form);
+        if (!formData.get('pd_consent')) {
+            showError('Пожалуйста, подтвердите согласие на обработку персональных данных.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Отправить запрос';
+            return;
+        }
         const data = Object.fromEntries(formData.entries());
+        data.pd_consent = Boolean(formData.get('pd_consent'));
+        data.marketing_consent = Boolean(formData.get('marketing_consent'));
 
         try {
             // Check demo host

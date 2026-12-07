@@ -7,7 +7,7 @@ logger = logging.getLogger(__name__)
 def send_telegram_notification(lead) -> bool:
     """
     Отправляет мгновенное структурированное уведомление в Telegram о новой заявке.
-    Получатель: Наталья Попыкина (директор по развитию) и/или общий рабочий чат.
+    Получатель: Наталия Татаринцева (директор по развитию) и/или общий рабочий чат.
     """
     token = getattr(settings, 'TELEGRAM_BOT_TOKEN', '')
     chat_id = getattr(settings, 'TELEGRAM_CHAT_ID', '')
@@ -24,7 +24,7 @@ def send_telegram_notification(lead) -> bool:
     source_title = lead.get_source_display() if hasattr(lead, 'get_source_display') else lead.source
     
     text_lines = [
-        "🏛 <b>НОВАЯ ЗАЯВКА: EQUIPAGE STUDIO</b>",
+        "🏛 <b>НОВАЯ ЗАЯВКА: ЭКИПАЖ</b>",
         "────────────────────",
         f"👤 <b>Клиент:</b> {lead.name}",
     ]
@@ -32,14 +32,14 @@ def send_telegram_notification(lead) -> bool:
     if lead.company:
         text_lines.append(f"🏢 <b>Компания:</b> {lead.company}")
 
-    # Телефон кликабелен для мгновенного набора Наталье
+    # Телефон кликабелен для мгновенного набора Наталии
     clean_phone = "".join(ch for ch in lead.phone if ch.isdigit() or ch == '+')
     text_lines.append(f"📞 <b>Телефон:</b> <a href=\"tel:{clean_phone}\">{lead.phone}</a>")
 
     if lead.email:
         text_lines.append(f"📧 <b>Email:</b> {lead.email}")
 
-    # Если это расчет сметы (B2B Fit-Out)
+    # Если это расчет сметы (B2B)
     if lead.object_type or lead.area_range:
         text_lines.extend([
             "",
@@ -61,9 +61,12 @@ def send_telegram_notification(lead) -> bool:
             f"📝 <b>Детали / ТЗ:</b>\n<i>{lead.message}</i>"
         ])
 
+    marketing_status = "Да" if getattr(lead, 'marketing_consent', False) else "Нет"
     text_lines.extend([
         "────────────────────",
         f"📍 <b>Источник:</b> {source_title}",
+        f"✅ <b>Согласие на ПДн (152-ФЗ):</b> {'Да' if getattr(lead, 'pd_consent', False) else 'Не зафиксировано'}",
+        f"📣 <b>Согласие на рассылку (38-ФЗ):</b> {marketing_status}",
         f"⏱ <b>Время:</b> {lead.created_at.strftime('%d.%m.%Y в %H:%M') if lead.created_at else 'Только что'}"
     ])
 
