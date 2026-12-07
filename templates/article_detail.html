@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ article.title }} — Журнал Мастерской | Equipage Studio{% endblock %}
+{% block title %}{{ article.title }} — Журнал Мастерской | ЭКИПАЖ{% endblock %}
 {% block meta_desc %}{{ article.summary }}{% endblock %}
 {% block canonical %}https://equipage-studio.ru/journal/{{ article.slug }}/{% endblock %}
-{% block og_title %}{{ article.title }} — Equipage Studio{% endblock %}
+{% block og_title %}{{ article.title }} — ЭКИПАЖ{% endblock %}
 {% block og_desc %}{{ article.summary }}{% endblock %}
 {% block og_url %}https://equipage-studio.ru/journal/{{ article.slug }}/{% endblock %}
 {% if article.hero_image %}
@@ -23,7 +23,7 @@
     },
     "publisher": {
         "@type": "Organization",
-        "name": "Equipage Studio",
+        "name": "ЭКИПАЖ",
         "logo": {
             "@type": "ImageObject",
             "url": "https://equipage-studio.ru/static/images/apple-touch-icon.png"

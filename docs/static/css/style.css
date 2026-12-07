@@ -307,21 +307,40 @@ img {
 }
 
 .brand-logo {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(0.5rem, 1.3vw, 0.85rem);
   flex: 1 1 auto;
   min-width: 0;
   text-decoration: none;
 }
 
+.brand-emblem {
+  width: clamp(36px, 5vw, 48px);
+  height: clamp(36px, 5vw, 48px);
+  flex-shrink: 0;
+  display: block;
+}
+
+.brand-text-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .brand-logo .brand-title {
-  font-family: var(--font-brand);
-  font-size: clamp(1rem, 4.2vw, 1.6rem);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--color-indigo, #071735);
-  line-height: 1.1;
-  text-transform: none;
+  font-family: var(--font-c1-forum, 'Forum', Georgia, serif);
+  font-size: clamp(1.18rem, 4.2vw, 1.72rem);
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  color: #98662a;
+  background: linear-gradient(135deg, #7a4b18 0%, #c69146 28%, #8f5c20 54%, #d3a256 78%, #6d4314 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0.5px 0 rgba(7, 23, 53, 0.2));
+  line-height: 1.08;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -329,12 +348,12 @@ img {
 }
 
 .brand-logo .brand-subtitle {
-  font-family: var(--font-heading);
-  font-size: clamp(0.46rem, 1.8vw, 0.65rem);
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: clamp(0.46rem, 1.7vw, 0.62rem);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent-bronze);
-  margin-top: 0.2rem;
+  color: var(--color-indigo, #071735);
+  margin-top: 0.18rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -817,20 +836,26 @@ img {
   .brand-logo {
     min-width: 0;
     overflow: hidden;
+    gap: 0.45rem;
+  }
+  .brand-emblem {
+    width: 34px;
+    height: 34px;
   }
   .brand-logo .brand-title {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.16em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .brand-logo .brand-subtitle {
     font-size: 0.44rem;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 160px;
+    max-width: none;
   }
   .header-actions {
     gap: 0.35rem;
@@ -866,8 +891,13 @@ img {
     padding-right: 0.45rem;
     gap: 0.25rem;
   }
+  .brand-emblem {
+    width: 28px;
+    height: 28px;
+  }
   .brand-logo .brand-title {
-    font-size: 0.9rem;
+    font-size: 0.98rem;
+    letter-spacing: 0.14em;
   }
   .brand-logo .brand-subtitle {
     display: none;
@@ -2334,15 +2364,24 @@ img {
   color: #9fa6b2;
 }
 
+.footer .brand-emblem {
+  width: 52px;
+  height: 52px;
+}
+
 .footer .brand-logo .brand-title {
-  color: #faf8f5;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  color: #e6c68b;
+  background: linear-gradient(135deg, #f3dfbd 0%, #d4a460 35%, #e8c991 68%, #9c6a2f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: none;
+  font-weight: 400;
+  letter-spacing: 0.2em;
 }
 
 .footer .brand-logo .brand-subtitle {
-  color: var(--accent-gold);
-  letter-spacing: 0.16em;
+  color: #c7ccd6;
+  letter-spacing: 0.12em;
 }
 
 .footer-top {

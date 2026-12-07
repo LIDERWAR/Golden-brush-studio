@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="goldBody" gradientUnits="userSpaceOnUse" x1="70" y1="60" x2="440" y2="450">
+      <stop offset="0%" stop-color="#f2dcba"/>
+      <stop offset="28%" stop-color="#cfa05b"/>
+      <stop offset="56%" stop-color="#98662a"/>
+      <stop offset="80%" stop-color="#dfb779"/>
+      <stop offset="100%" stop-color="#764b19"/>
+    </linearGradient>
+    <linearGradient id="goldHighlight" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="360" y2="400">
+      <stop offset="0%" stop-color="#fdefd4"/>
+      <stop offset="45%" stop-color="#dbb370"/>
+      <stop offset="100%" stop-color="#a87435"/>
+    </linearGradient>
+    <linearGradient id="goldShadow" gradientUnits="userSpaceOnUse" x1="170" y1="120" x2="430" y2="460">
+      <stop offset="0%" stop-color="#bf8a48"/>
+      <stop offset="52%" stop-color="#8d5b22"/>
+      <stop offset="100%" stop-color="#653f14"/>
+    </linearGradient>
+    <filter id="softEmb" x="-8%" y="-8%" width="116%" height="116%">
+      <feDropShadow dx="1" dy="2" stdDeviation="2.5" flood-color="#2c1d0b" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <g filter="url(#softEmb)">
+    <path d="M 116.49,181.82 A 158.00,158.00 0 0 1 234.01,99.54 L 235.19,107.95 A 149.50,149.50 0 0 0 126.65,187.22 Q 128.15,194.72 112.49,192.82 L 110.99,188.82 Z" fill="url(#goldBody)"/>
+    <path d="M 116.49,330.18 A 158.00,158.00 0 0 0 234.01,412.46 L 235.19,404.05 A 149.50,149.50 0 0 1 126.65,324.78 Q 128.15,317.28 112.49,319.18 L 110.99,323.18 Z" fill="url(#goldBody)"/>
+    <path d="M 273.89,99.02 A 158.00,158.00 0 0 1 413.74,247.00 L 387.78,247.00 A 165.03,165.03 0 0 0 273.89,99.02 Z" fill="url(#goldBody)"/>
+    <path d="M 273.89,412.98 A 158.00,158.00 0 0 0 413.74,265.00 L 387.78,265.00 A 165.03,165.03 0 0 1 273.89,412.98 Z" fill="url(#goldBody)"/>
+    <path d="M 256.0,26.0 Q 248.5,154.0 242.0,256.0 Q 248.5,358.0 256.0,486.0 L 256.0,26.0 Z" fill="url(#goldHighlight)"/>
+    <path d="M 256.0,26.0 L 256.0,486.0 Q 263.5,358.0 270.0,256.0 Q 263.5,154.0 256.0,26.0 Z" fill="url(#goldShadow)"/>
+    <path d="M 12.0,256.0 Q 148.0,250.0 256.0,244.5 Q 364.0,250.0 500.0,256.0 L 12.0,256.0 Z" fill="url(#goldHighlight)"/>
+    <path d="M 12.0,256.0 L 500.0,256.0 Q 364.0,262.0 256.0,267.5 Q 148.0,262.0 12.0,256.0 Z" fill="url(#goldShadow)"/>
+  </g>
+</svg>

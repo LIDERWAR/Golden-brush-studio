@@ -144,16 +144,16 @@ LOGOUT_REDIRECT_URL = '/'
 
 # JAZZMIN Settings for Luxury Architectural & Art Atelier
 JAZZMIN_SETTINGS = {
-    "site_title": "Equipage Studio",
-    "site_header": "Equipage Studio",
-    "site_brand": "Equipage Studio",
+    "site_title": "ЭКИПАЖ",
+    "site_header": "ЭКИПАЖ",
+    "site_brand": "ЭКИПАЖ",
     "site_icon": "images/favicon-32x32.png",
     "site_logo": "images/android-chrome-192x192.png",
     "login_logo": "images/android-chrome-192x192.png",
     "login_logo_dark": "images/android-chrome-192x192.png",
     "site_logo_classes": "brand-image img-circle elevation-3",
-    "welcome_sign": "Панель управления сайтом Equipage Studio",
-    "copyright": "Equipage Studio © 2026",
+    "welcome_sign": "Панель управления сайтом ЭКИПАЖ",
+    "copyright": "ЭКИПАЖ © 2026",
     "search_model": ["projects.Project", "materials.DecorativeMaterial", "gallery.Artwork", "leads.Lead"],
     "topmenu_links": [
         {"name": "Перейти на сайт", "url": "/", "new_window": True},
