@@ -3,8 +3,9 @@ upstream django_app {
 }
 
 # Rate Limiting Zones (Anti-DDoS, Brute Force & Credential Stuffing Protection)
-limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;
-limit_req_zone $binary_remote_addr zone=login_limit:10m rate=3r/s;
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=30r/m;
+limit_req_zone $binary_remote_addr zone=login_limit:10m rate=10r/m;
+limit_req_status 429;
 
 # 1. HTTP Server: ACME challenge & HTTP to HTTPS redirect
 server {
@@ -51,6 +52,7 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://mc.yandex.ru https://yastatic.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; frame-src 'self' https://rutube.ru https://vk.com https://vkvideo.ru https://player.vimeo.com; connect-src 'self' https://mc.yandex.ru wss://mc.yandex.ru; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';" always;
 
     # Performance: Gzip Compression
     gzip on;
@@ -81,6 +83,8 @@ server {
         proxy_pass http://django_app;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
         access_log off;
         log_not_found off;
     }
@@ -89,6 +93,8 @@ server {
         proxy_pass http://django_app;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
         access_log off;
     }
 
@@ -96,32 +102,51 @@ server {
     location /static/ {
         alias /app/staticfiles/;
         add_header Cache-Control "public, no-cache, must-revalidate";
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
         add_header X-Content-Type-Options "nosniff" always;
         access_log off;
     }
 
-    # Media files (portfolio photos, artworks, client documents)
+    # Internal X-Accel-Redirect target for client contracts and portal photos
+    location ^~ /protected-media/portal/ {
+        internal;
+        alias /app/media/portal/;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+    }
+
+    # Block unauthenticated direct access to client portal documents and backstage photos
+    location ^~ /media/portal/ {
+        return 403;
+    }
+
+    # Public Media files (portfolio photos, artworks, workshop clips, sandboxed against HTML/SVG XSS)
     location /media/ {
         alias /app/media/;
         expires 7d;
         add_header Cache-Control "public, max-age=604800";
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload" always;
         add_header X-Content-Type-Options "nosniff" always;
+        add_header Content-Security-Policy "default-src 'none'; sandbox" always;
     }
 
     # Protected Rate-Limited API Endpoints
     location /api/ {
-        limit_req zone=api_limit burst=15 nodelay;
+        limit_req zone=api_limit burst=10 nodelay;
         proxy_pass http://django_app;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
         proxy_redirect off;
     }
 
     # Protected Rate-Limited Admin & Portal Auth Endpoints
-    location ~ ^/(admin|portal)/login/ {
+    location ~ ^/(admin/(login|password_reset)|portal/(login|register))/ {
         limit_req zone=login_limit burst=5 nodelay;
         proxy_pass http://django_app;
         proxy_http_version 1.1;
@@ -129,6 +154,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
         proxy_redirect off;
     }
 
@@ -140,6 +167,8 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Strict-Transport-Security;
+        proxy_hide_header X-Content-Type-Options;
         proxy_redirect off;
     }
 }

@@ -68,9 +68,12 @@
                 <a href="tel:+74958904422" class="btn btn-primary">
                     Связаться с куратором
                 </a>
-                <a href="{% url 'portal:logout' %}" class="btn btn-secondary btn-portal-logout">
-                    Выйти
-                </a>
+                <form method="post" action="{% url 'portal:logout' %}" style="display: inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-portal-logout">
+                        Выйти
+                    </button>
+                </form>
             </div>
         </header>
 
@@ -219,9 +222,9 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="pinCode" class="portal-label">ПИН-код быстрого доступа (4 цифры)</label>
-                                    <input type="password" id="pinCode" name="pin" class="portal-input" value="{{ profile.access_pin }}" maxlength="6" placeholder="1234">
-                                    <small class="portal-hint">Используется для быстрого входа без пароля</small>
+                                    <label for="pinCode" class="portal-label">Сменить ПИН-код доступа (от 4 символов)</label>
+                                    <input type="password" id="pinCode" name="pin" class="portal-input" value="" minlength="4" maxlength="12" autocomplete="new-password" placeholder="Оставьте пустым, чтобы не менять">
+                                    <small class="portal-hint">Хранится в защищенном хешированном виде</small>
                                 </div>
                             </div>
                         </div>

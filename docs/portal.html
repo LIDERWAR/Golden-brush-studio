@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="GksKvoxUWKABQCHXViABSG88EuwJgS4iBCFEiWkiNN1S6UIh4EXyDJHg9bWsE407">
+    <meta name="csrf-token" content="qHbd96JHHCXH2iCMbtxlyvHCK4VPP3UrcVtEblCFT99WpKhtaZrlOT1mFLr7CTn8">
     <title>Личный кабинет: Пентхаус на Патриарших прудах, 240 м² — ЭКИПАЖ</title>
     <meta name="description" content="Цифровой кабинет заказчика ЭКИПАЖ: накопительная система скидок, контроль стадий работ, бэкстейдж мастерской, сметы и проектная документация.">
     <meta name="robots" content="noindex, nofollow">
@@ -46,8 +46,8 @@
                 },
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
-                "telephone": "+7 (495) 890-44-22",
-                "email": "welcome@equipage-studio.ru",
+                "telephone": "+7 (495) 890\u002D44\u002D22",
+                "email": "welcome@equipage\u002Dstudio.ru",
                 "priceRange": "₽₽₽",
                 "address": {
                     "@type": "PostalAddress",
@@ -346,11 +346,16 @@
                 <a href="tel:+7 (495) 890-44-22" class="btn btn-primary">
                     Связаться с куратором
                 </a>
-                <a href="/portal/logout/" class="btn btn-secondary btn-portal-logout">
-                    Выйти
-                </a>
+                <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="qHbd96JHHCXH2iCMbtxlyvHCK4VPP3UrcVtEblCFT99WpKhtaZrlOT1mFLr7CTn8">
+                    <button type="submit" class="btn btn-secondary btn-portal-logout">
+                        Выйти
+                    </button>
+                </form>
             </div>
         </header>
+
+        
 
         
 

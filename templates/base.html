@@ -46,8 +46,8 @@
                 },
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
-                "telephone": "{{ home_config.contact_phone|default:'+7 (495) 890-44-22' }}",
-                "email": "{{ home_config.contact_email|default:'welcome@equipage-studio.ru' }}",
+                "telephone": "{{ home_config.contact_phone|default:'+7 (495) 890-44-22'|escapejs }}",
+                "email": "{{ home_config.contact_email|default:'welcome@equipage-studio.ru'|escapejs }}",
                 "priceRange": "₽₽₽",
                 "address": {
                     "@type": "PostalAddress",
@@ -66,7 +66,7 @@
                     "closes": "19:00"
                 },
                 "sameAs": [
-                    "{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}"
+                    "{{ home_config.telegram_url|default:'https://t.me/equipage_studio'|escapejs }}"
                 ]
             },
             {
@@ -243,7 +243,10 @@
                 <button type="button" class="btn btn-primary btn-open-contact" style="width: 100%; text-align: center; border: none; cursor: pointer;">Связаться с нами</button>
                 {% if is_client_authenticated %}
                 <div style="margin-top: 0.75rem; text-align: center;">
-                    <a href="{% url 'portal:logout' %}" style="color: var(--text-muted); font-size: 0.82rem; text-decoration: underline;">Выйти из кабинета</a>
+                    <form method="post" action="{% url 'portal:logout' %}" style="display: inline; margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" style="background: none; border: none; padding: 0; color: var(--text-muted); font-size: 0.82rem; text-decoration: underline; cursor: pointer;">Выйти из кабинета</button>
+                    </form>
                 </div>
                 {% endif %}
             </div>

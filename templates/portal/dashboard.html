@@ -77,15 +77,24 @@
                 <a href="tel:{{ data.project.artisan_phone|default:'+74958904422' }}" class="btn btn-primary">
                     Связаться с куратором
                 </a>
-                <a href="{% url 'portal:logout' %}" class="btn btn-secondary btn-portal-logout">
-                    Выйти
-                </a>
+                <form method="post" action="{% url 'portal:logout' %}" style="display: inline; margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-portal-logout">
+                        Выйти
+                    </button>
+                </form>
             </div>
         </header>
 
+        {% if portal_error %}
+        <div class="portal-alert-box portal-alert-error" style="margin-bottom: 1.5rem;">
+            {{ portal_error }}
+        </div>
+        {% endif %}
+
         {% if data.just_registered %}
         <div class="portal-alert-box portal-alert-success">
-            <strong>Поздравляем с регистрацией!</strong> За вашей организацией закреплен статус <em>«{{ data.tier.name }}»</em> и стартовая скидка <strong>{{ data.tier.discount_materials }}%</strong> на премиальные материалы. Ваш ПИН-код быстрого доступа: <strong>{{ data.client.access_pin|default:'1234' }}</strong>.
+            <strong>Поздравляем с регистрацией!</strong> За вашей организацией закреплен статус <em>«{{ data.tier.name }}»</em> и стартовая скидка <strong>{{ data.tier.discount_materials }}%</strong> на премиальные материалы. Для последующих входов используйте ваш номер телефона и заданный ПИН-код.
         </div>
         {% endif %}
 
@@ -570,8 +579,8 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>ПИН быстрого входа:</label>
-                    <input type="text" name="pin" value="1234" class="master-form-input">
+                    <label>ПИН быстрого входа (4–12 символов):</label>
+                    <input type="password" name="pin" required minlength="4" maxlength="12" placeholder="Придумайте ПИН-код" class="master-form-input" autocomplete="new-password">
                 </div>
             </div>
             <div class="master-divider" style="margin: 1.25rem 0; border-top: 1px solid rgba(255,255,255,0.1);"></div>

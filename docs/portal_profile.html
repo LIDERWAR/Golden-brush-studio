@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="JcTlkOa22ccrgJd7yPei0KezgfsTV6cFEu6f7mXqTfDIw1erHbBfLNNHLWSCji8u">
+    <meta name="csrf-token" content="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
     <title>Профиль заказчика и технические пожелания — ЭКИПАЖ</title>
     <meta name="description" content="Персональный профиль партнера ЭКИПАЖ: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.">
     <meta name="robots" content="noindex, nofollow">
@@ -46,8 +46,8 @@
                 },
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
-                "telephone": "+7 (495) 890-44-22",
-                "email": "welcome@equipage-studio.ru",
+                "telephone": "+7 (495) 890\u002D44\u002D22",
+                "email": "welcome@equipage\u002Dstudio.ru",
                 "priceRange": "₽₽₽",
                 "address": {
                     "@type": "PostalAddress",
@@ -348,9 +348,12 @@
                 <a href="tel:+74958904422" class="btn btn-primary">
                     Связаться с куратором
                 </a>
-                <a href="/portal/logout/" class="btn btn-secondary btn-portal-logout">
-                    Выйти
-                </a>
+                <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                    <button type="submit" class="btn btn-secondary btn-portal-logout">
+                        Выйти
+                    </button>
+                </form>
             </div>
         </header>
 
@@ -377,7 +380,7 @@
                     </div>
 
                     <form method="POST" action="/portal/profile/" class="profile-wishes-form">
-                        <input type="hidden" name="csrfmiddlewaretoken" value="JcTlkOa22ccrgJd7yPei0KezgfsTV6cFEu6f7mXqTfDIw1erHbBfLNNHLWSCji8u">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
                         <input type="hidden" name="action" value="save_profile">
 
                         <!-- 1. Preferred Materials & Techniques -->
@@ -494,7 +497,7 @@
                                 <label class="profile-checkbox-label">
                                     <input type="checkbox" name="service_options" value="sample_box" checked>
                                     <span class="checkbox-custom"></span>
-                                    <span class="checkbox-title">Доставка фирменного Architect Sample Box с живыми выкрасами</span>
+                                    <span class="checkbox-title">Доставка фирменного кейса образцов с живыми выкрасами</span>
                                 </label>
                                 
                                 <label class="profile-checkbox-label">
@@ -597,9 +600,9 @@
                                     </select>
                                 </div>
                                 <div class="form-group">
-                                    <label for="pinCode" class="portal-label">ПИН-код быстрого доступа (4 цифры)</label>
-                                    <input type="password" id="pinCode" name="pin" class="portal-input" value="1234" maxlength="6" placeholder="1234">
-                                    <small class="portal-hint">Используется для быстрого входа без пароля</small>
+                                    <label for="pinCode" class="portal-label">Сменить ПИН-код доступа (от 4 символов)</label>
+                                    <input type="password" id="pinCode" name="pin" class="portal-input" value="" minlength="4" maxlength="12" autocomplete="new-password" placeholder="Оставьте пустым, чтобы не менять">
+                                    <small class="portal-hint">Хранится в защищенном хешированном виде</small>
                                 </div>
                             </div>
                         </div>
@@ -665,7 +668,7 @@
                         
                         <!-- 1. Request Sample Box -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="JcTlkOa22ccrgJd7yPei0KezgfsTV6cFEu6f7mXqTfDIw1erHbBfLNNHLWSCji8u">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
                                 <strong>Кейс с образцами покрытий</strong>
@@ -678,7 +681,7 @@
 
                         <!-- 2. Request Art Fitting -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="JcTlkOa22ccrgJd7yPei0KezgfsTV6cFEu6f7mXqTfDIw1erHbBfLNNHLWSCji8u">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
                             <input type="hidden" name="action" value="request_art_fitting">
                             <div class="concierge-item-info">
                                 <strong>Примерка полотен в интерьере</strong>
@@ -691,7 +694,7 @@
 
                         <!-- 3. Request Laser Audit -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="JcTlkOa22ccrgJd7yPei0KezgfsTV6cFEu6f7mXqTfDIw1erHbBfLNNHLWSCji8u">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
                             <input type="hidden" name="action" value="request_laser_audit">
                             <div class="concierge-item-info">
                                 <strong>Аудит стен и лазерный замер</strong>

@@ -1,7 +1,7 @@
-import json
 from django.shortcuts import render, get_object_or_404
 from .models import DecorativeMaterial
 from main.models import HomePageConfig
+from main.security import safe_json_dumps
 
 
 def _serialize_material(m):
@@ -38,7 +38,7 @@ def material_list(request):
     context = {
         'materials': materials,
         'unified_materials': unified_materials,
-        'unified_materials_json': json.dumps(unified_materials),
+        'unified_materials_json': safe_json_dumps(unified_materials),
         'home_config': home_config,
     }
     return render(request, 'materials/list.html', context)

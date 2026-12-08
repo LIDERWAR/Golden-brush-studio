@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="urc2rEHW7ZEjYjhVTguh9sZLycTwqcPNpJpWecukY25AeBif2CReUvyT3TjfOoLC">
+    <meta name="csrf-token" content="GK4vP0IRWYlGcnoR5wXKk2wFZWS6dwv6sYmWRfBP8vxVzP3y42RKAqQpUDoo0mYN">
     <title>Кабинет заказчика и Партнерская программа — ЭКИПАЖ</title>
     <meta name="description" content="Личный кабинет заказчика ЭКИПАЖ: накопительная система скидок на материалы и работы, контроль стадий реализации объекта, фотоотчеты и договорная документация.">
     <meta name="robots" content="noindex, nofollow">
@@ -46,8 +46,8 @@
                 },
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
-                "telephone": "+7 (495) 890-44-22",
-                "email": "welcome@equipage-studio.ru",
+                "telephone": "+7 (495) 890\u002D44\u002D22",
+                "email": "welcome@equipage\u002Dstudio.ru",
                 "priceRange": "₽₽₽",
                 "address": {
                     "@type": "PostalAddress",
@@ -371,18 +371,18 @@
                 
 
                 <form method="POST" action="/portal/login/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="urc2rEHW7ZEjYjhVTguh9sZLycTwqcPNpJpWecukY25AeBif2CReUvyT3TjfOoLC">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="GK4vP0IRWYlGcnoR5wXKk2wFZWS6dwv6sYmWRfBP8vxVzP3y42RKAqQpUDoo0mYN">
                     
                     <div class="form-group">
                         <label for="portalPhone" class="portal-label">Номер телефона</label>
-                        <input type="tel" id="portalPhone" name="phone" class="portal-input" placeholder="+7 (985) 211-40-55" required value="+7 (985) 211-40-55">
+                        <input type="tel" id="portalPhone" name="phone" class="portal-input" placeholder="+7 (___) ___-__-__" required value="" autocomplete="tel">
                         <small class="portal-hint">Телефон, привязанный к вашему аккаунту</small>
                     </div>
 
                     <div class="form-group">
                         <label for="portalPin" class="portal-label">Код быстрого доступа (ПИН)</label>
-                        <input type="password" id="portalPin" name="pin" class="portal-input" placeholder="Введите 4 цифры" value="1234" maxlength="6">
-                        <small class="portal-hint">По умолчанию для демо-входа: 1234</small>
+                        <input type="password" id="portalPin" name="pin" class="portal-input" placeholder="Введите ваш ПИН-код" required maxlength="12" autocomplete="current-password">
+                        <small class="portal-hint">Указывается при регистрации или выдается куратором</small>
                     </div>
 
                     <div class="portal-form-actions">
@@ -415,13 +415,13 @@
                 
 
                 <form method="POST" action="/portal/login/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="urc2rEHW7ZEjYjhVTguh9sZLycTwqcPNpJpWecukY25AeBif2CReUvyT3TjfOoLC">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="GK4vP0IRWYlGcnoR5wXKk2wFZWS6dwv6sYmWRfBP8vxVzP3y42RKAqQpUDoo0mYN">
                     <input type="hidden" name="login_type" value="master">
                     
                     <div class="form-group">
                         <label for="masterUsername" class="portal-label">Логин администратора</label>
-                        <input type="text" id="masterUsername" name="username" class="portal-input" placeholder="admin" required value="" autocomplete="username">
-                        <small class="portal-hint">Имя пользователя (по умолчанию: admin)</small>
+                        <input type="text" id="masterUsername" name="username" class="portal-input" placeholder="Введите логин" required value="" autocomplete="username">
+                        <small class="portal-hint">Учетная запись сотрудника студии</small>
                     </div>
 
                     <div class="form-group">
@@ -456,7 +456,7 @@
                 
 
                 <form method="POST" action="/portal/register/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="urc2rEHW7ZEjYjhVTguh9sZLycTwqcPNpJpWecukY25AeBif2CReUvyT3TjfOoLC">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="GK4vP0IRWYlGcnoR5wXKk2wFZWS6dwv6sYmWRfBP8vxVzP3y42RKAqQpUDoo0mYN">
                     <input type="text" name="website_check" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                     <div class="form-group">
@@ -492,9 +492,9 @@
                     </div>
 
                     <div class="form-group">
-                        <label for="regPin" class="portal-label">Желаемый ПИН-код для входа (4 цифры)</label>
-                        <input type="password" id="regPin" name="pin" class="portal-input" placeholder="Например: 7788" maxlength="6" value="1234">
-                        <small class="portal-hint">Используется для быстрого доступа без паролей</small>
+                        <label for="regPin" class="portal-label">Придумайте ПИН-код для входа (от 4 символов) *</label>
+                        <input type="password" id="regPin" name="pin" class="portal-input" placeholder="Минимум 4 символа" required minlength="4" maxlength="12" value="" autocomplete="new-password">
+                        <small class="portal-hint">Используется для безопасного входа в личный кабинет</small>
                     </div>
 
                     <div class="form-consents-group">

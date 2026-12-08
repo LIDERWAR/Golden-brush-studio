@@ -1,17 +1,26 @@
-from django.shortcuts import render, get_object_or_404
+import json
+import logging
+import re
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import JsonResponse, HttpResponse
+from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-import json
-import re
 
 from projects.models import Project, ProjectCategory
 from gallery.models import Artwork, ArtworkCategory
 from articles.models import Article, Exhibition
 from materials.models import DecorativeMaterial
 from main.models import Partner, HomePageConfig
+from main.security import check_rate_limit, get_client_ip, safe_json_dumps
 from leads.models import Lead
 from leads.services import send_telegram_notification
+
+logger = logging.getLogger(__name__)
+
+ALLOWED_LEAD_SOURCES = frozenset(dict(Lead.SOURCE_CHOICES).keys()) | {'contact_modal'}
 
 def index(request):
     """Главная страница: B2B Fit-Out генподряд, Конфигуратор сметы, Кейсы, Мастерская и Арт-Галерея"""
@@ -36,9 +45,9 @@ def index(request):
         'partners': partners,
         'home_config': home_config,
         'workshop_videos': workshop_videos,
-        'workshop_videos_json': json.dumps(workshop_videos),
+        'workshop_videos_json': safe_json_dumps(workshop_videos),
         'about_photos': about_photos,
-        'about_photos_json': json.dumps(about_photos),
+        'about_photos_json': safe_json_dumps(about_photos),
     }
     return render(request, 'index.html', context)
 
@@ -84,7 +93,7 @@ def gallery_view(request):
                 'artworks': cat_items,
                 'count': len(cat_items),
                 'primary_artwork': cat_items[0],
-                'items_json': json.dumps(items_json),
+                'items_json': safe_json_dumps(items_json),
             })
 
     filtered_artworks = all_artworks
@@ -194,7 +203,7 @@ def projects_list(request):
                 'projects': cat_projects,
                 'count': len(cat_projects),
                 'primary_project': cat_projects[0],
-                'items_json': json.dumps(items_json),
+                'items_json': safe_json_dumps(items_json),
             })
             
     filtered_projects = all_projects
@@ -210,7 +219,7 @@ def projects_list(request):
         'all_projects': all_projects,
         'flagship_categories': flagship_categories,
         'unified_projects': unified_projects,
-        'unified_projects_json': json.dumps(unified_projects),
+        'unified_projects_json': safe_json_dumps(unified_projects),
         'categories': categories,
         'current_category': category_slug,
     }
@@ -246,6 +255,28 @@ def _parse_bool_flag(value):
     return str(value).strip().lower() in ('1', 'true', 'on', 'yes', 'да')
 
 
+def _parse_lead_payload(request):
+    """Safely extracts JSON or form payload from lead endpoints."""
+    content_type = (request.content_type or '').split(';')[0].strip().lower()
+    if content_type == 'application/json':
+        return json.loads(request.body or b'{}')
+    return request.POST
+
+
+def _check_lead_rate_limit(request):
+    """Limits public lead submissions per IP to prevent CRM/Telegram flooding."""
+    ip = get_client_ip(request)
+    return check_rate_limit('public_lead', ip, limit=15, window_seconds=600)
+
+
+def _lead_error_response(exc, endpoint_name):
+    """Logs internal lead processing exceptions and returns a safe generic error response."""
+    if isinstance(exc, json.JSONDecodeError):
+        return JsonResponse({'success': False, 'error': 'Некорректный формат данных запроса.'}, status=400)
+    logger.exception("Unhandled error in %s", endpoint_name)
+    return JsonResponse({'success': False, 'error': 'Временная ошибка при отправке заявки. Пожалуйста, свяжитесь с нами по телефону.'}, status=500)
+
+
 def validate_and_clean_lead_data(data):
     """
     Валидация согласия 152-ФЗ, телефона и фильтрация спам-ботов через honeypot-ловушку.
@@ -263,11 +294,19 @@ def validate_and_clean_lead_data(data):
 
     name = str(data.get('name', '')).strip()
     phone_raw = str(data.get('phone', '')).strip()
+    email = str(data.get('email', '')).strip()
 
     if not name:
         return False, None, False, 'Пожалуйста, укажите контактное имя'
+    if len(name) > 150:
+        return False, None, False, 'Имя не должно превышать 150 символов'
     if not phone_raw:
         return False, None, False, 'Пожалуйста, укажите контактный телефон'
+    if email:
+        try:
+            validate_email(email)
+        except ValidationError:
+            return False, None, False, 'Пожалуйста, укажите корректный email'
 
     # 3. Очистка и валидация телефона
     digits = re.sub(r'\D', '', phone_raw)
@@ -306,10 +345,9 @@ def _create_lead_and_notify(data, **lead_kwargs):
 def submit_quiz_lead(request):
     """Прием заявки из интерактивного конфигуратора предварительного расчета сметы объекта"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -317,17 +355,18 @@ def submit_quiz_lead(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        company = data.get('company', '').strip()
-        email = data.get('email', '').strip()
-        object_type = data.get('object_type', '').strip()
-        area_range = data.get('area_range', '').strip()
-        service_needed = data.get('service_needed', '').strip()
-        timeline = data.get('timeline', '').strip()
-        message = (data.get('message', '') or data.get('comments', '')).strip()
-        estimated_cost = data.get('estimated_cost', '').strip()
-        source = data.get('source', 'quiz')
+        company = str(data.get('company', '')).strip()[:200]
+        email = str(data.get('email', '')).strip()[:254]
+        object_type = str(data.get('object_type', '')).strip()[:100]
+        area_range = str(data.get('area_range', '')).strip()[:100]
+        service_needed = str(data.get('service_needed', '')).strip()[:255]
+        timeline = str(data.get('timeline', '')).strip()[:100]
+        message = str(data.get('message', '') or data.get('comments', '')).strip()[:4000]
+        estimated_cost = str(data.get('estimated_cost', '')).strip()[:100]
+        raw_source = str(data.get('source', 'quiz')).strip()[:50]
+        source = raw_source if raw_source in ALLOWED_LEAD_SOURCES else 'quiz'
 
         lead = _create_lead_and_notify(
             data,
@@ -352,16 +391,15 @@ def submit_quiz_lead(request):
             'message': 'Заявка успешно принята! Руководитель коммерческого направления Наталия свяжется с вами в ближайшее время.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_quiz_lead')
 
 @require_POST
 def submit_sample_box(request):
     """Заказ физического кейса образцов фактурных покрытий для архитекторов и девелоперов"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -369,17 +407,17 @@ def submit_sample_box(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        company = data.get('company', '').strip()
-        address = data.get('address', '').strip()
+        company = str(data.get('company', '')).strip()[:200]
+        address = str(data.get('address', '')).strip()[:500]
 
         lead = _create_lead_and_notify(
             data,
             name=name,
             phone=phone,
             company=company,
-            message=f"Заказ кейса образцов. Адрес доставки кейса: {address}",
+            message=f"Заказ кейса образцов. Адрес доставки кейса: {address}"[:4000],
             source='sample_box',
             status='new',
             manager_notes='Наталия: Заказ образцов фактур для архитектора/дизайнера. Подготовить бокс и отправить курьером/СДЭК.',
@@ -391,16 +429,15 @@ def submit_sample_box(request):
             'message': 'Заказ кейса образцов принят! Мы свяжемся с вами для подтверждения курьерской доставки.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_sample_box')
 
 @require_POST
 def submit_art_inquiry(request):
     """Запрос на резервирование произведения искусства или авторский проект монументального панно"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -408,11 +445,11 @@ def submit_art_inquiry(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        artwork_title = data.get('artwork_title', '').strip()
-        artwork_id = data.get('artwork_id', '').strip()
-        message = data.get('message', '').strip()
+        artwork_title = str(data.get('artwork_title', '')).strip()[:200]
+        artwork_id = str(data.get('artwork_id', '')).strip()[:40]
+        message = str(data.get('message', '')).strip()[:3000]
 
         lead_message = f"Резерв произведения: «{artwork_title}» (ID #{artwork_id})."
         if message:
@@ -422,7 +459,7 @@ def submit_art_inquiry(request):
             data,
             name=name,
             phone=phone,
-            message=lead_message,
+            message=lead_message[:4000],
             source='art_inquiry',
             status='new',
             manager_notes=f'Запрос на резерв произведения Александра Попыкина: «{artwork_title}». Согласовать условия показа в мастерской.',
@@ -434,16 +471,15 @@ def submit_art_inquiry(request):
             'message': f'Запрос на резервирование «{artwork_title}» принят! Мы свяжемся с вами для согласования деталей.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_art_inquiry')
 
 @require_POST
 def submit_art_fitting(request):
     """Заявка на бесплатную примерку картин в интерьере заказчика"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -451,11 +487,11 @@ def submit_art_fitting(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        address = data.get('address', '').strip()
-        artworks_selected = data.get('artworks_selected', '').strip()
-        message = data.get('message', '').strip()
+        address = str(data.get('address', '')).strip()[:500]
+        artworks_selected = str(data.get('artworks_selected', '')).strip()[:500]
+        message = str(data.get('message', '')).strip()[:2500]
 
         lead_msg = f"Заявка на БЕСПЛАТНУЮ ПРИМЕРКУ КАРТИН В ИНТЕРЬЕРЕ.\nАдрес доставки: {address or 'Не указан'}\nПолотна для примерки: {artworks_selected or 'Подборка куратора'}"
         if message:
@@ -465,7 +501,7 @@ def submit_art_fitting(request):
             data,
             name=name,
             phone=phone,
-            message=lead_msg,
+            message=lead_msg[:4000],
             source='art_fitting',
             status='new',
             manager_notes='Бесплатная примерка картин на объекте. Согласовать удобное время визита и отобрать полотна в мастерской.',
@@ -477,16 +513,15 @@ def submit_art_fitting(request):
             'message': 'Заявка на примерку полотен принята! Мы свяжемся с вами в течение 15 минут для согласования времени доставки.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_art_fitting')
 
 @require_POST
 def submit_calculator_lead(request):
     """Заявка из калькулятора расчета стоимости покрытий по площади стен"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -494,12 +529,12 @@ def submit_calculator_lead(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        material = data.get('material', '').strip()
-        area_sqm = data.get('area_sqm', '').strip()
-        estimated_cost = data.get('estimated_cost', '').strip()
-        message = data.get('message', '').strip()
+        material = str(data.get('material', '')).strip()[:255]
+        area_sqm = str(data.get('area_sqm', '')).strip()[:80]
+        estimated_cost = str(data.get('estimated_cost', '')).strip()[:100]
+        message = str(data.get('message', '')).strip()[:3000]
 
         lead_msg = f"Расчет из калькулятора материалов:\nПокрытие: {material}\nПлощадь стен: {area_sqm} м²\nОриентировочная сумма: {estimated_cost}"
         if message:
@@ -510,9 +545,9 @@ def submit_calculator_lead(request):
             name=name,
             phone=phone,
             service_needed=material,
-            area_range=f"{area_sqm} м²",
+            area_range=f"{area_sqm} м²"[:100],
             estimated_cost=estimated_cost,
-            message=lead_msg,
+            message=lead_msg[:4000],
             source='calculator',
             status='new',
             manager_notes='Расчет по калькулятору поверхностей. Согласовать выезд технолога с планшетами выкрасов.',
@@ -524,7 +559,7 @@ def submit_calculator_lead(request):
             'message': 'Расчет зафиксирован! Мы свяжемся с вами для подтверждения параметров и бесплатного предоставления образцов.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_calculator_lead')
 
 
 def fonts_presentation(request):
@@ -547,10 +582,9 @@ def partners_view(request):
 def submit_partner_inquiry(request):
     """Заявка на партнерство от архитектора / дизайнера / девелопера"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -558,11 +592,11 @@ def submit_partner_inquiry(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        company = data.get('company', '').strip()
-        role = data.get('role', 'Архитектор / Дизайнер').strip()
-        message = data.get('message', '').strip()
+        company = str(data.get('company', '')).strip()[:200]
+        role = str(data.get('role', 'Архитектор / Дизайнер')).strip()[:120]
+        message = str(data.get('message', '')).strip()[:3000]
 
         lead_msg = f"Партнёрская заявка:\nРоль: {role}\nБюро/Компания: {company}"
         if message:
@@ -573,8 +607,8 @@ def submit_partner_inquiry(request):
             name=name,
             phone=phone,
             company=company,
-            service_needed=f"Партнёрство: {role}",
-            message=lead_msg,
+            service_needed=f"Партнёрство: {role}"[:255],
+            message=lead_msg[:4000],
             source='sample_box',
             status='new',
             manager_notes='Запрос на партнёрскую программу. Направить кейс образцов и условия агентского вознаграждения.',
@@ -586,17 +620,16 @@ def submit_partner_inquiry(request):
             'message': 'Партнёрская заявка принята! Мы свяжемся с вами для передачи каталогов и согласования доставки кейса образцов.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_partner_inquiry')
 
 
 @require_POST
 def submit_paint_order(request):
     """Заказ интерьерных красок официального партнера с персональной клубной скидкой ЭКИПАЖ (12%)"""
     try:
-        if request.content_type == 'application/json':
-            data = json.loads(request.body)
-        else:
-            data = request.POST
+        if not _check_lead_rate_limit(request):
+            return JsonResponse({'success': False, 'error': 'Слишком много запросов. Повторите через несколько минут.'}, status=429)
+        data = _parse_lead_payload(request)
 
         is_valid, cleaned_phone, is_bot, error_msg = validate_and_clean_lead_data(data)
         if is_bot:
@@ -604,14 +637,13 @@ def submit_paint_order(request):
         if not is_valid:
             return JsonResponse({'success': False, 'error': error_msg}, status=400)
 
-        name = data.get('name', '').strip()
+        name = str(data.get('name', '')).strip()[:150]
         phone = cleaned_phone
-        paint_brand = data.get('paint_brand', 'Премиальная матовая интерьерная краска (Италия)').strip()
-        liters = data.get('liters', '10').strip()
-        area = data.get('area', '60').strip()
-        color_code = data.get('color_code', 'Подбор по RAL / NCS').strip()
-        discount_price = data.get('discount_price', '').strip()
-        address = data.get('address', '').strip()
+        liters = str(data.get('liters', '10')).strip()[:30]
+        area = str(data.get('area', '60')).strip()[:30]
+        color_code = str(data.get('color_code', 'Подбор по RAL / NCS')).strip()[:120]
+        discount_price = str(data.get('discount_price', '')).strip()[:100]
+        address = str(data.get('address', '')).strip()[:500]
 
         order_msg = (
             f"Заказ красок партнера со скидкой ЭКИПАЖ (12%):\n"
@@ -625,10 +657,10 @@ def submit_paint_order(request):
             data,
             name=name,
             phone=phone,
-            service_needed=f"Заказ красок партнера: {liters} л",
-            area_range=f"{area} м²",
+            service_needed=f"Заказ красок партнера: {liters} л"[:255],
+            area_range=f"{area} м²"[:100],
             estimated_cost=discount_price,
-            message=order_msg,
+            message=order_msg[:4000],
             source='quick_call',
             status='new',
             manager_notes='Заказ краски партнера по клубной скидке ЭКИПАЖ. Передать заявку в салон красок для комплектации.',
@@ -640,7 +672,7 @@ def submit_paint_order(request):
             'message': 'Заказ на краску со скидкой 12% зафиксирован! Менеджер партнерского салона свяжется для подтверждения колеровки и доставки.'
         })
     except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        return _lead_error_response(e, 'submit_paint_order')
 
 
 def robots_txt(request):

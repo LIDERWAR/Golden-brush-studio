@@ -1,9 +1,30 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
+import mimetypes
+import os
+import re
+from urllib.parse import quote
+
+from django.conf import settings
+from django.contrib.auth import authenticate, login as django_login, logout as django_logout
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-import re
+
+from main.security import (
+    check_rate_limit,
+    clear_auth_failures,
+    get_client_ip,
+    is_auth_blocked,
+    is_safe_http_url,
+    record_auth_failure,
+    validate_portal_document_upload,
+    validate_portal_image_upload,
+)
 from .models import ClientAccount, ProjectContract, ProjectStage, StageUpdatePhoto, ProjectDocument
+
 
 def get_demo_context():
     """Fallback demo data for showcase and preview if no client is in database yet."""
@@ -131,208 +152,64 @@ def get_demo_context():
         'just_registered': False,
     }
 
-from django.contrib.auth import authenticate, login as django_login, logout as django_logout
+
+def _normalize_phone_key(phone_str):
+    """Extracts canonical digit key from Russian or international phone numbers."""
+    digits = re.sub(r'\D', '', phone_str or '')
+    if not digits or len(digits) < 10:
+        return ''
+    if len(digits) == 10:
+        return digits
+    if len(digits) == 11 and digits[0] in ('7', '8'):
+        return digits[1:]
+    return digits
+
 
 def find_client_by_phone(phone_str):
-    """Надежный поиск профиля заказчика независимо от формата (+7 (XXX)... или 8XXXXXXXXXX)."""
+    """Finds a client profile by exact string or canonical normalized phone digits."""
     if not phone_str or phone_str in ('demo', 'master'):
         return None
-    # 1. Точное совпадение
-    c = ClientAccount.objects.filter(phone=phone_str).first()
-    if c:
-        return c
-    # 2. Поиск по последним 10 цифрам номера
-    digits = re.sub(r'\D', '', phone_str)
-    if len(digits) >= 10:
-        c = ClientAccount.objects.filter(phone__icontains=digits[-10:]).first()
-        if c:
-            return c
-        for acc in ClientAccount.objects.all():
-            acc_digits = re.sub(r'\D', '', acc.phone)
-            if acc_digits and acc_digits[-10:] == digits[-10:]:
-                return acc
+    exact = ClientAccount.objects.filter(phone=phone_str).first()
+    if exact:
+        return exact
+    target_key = _normalize_phone_key(phone_str)
+    if not target_key:
+        return None
+    for acc in ClientAccount.objects.only('id', 'phone').iterator():
+        if _normalize_phone_key(acc.phone) == target_key:
+            return ClientAccount.objects.filter(id=acc.id).first()
     return None
 
+
 def check_is_master(request):
-    """Проверка прав мастера / администратора мастерской (Александр Попыкин, Наталья, staff/superuser)."""
-    if hasattr(request, 'user') and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
-        return True
-    if request.session.get('is_master_mode'):
-        return True
-    return False
+    """Returns True strictly for authenticated Django staff or superuser accounts."""
+    user = getattr(request, 'user', None)
+    return bool(user and user.is_authenticated and (user.is_staff or user.is_superuser))
 
-def portal_login(request):
-    error = None
-    active_tab = request.GET.get('tab', 'login')
-    if request.method == 'POST':
-        login_type = request.POST.get('login_type')
-        demo = request.POST.get('demo', '')
 
-        # 1. Явный демо-доступ для демонстрации интерфейса
-        if demo or request.POST.get('phone', '').strip().lower() == 'demo':
-            request.session['client_phone'] = 'demo'
-            request.session['is_master_mode'] = False
-            return redirect('portal:dashboard')
-
-        username = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '').strip()
-        phone = request.POST.get('phone', '').strip()
-        pin = request.POST.get('pin', '').strip()
-
-        # 2. Аутентификация администратора / куратора через форму Мастера (username + password)
-        if username and password:
-            user = authenticate(request, username=username, password=password)
-            if user is not None and (user.is_staff or user.is_superuser):
-                django_login(request, user)
-                request.session['is_master_mode'] = True
-                request.session['client_phone'] = 'master'
-                return redirect('portal:dashboard')
-            else:
-                return render(request, 'portal/login.html', {
-                    'error': 'Неверный логин или пароль администратора. Проверьте данные и попробуйте снова.',
-                    'active_tab': 'master',
-                    'master_username': username,
-                })
-
-        # Если в форму телефона ввели имя пользователя admin и пароль
-        if phone and pin:
-            user = authenticate(request, username=phone, password=pin)
-            if user is not None and (user.is_staff or user.is_superuser):
-                django_login(request, user)
-                request.session['is_master_mode'] = True
-                request.session['client_phone'] = 'master'
-                return redirect('portal:dashboard')
-
-        digits = re.sub(r'\D', '', phone)
-
-        # Служебный вход для Александра и Натальи по служебному номеру или мастер-ПИНу 2026
-        if (digits and digits[-10:] in ('4958904422', '9858904422')) or (digits and pin in ('2026', 'admin2026')):
-            from django.contrib.auth.models import User
-            admin_user = User.objects.filter(is_superuser=True).first()
-            if admin_user:
-                django_login(request, admin_user)
-                request.session['is_master_mode'] = True
-                request.session['client_phone'] = 'master'
-                return redirect('portal:dashboard')
-
-        # 3. Поиск реального договора по номеру телефона
+def _get_session_client(request):
+    """Resolves non-demo ClientAccount linked to the current authenticated session."""
+    phone = request.session.get('client_phone')
+    if phone and phone not in ('demo', 'master'):
         client = find_client_by_phone(phone)
-
         if client:
-            # Если у клиента установлен персональный PIN, требуем точного соответствия
-            if client.access_pin and client.access_pin != pin:
-                return render(request, 'portal/login.html', {
-                    'error': 'Неверный PIN-код быстрого доступа. Проверьте 4 цифры из SMS или договора.',
-                    'active_tab': 'login',
-                    'login_phone': phone,
-                })
-            request.session['client_phone'] = client.phone
-            request.session['is_master_mode'] = False
-            return redirect('portal:dashboard')
-        else:
-            return render(request, 'portal/login.html', {
-                'error': 'Объект с данным номером телефона пока не зарегистрирован. Перейдите во вкладку «Регистрация» или выберите «Вход для куратора».',
-                'active_tab': 'login',
-                'login_phone': phone,
-            })
+            return client
+    user = getattr(request, 'user', None)
+    if user and user.is_authenticated and hasattr(user, 'client_account'):
+        return user.client_account
+    return None
 
-    return render(request, 'portal/login.html', {'active_tab': active_tab})
 
-def portal_register(request):
-    """Регистрация нового заказчика / архитектурного партнера с фиксацией скидки."""
-    if request.method == 'POST':
-        # Защита от спам-ботов
-        if request.POST.get('website_check'):
-            return redirect('portal:login')
-
-        full_name = request.POST.get('full_name', '').strip()
-        phone = request.POST.get('phone', '').strip()
-        company = request.POST.get('company', '').strip()
-        email = request.POST.get('email', '').strip()
-        client_type = request.POST.get('client_type', 'architect').strip()
-        pin = request.POST.get('pin', '').strip() or '1234'
-        pd_consent = str(request.POST.get('pd_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
-        marketing_consent = str(request.POST.get('marketing_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
-
-        if not pd_consent:
-            return render(request, 'portal/login.html', {
-                'reg_error': 'Для регистрации необходимо подтвердить согласие на обработку персональных данных.',
-                'active_tab': 'register',
-                'reg_data': request.POST,
-            })
-
-        if not full_name or not phone:
-            return render(request, 'portal/login.html', {
-                'reg_error': 'Пожалуйста, укажите имя контактного лица и номер телефона.',
-                'active_tab': 'register',
-                'reg_data': request.POST,
-            })
-
-        digits = re.sub(r'\D', '', phone)
-        if len(digits) < 10:
-            return render(request, 'portal/login.html', {
-                'reg_error': 'Номер телефона должен содержать минимум 10 цифр.',
-                'active_tab': 'register',
-                'reg_data': request.POST,
-            })
-
-        # Проверяем, существует ли уже клиент с таким номером
-        existing_client = find_client_by_phone(phone)
-        if existing_client:
-            request.session['client_phone'] = existing_client.phone
-            return redirect('portal:dashboard')
-
-        now = timezone.now()
-        # Создаем профиль заказчика
-        client = ClientAccount.objects.create(
-            full_name=full_name,
-            phone=phone,
-            company=company,
-            email=email if email else None,
-            client_type=client_type,
-            access_pin=pin,
-            pd_consent=True,
-            marketing_consent=marketing_consent,
-            consent_timestamp=now,
-        )
-
-        # Создаем лид для Наталии и Александра в CRM
-        try:
-            from leads.models import Lead
-            Lead.objects.create(
-                name=full_name,
-                company=company,
-                phone=phone,
-                email=email,
-                source='portal_reg',
-                object_type=f"Партнерский кабинет ({client.get_client_type_display()})",
-                service_needed="Накопительная скидка: 5% на материалы со старта",
-                message=f"Клиент зарегистрировался на сайте. Статус: {client.tier_name}. ПИН: {pin}. Контакт: {phone}",
-                pd_consent=True,
-                marketing_consent=marketing_consent,
-                consent_timestamp=now,
-            )
-        except Exception:
-            pass
-
-        request.session['client_phone'] = client.phone
-        request.session['just_registered'] = True
-        return redirect('portal:dashboard')
-
-    return render(request, 'portal/login.html', {'active_tab': 'register'})
-
-def portal_dashboard(request):
+def _resolve_portal_context(request):
+    """Determines active client, master mode, and demo fallback for portal views."""
     is_master = check_is_master(request)
     all_clients = ClientAccount.objects.all().order_by('-created_at') if is_master else []
-    just_registered = request.session.pop('just_registered', False)
 
-    # Переключение клиента для режима Мастера
     if is_master:
         switch_id = request.GET.get('switch_client') or request.POST.get('switch_client')
         if switch_id:
             request.session['master_active_client_id'] = switch_id
 
-    # Определение активного клиента
     client = None
     is_demo = False
 
@@ -352,25 +229,239 @@ def portal_dashboard(request):
             else:
                 is_demo = True
     else:
-        phone = request.session.get('client_phone')
-        if not phone or phone == 'demo':
+        client = _get_session_client(request)
+        if not client:
             is_demo = True
-        else:
-            client = find_client_by_phone(phone)
-            if not client:
-                is_demo = True
 
-    # Обработка действий Мастера (POST)
-    if request.method == 'POST' and is_master:
+    return is_master, all_clients, client, is_demo
+
+
+def portal_login(request):
+    active_tab = request.GET.get('tab', 'login')
+    if request.method == 'POST':
+        client_ip = get_client_ip(request)
+        login_type = (request.POST.get('login_type') or '').strip()
+        demo = request.POST.get('demo', '')
+
+        # 1. Explicit showcase demo mode
+        if demo or request.POST.get('phone', '').strip().lower() == 'demo':
+            request.session['client_phone'] = 'demo'
+            request.session['is_master_mode'] = False
+            return redirect('portal:dashboard')
+
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
+
+        # 2. Curator / Admin authentication strictly via Django staff/superuser credentials
+        if login_type == 'master' or (username and password):
+            rate_ok = check_rate_limit('portal_master_login', client_ip, limit=15, window_seconds=900)
+            block_key = f'{client_ip}:{username.lower()}'
+            if not rate_ok or is_auth_blocked('master_ip', client_ip) or is_auth_blocked('master_acct', block_key):
+                return render(request, 'portal/login.html', {
+                    'error': 'Превышен лимит попыток входа. Пожалуйста, повторите через 15 минут.',
+                    'active_tab': 'master',
+                    'master_username': username,
+                }, status=429)
+
+            if not username or not password:
+                return render(request, 'portal/login.html', {
+                    'error': 'Укажите логин и пароль администратора.',
+                    'active_tab': 'master',
+                    'master_username': username,
+                })
+
+            user = authenticate(request, username=username, password=password)
+            if user is not None and (user.is_staff or user.is_superuser):
+                clear_auth_failures('master_ip', client_ip)
+                clear_auth_failures('master_acct', block_key)
+                django_login(request, user)
+                request.session['is_master_mode'] = True
+                request.session['client_phone'] = 'master'
+                return redirect('portal:dashboard')
+
+            record_auth_failure('master_ip', client_ip)
+            record_auth_failure('master_acct', block_key)
+            return render(request, 'portal/login.html', {
+                'error': 'Неверный логин или пароль администратора. Проверьте данные и попробуйте снова.',
+                'active_tab': 'master',
+                'master_username': username,
+            })
+
+        # 3. Client authentication strictly via Phone + hashed PIN verification
+        phone = request.POST.get('phone', '').strip()
+        pin = request.POST.get('pin', '').strip()
+        phone_key = _normalize_phone_key(phone) or phone
+        acct_key = f'{client_ip}:{phone_key}'
+
+        rate_ok = check_rate_limit('portal_client_login', client_ip, limit=20, window_seconds=900)
+        if not rate_ok or is_auth_blocked('client_ip', client_ip, max_attempts=10) or is_auth_blocked('client_acct', acct_key, max_attempts=7):
+            return render(request, 'portal/login.html', {
+                'error': 'Слишком много неудачных попыток входа. Подождите 15 минут или свяжитесь с куратором.',
+                'active_tab': 'login',
+                'login_phone': phone,
+            }, status=429)
+
+        client = find_client_by_phone(phone)
+        if client and client.check_pin(pin):
+            clear_auth_failures('client_ip', client_ip)
+            clear_auth_failures('client_acct', acct_key)
+            request.session.cycle_key()
+            request.session['client_phone'] = client.phone
+            request.session['is_master_mode'] = False
+            return redirect('portal:dashboard')
+
+        record_auth_failure('client_ip', client_ip)
+        record_auth_failure('client_acct', acct_key)
+        return render(request, 'portal/login.html', {
+            'error': 'Неверный номер телефона или ПИН-код. Если вы еще не регистрировались, откройте вкладку «Регистрация».',
+            'active_tab': 'login',
+            'login_phone': phone,
+        })
+
+    return render(request, 'portal/login.html', {'active_tab': active_tab})
+
+
+def portal_register(request):
+    """Регистрация нового заказчика / архитектурного партнера с фиксацией скидки."""
+    if request.method == 'POST':
+        if request.POST.get('website_check'):
+            return redirect('portal:login')
+
+        client_ip = get_client_ip(request)
+        if not check_rate_limit('portal_register', client_ip, limit=8, window_seconds=900):
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Превышен лимит регистраций с вашего адреса. Попробуйте позже.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            }, status=429)
+
+        full_name = request.POST.get('full_name', '').strip()[:150]
+        phone = request.POST.get('phone', '').strip()[:30]
+        company = request.POST.get('company', '').strip()[:200]
+        email = request.POST.get('email', '').strip()[:254]
+        client_type = request.POST.get('client_type', 'architect').strip()
+        pin = request.POST.get('pin', '').strip()
+        pd_consent = str(request.POST.get('pd_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
+        marketing_consent = str(request.POST.get('marketing_consent', '')).strip().lower() in ('1', 'true', 'on', 'yes')
+
+        if client_type not in dict(ClientAccount.CLIENT_TYPES):
+            client_type = 'architect'
+
+        if not pd_consent:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Для регистрации необходимо подтвердить согласие на обработку персональных данных.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
+
+        if not full_name or not phone:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Пожалуйста, укажите имя контактного лица и номер телефона.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
+
+        digits = re.sub(r'\D', '', phone)
+        if len(digits) < 10 or len(digits) > 15 or len(set(digits)) <= 2:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Укажите корректный номер телефона (не менее 10 цифр).',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
+
+        if len(pin) < 4 or len(pin) > 12:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Придумайте ПИН-код длиной от 4 до 12 символов.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
+
+        if email:
+            try:
+                validate_email(email)
+            except ValidationError:
+                return render(request, 'portal/login.html', {
+                    'reg_error': 'Пожалуйста, укажите корректный адрес электронной почты.',
+                    'active_tab': 'register',
+                    'reg_data': request.POST,
+                })
+
+        # Prevent account takeover by denying auto-login on existing phone numbers
+        existing_client = find_client_by_phone(phone)
+        if existing_client:
+            return render(request, 'portal/login.html', {
+                'reg_error': 'Этот номер телефона уже зарегистрирован. Перейдите во вкладку «Вход заказчика» и введите ваш ПИН-код.',
+                'active_tab': 'register',
+                'reg_data': request.POST,
+            })
+
+        now = timezone.now()
+        client = ClientAccount(
+            full_name=full_name,
+            phone=phone,
+            company=company,
+            email=email if email else None,
+            client_type=client_type,
+            pd_consent=True,
+            marketing_consent=marketing_consent,
+            consent_timestamp=now,
+        )
+        client.set_pin(pin)
+        client.save()
+
+        # Persist CRM lead without leaking the PIN code
+        try:
+            from leads.models import Lead
+            Lead.objects.create(
+                name=full_name,
+                company=company,
+                phone=phone,
+                email=email,
+                source='portal_reg',
+                object_type=f"Партнерский кабинет ({client.get_client_type_display()})",
+                service_needed="Накопительная скидка: 5% на материалы со старта",
+                message=f"Клиент зарегистрировался на сайте. Статус: {client.tier_name}. Контакт: {phone}",
+                pd_consent=True,
+                marketing_consent=marketing_consent,
+                consent_timestamp=now,
+            )
+        except Exception:
+            pass
+
+        request.session.cycle_key()
+        request.session['client_phone'] = client.phone
+        request.session['is_master_mode'] = False
+        request.session['just_registered'] = True
+        return redirect('portal:dashboard')
+
+    return render(request, 'portal/login.html', {'active_tab': 'register'})
+
+
+def portal_dashboard(request):
+    is_master, all_clients, client, is_demo = _resolve_portal_context(request)
+    just_registered = request.session.pop('just_registered', False)
+    portal_error = request.session.pop('portal_error', None)
+
+    if request.method == 'POST':
+        if not is_master:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
+                return JsonResponse({'status': 'error', 'message': 'Доступ запрещен'}, status=403)
+            return HttpResponseForbidden('Доступ запрещен')
+
         action = request.POST.get('action')
 
         if action == 'master_update_stage':
             stage_id = request.POST.get('stage_id')
             stage_status = request.POST.get('stage_status')
+            if stage_status not in dict(ProjectStage.STATUS_CHOICES):
+                return JsonResponse({'status': 'error', 'message': 'Недопустимый статус этапа'}, status=400)
             try:
-                stage = ProjectStage.objects.get(id=stage_id)
+                stage_qs = ProjectStage.objects.all()
+                if client:
+                    stage_qs = stage_qs.filter(project__client=client)
+                stage = stage_qs.get(id=stage_id)
                 stage.status = stage_status
-                stage.save()
+                stage.save(update_fields=['status'])
                 if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.POST.get('ajax'):
                     return JsonResponse({'status': 'ok', 'stage_id': stage.id, 'new_status': stage.status, 'status_display': stage.get_status_display()})
             except ProjectStage.DoesNotExist:
@@ -382,16 +473,20 @@ def portal_dashboard(request):
             if client and client.projects.exists():
                 proj = client.projects.first()
                 photo_file = request.FILES.get('photo_file')
-                caption = request.POST.get('caption', '').strip()
+                caption = request.POST.get('caption', '').strip()[:255]
                 stage_id = request.POST.get('stage_id')
                 stage = ProjectStage.objects.filter(id=stage_id, project=proj).first() if stage_id else None
                 if photo_file:
-                    StageUpdatePhoto.objects.create(
-                        project=proj,
-                        stage=stage,
-                        image=photo_file,
-                        caption=caption or 'Фотоотчет со стройки'
-                    )
+                    try:
+                        validated_photo = validate_portal_image_upload(photo_file)
+                        StageUpdatePhoto.objects.create(
+                            project=proj,
+                            stage=stage,
+                            image=validated_photo,
+                            caption=caption or 'Фотоотчет со стройки'
+                        )
+                    except ValidationError as exc:
+                        request.session['portal_error'] = '; '.join(exc.messages)
             return redirect('portal:dashboard')
 
         elif action == 'master_update_progress':
@@ -407,12 +502,14 @@ def portal_dashboard(request):
                     proj.status = new_status
                 try:
                     total = float(request.POST.get('total_amount', proj.total_amount))
-                    proj.total_amount = total
+                    if total >= 0:
+                        proj.total_amount = total
                 except (ValueError, TypeError):
                     pass
                 try:
                     paid = float(request.POST.get('paid_amount', proj.paid_amount))
-                    proj.paid_amount = paid
+                    if paid >= 0:
+                        proj.paid_amount = paid
                 except (ValueError, TypeError):
                     pass
                 proj.save()
@@ -421,13 +518,15 @@ def portal_dashboard(request):
         elif action == 'master_add_stage':
             if client and client.projects.exists():
                 proj = client.projects.first()
-                title = request.POST.get('title', '').strip()
-                desc = request.POST.get('description', '').strip()
-                date_lbl = request.POST.get('date_label', '').strip()
+                title = request.POST.get('title', '').strip()[:200]
+                desc = request.POST.get('description', '').strip()[:2000]
+                date_lbl = request.POST.get('date_label', '').strip()[:100]
                 status = request.POST.get('status', 'pending')
+                if status not in dict(ProjectStage.STATUS_CHOICES):
+                    status = 'pending'
                 step_num = proj.stages.count() + 1
                 try:
-                    step_num = int(request.POST.get('step_number', step_num))
+                    step_num = max(1, int(request.POST.get('step_number', step_num)))
                 except (ValueError, TypeError):
                     pass
                 if title:
@@ -444,53 +543,70 @@ def portal_dashboard(request):
         elif action == 'master_add_document':
             if client and client.projects.exists():
                 proj = client.projects.first()
-                title = request.POST.get('title', '').strip()
+                title = request.POST.get('title', '').strip()[:200]
                 doc_type = request.POST.get('doc_type', 'estimate')
-                size_label = request.POST.get('size_label', '').strip()
+                if doc_type not in dict(ProjectDocument.DOC_TYPES):
+                    doc_type = 'other'
+                size_label = request.POST.get('size_label', '').strip()[:50]
                 doc_file = request.FILES.get('doc_file')
                 external_url = request.POST.get('external_url', '').strip() or None
+                if external_url and not is_safe_http_url(external_url, allow_relative=False):
+                    request.session['portal_error'] = 'Внешняя ссылка на документ должна начинаться с https:// или http://'
+                    return redirect('portal:dashboard')
+                if doc_file:
+                    try:
+                        validate_portal_document_upload(doc_file)
+                    except ValidationError as exc:
+                        request.session['portal_error'] = '; '.join(exc.messages)
+                        return redirect('portal:dashboard')
                 if title and (doc_file or external_url):
                     if doc_file and not size_label:
                         size_mb = doc_file.size / (1024 * 1024)
                         if size_mb < 1:
-                            size_label = f"PDF, {max(1, int(doc_file.size / 1024))} КБ"
+                            size_label = f"Файл, {max(1, int(doc_file.size / 1024))} КБ"
                         else:
-                            size_label = f"PDF, {size_mb:.1f} МБ"
+                            size_label = f"Файл, {size_mb:.1f} МБ"
                     ProjectDocument.objects.create(
                         project=proj,
                         title=title,
                         doc_type=doc_type,
                         file=doc_file,
                         external_url=external_url,
-                        size_label=size_label or 'PDF'
+                        size_label=size_label or 'Документ'
                     )
             return redirect('portal:dashboard')
 
         elif action == 'master_create_client':
-            full_name = request.POST.get('full_name', '').strip()
-            phone = request.POST.get('phone', '').strip()
-            company = request.POST.get('company', '').strip()
-            email = request.POST.get('email', '').strip() or None
+            full_name = request.POST.get('full_name', '').strip()[:150]
+            phone = request.POST.get('phone', '').strip()[:30]
+            company = request.POST.get('company', '').strip()[:200]
+            email = request.POST.get('email', '').strip()[:254] or None
             client_type = request.POST.get('client_type', 'architect')
-            pin = request.POST.get('pin', '').strip() or '1234'
-            project_title = request.POST.get('project_title', '').strip()
+            if client_type not in dict(ClientAccount.CLIENT_TYPES):
+                client_type = 'architect'
+            pin = request.POST.get('pin', '').strip()
+            project_title = request.POST.get('project_title', '').strip()[:200]
 
             if full_name and phone:
-                new_client = ClientAccount.objects.create(
+                if len(pin) < 4:
+                    request.session['portal_error'] = 'Укажите ПИН-код клиента (не менее 4 символов).'
+                    return redirect('portal:dashboard')
+                new_client = ClientAccount(
                     full_name=full_name,
                     phone=phone,
                     company=company,
                     email=email,
                     client_type=client_type,
-                    access_pin=pin,
                 )
+                new_client.set_pin(pin)
+                new_client.save()
                 if project_title:
                     proj = ProjectContract.objects.create(
                         client=new_client,
                         title=project_title,
-                        contract_number=request.POST.get('contract_number', '').strip() or f"GB-{new_client.id:04d}",
-                        address=request.POST.get('address', '').strip() or 'Москва',
-                        total_area=request.POST.get('total_area', '200 м²').strip(),
+                        contract_number=request.POST.get('contract_number', '').strip()[:50] or f"GB-{new_client.id:04d}",
+                        address=request.POST.get('address', '').strip()[:255] or 'Москва',
+                        total_area=request.POST.get('total_area', '200 м²').strip()[:50],
                         total_amount=request.POST.get('total_amount', 750000) or 750000,
                         paid_amount=request.POST.get('paid_amount', 375000) or 375000,
                         progress_percent=15,
@@ -518,13 +634,13 @@ def portal_dashboard(request):
 
         elif action == 'master_create_project':
             if client:
-                title = request.POST.get('title', '').strip() or 'Новый премиальный интерьер'
+                title = request.POST.get('title', '').strip()[:200] or 'Новый премиальный интерьер'
                 proj = ProjectContract.objects.create(
                     client=client,
                     title=title,
-                    contract_number=request.POST.get('contract_number', '').strip() or f"GB-{client.id:04d}",
-                    address=request.POST.get('address', '').strip() or 'Москва',
-                    total_area=request.POST.get('total_area', '200 м²').strip(),
+                    contract_number=request.POST.get('contract_number', '').strip()[:50] or f"GB-{client.id:04d}",
+                    address=request.POST.get('address', '').strip()[:255] or 'Москва',
+                    total_area=request.POST.get('total_area', '200 м²').strip()[:50],
                     total_amount=request.POST.get('total_amount', 800000) or 800000,
                     paid_amount=request.POST.get('paid_amount', 400000) or 400000,
                     progress_percent=10,
@@ -557,6 +673,7 @@ def portal_dashboard(request):
             'is_demo': True,
             'is_master': is_master,
             'all_clients': all_clients,
+            'portal_error': portal_error,
         })
 
     tier_info = client.next_tier_info
@@ -594,6 +711,7 @@ def portal_dashboard(request):
             'is_demo': False,
             'is_master': is_master,
             'all_clients': all_clients,
+            'portal_error': portal_error,
         })
 
     stages = project.stages.all().order_by('step_number')
@@ -602,19 +720,31 @@ def portal_dashboard(request):
 
     formatted_photos = []
     for ph in photos:
+        if ph.image:
+            display_url = reverse('portal:view_photo', args=[ph.id])
+        elif ph.image_url and is_safe_http_url(ph.image_url):
+            display_url = ph.image_url
+        else:
+            display_url = '/static/images/hero.jpg'
         formatted_photos.append({
             'caption': ph.caption,
-            'display_url': ph.get_display_url(),
+            'display_url': display_url,
             'date': ph.created_at.strftime('%d.%m.%Y'),
         })
 
     formatted_docs = []
     for doc in documents:
+        if doc.file:
+            doc_url = reverse('portal:download_document', args=[doc.id])
+        elif doc.external_url and is_safe_http_url(doc.external_url, allow_relative=False):
+            doc_url = doc.external_url
+        else:
+            doc_url = '#'
         formatted_docs.append({
             'title': doc.title,
             'doc_type_display': doc.get_doc_type_display(),
             'size_label': doc.size_label,
-            'url': doc.file.url if doc.file else (doc.external_url or '#'),
+            'url': doc_url,
         })
 
     context = {
@@ -635,50 +765,65 @@ def portal_dashboard(request):
         'is_demo': False,
         'is_master': is_master,
         'all_clients': all_clients,
+        'portal_error': portal_error,
     })
 
+
+def _serve_protected_portal_file(file_field, as_attachment=False, fallback_name='file'):
+    """Streams client-owned portal media via X-Accel-Redirect in prod or FileResponse in debug."""
+    if not file_field or not file_field.name:
+        raise Http404('Файл не найден')
+    rel_name = file_field.name.replace('\\', '/').lstrip('/')
+    parts = [p for p in rel_name.split('/') if p]
+    if '..' in parts or not rel_name.startswith('portal/'):
+        raise Http404('Некорректный путь к файлу')
+    filename = os.path.basename(rel_name) or fallback_name
+    content_type, _ = mimetypes.guess_type(filename)
+    if not settings.DEBUG:
+        resp = HttpResponse(content_type=content_type or 'application/octet-stream')
+        resp['X-Accel-Redirect'] = f'/protected-media/{rel_name}'
+        resp['X-Content-Type-Options'] = 'nosniff'
+        resp['Cache-Control'] = 'private, no-store'
+        if as_attachment:
+            resp['Content-Disposition'] = f"attachment; filename*=UTF-8''{quote(filename)}"
+        return resp
+    return FileResponse(file_field.open('rb'), as_attachment=as_attachment, filename=filename)
+
+
+def portal_download_document(request, doc_id):
+    """Downloads a client project document strictly after ownership or staff verification."""
+    is_master = check_is_master(request)
+    session_client = _get_session_client(request)
+    if not is_master and not session_client:
+        return HttpResponseForbidden('Доступ запрещен')
+    doc = get_object_or_404(ProjectDocument.objects.select_related('project__client'), id=doc_id)
+    if not is_master and doc.project.client_id != session_client.id:
+        return HttpResponseForbidden('Доступ запрещен')
+    return _serve_protected_portal_file(doc.file, as_attachment=True, fallback_name='document.pdf')
+
+
+def portal_view_photo(request, photo_id):
+    """Serves a client stage progress photo strictly after ownership or staff verification."""
+    is_master = check_is_master(request)
+    session_client = _get_session_client(request)
+    if not is_master and not session_client:
+        return HttpResponseForbidden('Доступ запрещен')
+    photo = get_object_or_404(StageUpdatePhoto.objects.select_related('project__client'), id=photo_id)
+    if not is_master and photo.project.client_id != session_client.id:
+        return HttpResponseForbidden('Доступ запрещен')
+    return _serve_protected_portal_file(photo.image, as_attachment=False, fallback_name='photo.jpg')
+
+
+@require_POST
 def portal_logout(request):
     django_logout(request)
     request.session.flush()
     return redirect('portal:login')
 
+
 def portal_profile(request):
     """Страница персонального профиля клиента с детальным учетом всех пожеланий и техзадания."""
-    is_master = check_is_master(request)
-    all_clients = ClientAccount.objects.all().order_by('-created_at') if is_master else []
-
-    # Переключение клиента для режима Мастера
-    if is_master:
-        switch_id = request.GET.get('switch_client') or request.POST.get('switch_client')
-        if switch_id:
-            request.session['master_active_client_id'] = switch_id
-
-    is_demo = False
-    client = None
-
-    if is_master:
-        active_id = request.session.get('master_active_client_id')
-        if active_id == 'demo':
-            is_demo = True
-        elif active_id:
-            try:
-                client = ClientAccount.objects.filter(id=int(active_id)).first()
-            except (ValueError, TypeError):
-                client = None
-        if not client and not is_demo:
-            client = ClientAccount.objects.first()
-            if client:
-                request.session['master_active_client_id'] = client.id
-            else:
-                is_demo = True
-    else:
-        phone = request.session.get('client_phone')
-        if phone and phone != 'demo':
-            client = find_client_by_phone(phone)
-        elif hasattr(request, 'user') and request.user.is_authenticated and hasattr(request.user, 'client_account'):
-            client = request.user.client_account
-        if not client:
-            is_demo = True
+    is_master, all_clients, client, is_demo = _resolve_portal_context(request)
 
     MATERIAL_CHOICES = [
         ('microcement', 'Бесшовный микроцемент (Microcement)'),
@@ -701,7 +846,7 @@ def portal_profile(request):
     ]
 
     SERVICE_CHOICES = [
-        ('sample_box', 'Доставка фирменного Architect Sample Box с живыми выкрасами'),
+        ('sample_box', 'Доставка фирменного кейса образцов с живыми выкрасами'),
         ('laser_audit', 'Выездной лазерный замер геометрии и аудит влажности стен'),
         ('art_fitting', 'Бесплатная примерка полотен Александра Попыкина в интерьере'),
         ('night_shifts', 'Возможность работы в ночные смены (для ТЦ и ресторанов)'),
@@ -709,19 +854,28 @@ def portal_profile(request):
         ('edo_docs', 'Электронный документооборот (Диадок / КС-2 / КС-3 / НДС)'),
     ]
 
+    allowed_materials = {k for k, _ in MATERIAL_CHOICES}
+    allowed_spaces = {k for k, _ in SPACE_CHOICES}
+    allowed_services = {k for k, _ in SERVICE_CHOICES}
+    allowed_messengers = {'telegram', 'max', 'phone', 'email'}
+
     status_message = None
     status_type = 'success'
 
     if request.method == 'POST':
         action = request.POST.get('action', 'save_profile')
 
-        if is_master and action == 'master_update_crm' and client:
-            client.custom_tier = request.POST.get('custom_tier', '')
-            client.notes = request.POST.get('notes', '').strip() or None
+        if action == 'master_update_crm':
+            if not is_master or not client:
+                return HttpResponseForbidden('Доступ запрещен')
+            custom_tier = request.POST.get('custom_tier', '')
+            if custom_tier in dict(ClientAccount.TIER_CHOICES):
+                client.custom_tier = custom_tier
+            client.notes = request.POST.get('notes', '').strip()[:4000] or None
             client.save()
             status_message = 'Служебные параметры CRM и персональный уровень лояльности успешно сохранены.'
             status_type = 'success'
-        elif is_demo:
+        elif is_demo or not client:
             status_message = 'В демонстрационном режиме изменения не сохраняются в базе данных. Зарегистрируйтесь в клубе, чтобы закрепить персональные условия.'
             status_type = 'info'
         else:
@@ -735,10 +889,10 @@ def portal_profile(request):
                         email=client.email or '',
                         source='profile_sample_box',
                         object_type=f"Заказ кейса образцов ({client.get_client_type_display()})",
-                        service_needed="Architect Sample Box по адресу из профиля",
+                        service_needed="Кейс образцов по адресу из профиля",
                         message=f"Адрес доставки: {client.delivery_address or 'Уточнить у клиента'}. Связь через: {client.preferred_messenger}",
                     )
-                    status_message = 'Заявка на Architect Sample Box принята! Образцы будут направлены по вашему адресу доставки.'
+                    status_message = 'Заявка на кейс образцов принята! Образцы будут направлены по вашему адресу доставки.'
                 except Exception:
                     status_message = 'Ошибка при создании заявки на образцы. Пожалуйста, свяжитесь с нами напрямую.'
                     status_type = 'error'
@@ -780,24 +934,43 @@ def portal_profile(request):
                     status_type = 'error'
 
             else:
-                client.full_name = request.POST.get('full_name', client.full_name).strip()
-                client.email = request.POST.get('email', client.email or '').strip() or None
-                client.company = request.POST.get('company', client.company or '').strip() or None
-                client.client_type = request.POST.get('client_type', client.client_type)
-                client.delivery_address = request.POST.get('delivery_address', client.delivery_address or '').strip() or None
-                client.preferred_messenger = request.POST.get('preferred_messenger', client.preferred_messenger or 'telegram')
-                client.client_wishes = request.POST.get('client_wishes', client.client_wishes or '').strip() or None
+                client.full_name = (request.POST.get('full_name') or client.full_name).strip()[:150] or client.full_name
+                email_val = (request.POST.get('email') or '').strip()[:254]
+                if email_val:
+                    try:
+                        validate_email(email_val)
+                        client.email = email_val
+                    except ValidationError:
+                        status_message = 'Некорректный формат электронной почты.'
+                        status_type = 'error'
+                else:
+                    client.email = None
+
+                client.company = (request.POST.get('company') or '').strip()[:200] or None
+                posted_type = request.POST.get('client_type', client.client_type)
+                if posted_type in dict(ClientAccount.CLIENT_TYPES):
+                    client.client_type = posted_type
+                client.delivery_address = (request.POST.get('delivery_address') or '').strip()[:255] or None
+                posted_msg = request.POST.get('preferred_messenger', client.preferred_messenger or 'telegram')
+                if posted_msg in allowed_messengers:
+                    client.preferred_messenger = posted_msg
+                client.client_wishes = (request.POST.get('client_wishes') or '').strip()[:4000] or None
 
                 pin = request.POST.get('pin', '').strip()
-                if pin and len(pin) >= 4:
-                    client.access_pin = pin
+                if pin:
+                    if 4 <= len(pin) <= 12:
+                        client.set_pin(pin)
+                    else:
+                        status_message = 'Новый ПИН-код должен содержать от 4 до 12 символов.'
+                        status_type = 'error'
 
-                client.preferred_materials = request.POST.getlist('preferred_materials')
-                client.preferred_spaces = request.POST.getlist('preferred_spaces')
-                client.service_options = request.POST.getlist('service_options')
+                client.preferred_materials = [m for m in request.POST.getlist('preferred_materials') if m in allowed_materials]
+                client.preferred_spaces = [s for s in request.POST.getlist('preferred_spaces') if s in allowed_spaces]
+                client.service_options = [o for o in request.POST.getlist('service_options') if o in allowed_services]
                 client.save()
 
-                status_message = 'Все ваши индивидуальные пожелания, технические требования и реквизиты успешно сохранены в системе мастерской.'
+                if status_type != 'error':
+                    status_message = 'Все ваши индивидуальные пожелания, технические требования и реквизиты успешно сохранены в системе мастерской.'
 
     if is_demo or not client:
         demo_ctx = get_demo_context()
@@ -811,7 +984,7 @@ def portal_profile(request):
             'client_type_display': 'Архитектурное бюро / Дизайн-студия',
             'delivery_address': 'Москва, Малый Козихинский пер., 12, офис 4',
             'preferred_messenger': 'telegram',
-            'access_pin': '1234',
+            'access_pin': '',
             'custom_tier': '',
             'notes': 'Партнерский статус подтвержден. Заказчику интересны фактуры травертина и микроцемента для пентхауса.',
             'preferred_materials': ['microcement', 'travertine', 'basrelief'],
@@ -833,7 +1006,7 @@ def portal_profile(request):
             'client_type_display': client.get_client_type_display(),
             'delivery_address': client.delivery_address or '',
             'preferred_messenger': client.preferred_messenger or 'telegram',
-            'access_pin': client.access_pin,
+            'access_pin': '',
             'custom_tier': client.custom_tier,
             'notes': client.notes or '',
             'preferred_materials': client.preferred_materials or [],
@@ -867,4 +1040,3 @@ def portal_profile(request):
         'status_type': status_type,
     }
     return render(request, 'portal/profile.html', context)
-

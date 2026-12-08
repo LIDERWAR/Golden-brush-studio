@@ -6,12 +6,15 @@ ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-# Install system dependencies (build-essential/gcc if needed, curl for healthcheck)
+# Install system dependencies (curl for healthcheck, gosu for dropping root privileges)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     gcc \
+    gosu \
     libpq-dev \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && addgroup --system appuser \
+    && adduser --system --ingroup appuser appuser
 
 # Install python dependencies
 COPY requirements.txt /app/
@@ -23,8 +26,11 @@ ARG CACHEBUST=1
 # Copy project code
 COPY . /app/
 
-# Ensure entrypoint is executable and has UNIX line endings (prevents CRLF errors on Linux VPS)
-RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+# Ensure entrypoint is executable, drop privileges smoothly, and normalize line endings
+RUN mkdir -p /app/staticfiles /app/media \
+    && chown -R appuser:appuser /app \
+    && sed -i 's/\r$//' /app/entrypoint.sh \
+    && chmod +x /app/entrypoint.sh
 
 EXPOSE 8000
 

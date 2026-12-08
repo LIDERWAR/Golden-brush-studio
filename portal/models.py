@@ -1,5 +1,7 @@
+import hmac
 from django.db import models
 from django.contrib.auth.models import User
+from django.contrib.auth.hashers import check_password, make_password
 
 class ClientAccount(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='client_account', null=True, blank=True)
@@ -23,7 +25,7 @@ class ClientAccount(models.Model):
 
     client_type = models.CharField('Профиль деятельности', max_length=50, choices=CLIENT_TYPES, default='architect')
     custom_tier = models.CharField('Ручной уровень лояльности', max_length=30, choices=TIER_CHOICES, blank=True, default='')
-    access_pin = models.CharField('Код быстрого доступа / ПИН', max_length=10, default='1234')
+    access_pin = models.CharField('Хеш ПИН-кода быстрого доступа', max_length=128, blank=True, default='')
     delivery_address = models.CharField('Адрес доставки образцов и смет', max_length=255, blank=True, null=True)
     preferred_messenger = models.CharField('Предпочтительный канал связи', max_length=50, blank=True, default='telegram')
     preferred_materials = models.JSONField('Предпочитаемые материалы и фактуры', default=list, blank=True)
@@ -45,6 +47,25 @@ class ClientAccount(models.Model):
     def __str__(self):
         comp = f" ({self.company})" if self.company else ""
         return f"{self.full_name}{comp} — {self.phone} [{self.tier_name}]"
+
+    def set_pin(self, raw_pin):
+        """Hashes and stores the quick-access PIN using Django password hashers."""
+        cleaned = (raw_pin or '').strip()
+        self.access_pin = make_password(cleaned) if cleaned else ''
+
+    def check_pin(self, raw_pin):
+        """Verifies a raw PIN in constant time and transparently upgrades legacy plaintext PINs."""
+        cleaned = (raw_pin or '').strip()
+        stored = (self.access_pin or '').strip()
+        if not cleaned or not stored:
+            return False
+        if stored.startswith(('pbkdf2_sha256$', 'pbkdf2_sha1$', 'argon2$', 'bcrypt_sha256$', 'bcrypt$', 'scrypt$')):
+            return check_password(cleaned, stored)
+        if hmac.compare_digest(cleaned, stored):
+            self.set_pin(cleaned)
+            self.save(update_fields=['access_pin'])
+            return True
+        return False
 
     @property
     def total_projects_count(self):

@@ -232,7 +232,21 @@ function initUniversalModalCloser() {
     });
 }
 
-// Toast notification helper
+// Safe URL check for dynamically loaded media, posters, iframes, and case links
+function isSafeMediaUrl(url) {
+    if (!url || typeof url !== 'string') return false;
+    const trimmed = url.trim();
+    if (!trimmed || trimmed.startsWith('//')) return false;
+    if (trimmed.startsWith('/')) return true;
+    try {
+        const parsed = new URL(trimmed, window.location.origin);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+    } catch (e) {
+        return false;
+    }
+}
+
+// Toast notification helper (strictly textContent to prevent DOM XSS)
 function showToast(message, isSuccess = true) {
     let toast = document.getElementById('toastNotification');
     if (!toast) {
@@ -241,12 +255,15 @@ function showToast(message, isSuccess = true) {
         toast.className = 'toast-msg';
         document.body.appendChild(toast);
     }
-    toast.innerHTML = `
-        <span style="color: ${isSuccess ? 'var(--accent-gold)' : '#ff4d4f'}; font-size: 1.2rem;">
-            ${isSuccess ? '✓' : '⚠'}
-        </span>
-        <span>${message}</span>
-    `;
+    toast.replaceChildren();
+    const iconSpan = document.createElement('span');
+    iconSpan.style.color = isSuccess ? 'var(--accent-gold)' : '#ff4d4f';
+    iconSpan.style.fontSize = '1.2rem';
+    iconSpan.textContent = isSuccess ? '✓' : '⚠';
+    const textSpan = document.createElement('span');
+    textSpan.textContent = message == null ? '' : String(message);
+    toast.appendChild(iconSpan);
+    toast.appendChild(textSpan);
     toast.classList.add('show');
     setTimeout(() => {
         toast.classList.remove('show');
@@ -392,17 +409,22 @@ function initQuiz() {
                 }
                 if (res.success) {
                     window.triggerGoal('lead_fitout_quiz', { cost: quizData.estimated_cost });
-                    quizEl.querySelector('.quiz-body-wrap').innerHTML = `
+                    const bodyWrap = quizEl.querySelector('.quiz-body-wrap');
+                    bodyWrap.innerHTML = `
                         <div style="text-align: center; padding: 3rem 1rem;">
                             <div style="width: 70px; height: 70px; border-radius: 50%; background: rgba(197, 155, 109, 0.15); border: 2px solid var(--accent-gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 2rem; color: var(--accent-gold);">✓</div>
                             <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 1rem;">Расчет объекта успешно сформирован!</h3>
                             <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 580px; margin: 0 auto 2rem; line-height: 1.7;">
-                                Предварительная смета: <strong style="color: var(--accent-gold);">${quizData.estimated_cost}</strong>.<br>
-                                Руководитель B2B-направления <strong>Наталия</strong> уже получила параметры вашего объекта и свяжется с вами по номеру <strong>${quizData.phone}</strong> для согласования выезда главного инженера.
+                                Предварительная смета: <strong class="quiz-result-cost" style="color: var(--accent-gold);"></strong>.<br>
+                                Руководитель B2B-направления <strong>Наталия</strong> уже получила параметры вашего объекта и свяжется с вами по номеру <strong class="quiz-result-phone"></strong> для согласования выезда главного инженера.
                             </p>
                             <a href="/" class="btn btn-secondary">Вернуться на главную</a>
                         </div>
                     `;
+                    const costEl = bodyWrap.querySelector('.quiz-result-cost');
+                    const phoneEl = bodyWrap.querySelector('.quiz-result-phone');
+                    if (costEl) costEl.textContent = quizData.estimated_cost || '';
+                    if (phoneEl) phoneEl.textContent = quizData.phone || '';
                     showToast('Заявка на расчет объекта принята! Наталия свяжется с вами.');
                 } else {
                     showToast(res.error || 'Ошибка при отправке', false);
@@ -1084,13 +1106,13 @@ function initVideoReelModal() {
         if (previewTitle) {
             previewTitle.textContent = safeTitle;
         }
-        if (mediaCol && vid.poster) {
-            mediaCol.style.backgroundImage = `url('${vid.poster}')`;
+        if (mediaCol && vid.poster && isSafeMediaUrl(vid.poster)) {
+            mediaCol.style.backgroundImage = `url("${vid.poster.replace(/"/g, '%22')}")`;
         }
         if (previewVideo) {
-            if (vid.is_direct && vid.src) {
+            if (vid.is_direct && vid.src && isSafeMediaUrl(vid.src)) {
                 previewVideo.src = vid.src;
-                previewVideo.poster = vid.poster || '';
+                previewVideo.poster = isSafeMediaUrl(vid.poster) ? vid.poster : '';
                 previewVideo.loop = videos.length === 1;
                 previewVideo.classList.add('active');
                 const playPromise = previewVideo.play();
@@ -1157,10 +1179,10 @@ function initVideoReelModal() {
                 iframe.src = '';
                 iframe.style.display = 'none';
             }
-            if (nativePlayer) {
+            if (nativePlayer && isSafeMediaUrl(vid.src)) {
                 nativePlayer.style.display = 'block';
                 nativePlayer.src = vid.src;
-                nativePlayer.poster = vid.poster || '';
+                nativePlayer.poster = isSafeMediaUrl(vid.poster) ? vid.poster : '';
                 nativePlayer.loop = videos.length === 1;
                 const p = nativePlayer.play();
                 if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1171,7 +1193,7 @@ function initVideoReelModal() {
                 nativePlayer.removeAttribute('src');
                 nativePlayer.style.display = 'none';
             }
-            if (iframe) {
+            if (iframe && isSafeMediaUrl(vid.src)) {
                 iframe.style.display = 'block';
                 iframe.src = vid.src;
             }
@@ -1533,7 +1555,7 @@ window.renderModalPhotoGallery = function(els, photos, activeIdx, fallbackTitle,
     const hasMulti = list.length > 1;
 
     if (els.imgEl) {
-        els.imgEl.src = current.url || '';
+        els.imgEl.src = isSafeMediaUrl(current.url) ? current.url : '';
         els.imgEl.alt = current.caption || fallbackTitle || '';
     }
 
@@ -1568,7 +1590,7 @@ window.renderModalPhotoGallery = function(els, photos, activeIdx, fallbackTitle,
                 btn.className = 'modal-thumb-btn' + (idx === safeIdx ? ' active' : '');
                 btn.setAttribute('aria-label', photo.caption || `Фото ${idx + 1}`);
                 const img = document.createElement('img');
-                img.src = photo.url;
+                img.src = isSafeMediaUrl(photo.url) ? photo.url : '';
                 img.alt = photo.caption || `${fallbackTitle || ''} — ${idx + 1}`;
                 btn.appendChild(img);
                 btn.addEventListener('click', (e) => {
@@ -1614,7 +1636,8 @@ window.renderModalSiblingStrip = function(opts) {
         btn.title = item.title || '';
         btn.setAttribute('aria-label', item.title || `Позиция ${targetIdx + 1}`);
         const img = document.createElement('img');
-        img.src = item.image || (item.photos && item.photos[0] && item.photos[0].url) || '';
+        const safeThumbUrl = item.image || (item.photos && item.photos[0] && item.photos[0].url) || '';
+        img.src = isSafeMediaUrl(safeThumbUrl) ? safeThumbUrl : '';
         img.alt = item.title || '';
         btn.appendChild(img);
         btn.addEventListener('click', (e) => {
@@ -1736,7 +1759,7 @@ window.initUnifiedShowcaseModal = function(cfg) {
         if (showcaseImg) {
             showcaseImg.style.opacity = '0.35';
             setTimeout(() => {
-                showcaseImg.src = item.image;
+                showcaseImg.src = isSafeMediaUrl(item.image) ? item.image : '';
                 showcaseImg.alt = item.title;
                 showcaseImg.style.opacity = '1';
             }, 120);
@@ -1755,7 +1778,7 @@ window.initUnifiedShowcaseModal = function(cfg) {
                 ? `Рассмотреть детально (${photos.length} фото)`
                 : 'Рассмотреть детально';
         }
-        if (showcaseLink && item.url) showcaseLink.href = item.url;
+        if (showcaseLink && isSafeMediaUrl(item.url)) showcaseLink.href = item.url;
     }
 
     function stopAutoTimer() {
@@ -1939,7 +1962,7 @@ function initAboutPhotoWindow() {
         const item = photos[idx];
         imgEl.style.opacity = '0.35';
         setTimeout(() => {
-            imgEl.src = item.url;
+            imgEl.src = isSafeMediaUrl(item.url) ? item.url : '';
             imgEl.style.opacity = '1';
         }, 120);
         if (counterEl) counterEl.textContent = `${idx + 1} / ${photos.length}`;

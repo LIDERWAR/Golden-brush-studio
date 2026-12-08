@@ -1,6 +1,12 @@
 #!/bin/sh
 set -e
 
+if [ "$(id -u)" = "0" ]; then
+  mkdir -p /app/staticfiles /app/media
+  chown -R appuser:appuser /app/staticfiles /app/media
+  exec gosu appuser "$0" "$@"
+fi
+
 if [ -n "$POSTGRES_HOST" ]; then
   echo "Waiting for PostgreSQL ($POSTGRES_HOST:$POSTGRES_PORT)..."
   while ! python -c "import socket; s = socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.connect(('$POSTGRES_HOST', int('$POSTGRES_PORT'))); s.close()" 2>/dev/null; do

@@ -9,11 +9,8 @@ def site_settings(request):
     is_client_authenticated = False
     is_master = False
 
-    # Проверка прав администратора / мастера студии
+    # Проверка прав администратора / мастера студии (строго через аутентифицированного staff/superuser)
     if hasattr(request, 'user') and request.user.is_authenticated and (request.user.is_staff or request.user.is_superuser):
-        is_master = True
-        is_client_authenticated = True
-    elif request.session.get('is_master_mode'):
         is_master = True
         is_client_authenticated = True
 

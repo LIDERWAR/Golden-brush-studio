@@ -60,16 +60,16 @@ sleep 5
 
 # 5. Check database and apply migrations
 echo "[+] Running migrations..."
-docker compose exec -T web python manage.py migrate --noinput
+docker compose exec -T -u appuser web python manage.py migrate --noinput
 
 echo "[+] Collecting static files..."
-docker compose exec -T web python manage.py collectstatic --noinput --clear
+docker compose exec -T -u appuser web python manage.py collectstatic --noinput --clear
 docker compose exec -T nginx nginx -s reload || true
 
 # 6. Check if seed data should be populated
 if [ "$AUTO_SEED_DB" = "true" ] || [ "$AUTO_SEED_DB" = "1" ]; then
     echo "[+] Seeding initial data..."
-    docker compose exec -T web python seed_db.py || true
+    docker compose exec -T -u appuser web python seed_db.py || true
 fi
 
 echo "=========================================="

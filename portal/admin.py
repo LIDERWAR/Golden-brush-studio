@@ -1,5 +1,35 @@
+from django import forms
 from django.contrib import admin
 from .models import ClientAccount, ProjectContract, ProjectStage, StageUpdatePhoto, ProjectDocument
+
+
+class ClientAccountAdminForm(forms.ModelForm):
+    new_access_pin = forms.CharField(
+        label='Установить / сменить ПИН-код (4–12 символов)',
+        required=False,
+        max_length=12,
+        widget=forms.PasswordInput(render_value=False),
+        help_text='Оставьте пустым, чтобы сохранить текущий ПИН. Значение хранится в БД только в хешированном виде.',
+    )
+
+    class Meta:
+        model = ClientAccount
+        exclude = ('access_pin',)
+
+    def clean_new_access_pin(self):
+        pin = (self.cleaned_data.get('new_access_pin') or '').strip()
+        if pin and len(pin) < 4:
+            raise forms.ValidationError('ПИН-код должен содержать минимум 4 символа.')
+        return pin
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        pin = self.cleaned_data.get('new_access_pin')
+        if pin:
+            obj.set_pin(pin)
+        if commit:
+            obj.save()
+        return obj
 
 class ProjectStageInline(admin.TabularInline):
     model = ProjectStage
@@ -18,13 +48,14 @@ class ProjectDocumentInline(admin.TabularInline):
 
 @admin.register(ClientAccount)
 class ClientAccountAdmin(admin.ModelAdmin):
-    list_display = ('full_name', 'phone', 'company', 'client_type', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'access_pin', 'created_at')
+    form = ClientAccountAdminForm
+    list_display = ('full_name', 'phone', 'company', 'client_type', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'has_pin_set', 'created_at')
     search_fields = ('full_name', 'phone', 'email', 'company')
     list_filter = ('client_type', 'custom_tier', 'created_at')
     readonly_fields = ('pd_consent', 'marketing_consent', 'consent_timestamp', 'created_at', 'updated_at', 'get_tier_display', 'get_materials_discount', 'get_works_discount', 'total_projects_count')
     fieldsets = (
         ('Основная информация', {
-            'fields': ('user', 'full_name', 'phone', 'email', 'company', 'client_type', 'access_pin')
+            'fields': ('user', 'full_name', 'phone', 'email', 'company', 'client_type', 'new_access_pin')
         }),
         ('Пожелания заказчика и логистика', {
             'fields': ('delivery_address', 'preferred_messenger', 'preferred_materials', 'preferred_spaces', 'service_options', 'client_wishes')
@@ -51,6 +82,10 @@ class ClientAccountAdmin(admin.ModelAdmin):
     def get_works_discount(self, obj):
         return f"{obj.discount_works}%"
     get_works_discount.short_description = 'Скидка на работы'
+
+    @admin.display(boolean=True, description='ПИН задан')
+    def has_pin_set(self, obj):
+        return bool((obj.access_pin or '').strip())
 
 @admin.register(ProjectContract)
 class ProjectContractAdmin(admin.ModelAdmin):

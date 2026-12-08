@@ -13,12 +13,18 @@ from datetime import date
 
 User = get_user_model()
 
-# 1. Superuser
-if not User.objects.filter(username='admin').exists():
-    User.objects.create_superuser('admin', 'admin@equipage-studio.ru', 'admin2026')
-    print("Superuser created: admin / admin2026")
+# 1. Superuser (created strictly from explicit environment credentials)
+admin_username = os.environ.get('ADMIN_USERNAME', '').strip()
+admin_password = os.environ.get('ADMIN_PASSWORD', '').strip()
+admin_email = os.environ.get('ADMIN_EMAIL', 'admin@equipage-studio.ru').strip()
+if admin_username and admin_password:
+    if not User.objects.filter(username=admin_username).exists():
+        User.objects.create_superuser(admin_username, admin_email, admin_password)
+        print(f"Superuser created from environment: {admin_username}")
+    else:
+        print("Superuser already exists")
 else:
-    print("Superuser already exists")
+    print("ADMIN_USERNAME / ADMIN_PASSWORD not set: skipping automatic superuser creation")
 
 # 2. Project Categories (Синхронизировано по требованию Натальи и Александра)
 cat_bars, _ = ProjectCategory.objects.get_or_create(slug='bars-restaurants', defaults={'name': 'Бары, рестораны и офисы', 'order': 1})
