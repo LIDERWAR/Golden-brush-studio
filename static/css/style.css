@@ -8864,6 +8864,215 @@ img {
   text-decoration: underline;
 }
 
+/* 12. Dedicated About Page (/about/) */
+.about-page-hero {
+  padding: clamp(5.5rem, 9vh, 8rem) 0 clamp(3.5rem, 6vh, 5rem);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-page-hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.about-page-hero-text .eyebrow {
+  margin-bottom: 0.75rem;
+}
+
+.about-page-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  line-height: 1.12;
+  color: var(--color-indigo, #071735);
+  margin: 0 0 1.35rem;
+}
+
+.about-page-lead {
+  font-size: clamp(1rem, 1.45vw, 1.12rem);
+  color: var(--text-main);
+  line-height: 1.85;
+  white-space: pre-line;
+  margin-bottom: 1.25rem;
+}
+
+.about-page-extra-copy {
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.about-page-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.75rem;
+}
+
+.about-photo-window-lg {
+  height: clamp(310px, 46vh, 470px);
+}
+
+.about-metrics-section {
+  padding: clamp(2.75rem, 4.5vw, 3.75rem) 0;
+  background: var(--color-indigo, #071735);
+  color: #ffffff;
+}
+
+.about-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.about-metric-card {
+  padding: 0.75rem 1rem;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.about-metric-val {
+  font-family: var(--font-heading);
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  font-weight: 700;
+  color: var(--accent-gold, #c59b6d);
+  line-height: 1.15;
+  margin-bottom: 0.45rem;
+}
+
+.about-metric-lbl {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.about-pillars-section,
+.about-exhibitions-section {
+  padding: clamp(4rem, 6.5vw, 5.5rem) 0;
+  background: var(--bg-primary);
+}
+
+.about-team-section {
+  padding: clamp(4rem, 6.5vw, 5.5rem) 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.about-section-head {
+  max-width: 760px;
+  margin-bottom: clamp(2rem, 4vw, 3rem);
+}
+
+.about-section-head .eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+.about-section-head .section-title {
+  text-align: left;
+  margin: 0;
+}
+
+.about-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+}
+
+.about-pillar-card,
+.about-team-card,
+.about-exhibition-card {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: clamp(1.5rem, 2.5vw, 2.25rem);
+  box-shadow: 0 8px 26px rgba(7, 23, 53, 0.04);
+}
+
+.about-pillar-num {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--accent-bronze);
+  margin-bottom: 0.85rem;
+}
+
+.about-pillar-title,
+.about-team-name,
+.about-exh-title {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  color: var(--color-indigo, #071735);
+  margin: 0 0 0.65rem;
+}
+
+.about-pillar-desc,
+.about-team-bio,
+.about-exh-desc {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.about-team-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.about-team-role,
+.about-exh-venue {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent-bronze);
+  margin: 0 0 0.85rem;
+}
+
+.about-team-links {
+  margin-top: 1.5rem;
+}
+
+.about-exhibitions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+
+.about-exh-year {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-bronze);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.about-cta-section {
+  padding: clamp(3.75rem, 6vw, 5rem) 0;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 960px) {
+  .about-page-hero-grid,
+  .about-pillars-grid,
+  .about-team-grid {
+    grid-template-columns: 1fr;
+  }
+  .about-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .about-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
 
 
 

@@ -12,6 +12,7 @@ urlpatterns = [
     path('projects/<slug:slug>/', views.project_detail, name='project_detail'),
     path('articles/<slug:slug>/', views.article_detail, name='article_detail'),  # legacy alias
     path('fonts/', views.fonts_presentation, name='fonts_presentation'),
+    path('about/', views.about_view, name='about'),
     path('partners/', views.partners_view, name='partners'),
     path('contacts/', views.contacts_view, name='contacts'),
     path('privacy/', views.privacy_view, name='privacy'),

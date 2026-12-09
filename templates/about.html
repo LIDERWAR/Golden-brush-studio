@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ home_config.about_title|default:'О нас' }} — ЭКИПАЖ | Мастерская художественно-декоративных работ{% endblock %}
+{% block meta_desc %}О мастерской ЭКИПАЖ (Equipage Studio): история студии с 1998 и 2011 года, команда Александра Попыкина и Наталии Татаринцевой, собственное производство фактур и реализация объектов под ключ.{% endblock %}
+{% block canonical %}https://equipage-studio.ru/about/{% endblock %}
+{% block og_title %}{{ home_config.about_title|default:'О нас' }} — ЭКИПАЖ{% endblock %}
+{% block og_desc %}История мастерской ЭКИПАЖ, команда руководителей, принципы работы с интерьерами и выставочная деятельность Александра Попыкина.{% endblock %}
+{% block og_url %}https://equipage-studio.ru/about/{% endblock %}
+
+{% block page_schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "name": "{{ home_config.about_title|default:'О нас — ЭКИПАЖ'|escapejs }}",
+    "url": "https://equipage-studio.ru/about/",
+    "mainEntity": {
+        "@id": "https://equipage-studio.ru/#organization"
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Hero & Workshop Photo Window -->
+<section class="about-page-hero bg-texture-plaster">
+    <div class="container">
+        <div class="about-page-hero-grid">
+            <div class="about-page-hero-text">
+                <div class="eyebrow">О мастерской • С 2011 года</div>
+                <h1 class="about-page-title">{{ home_config.about_title|default:'О нас' }}</h1>
+                <div class="about-page-lead">
+                    {{ home_config.about_text }}
+                </div>
+                {% if home_config.about_full_text %}
+                <div class="about-page-extra-copy">
+                    {{ home_config.about_full_text|linebreaks }}
+                </div>
+                {% endif %}
+                <div class="about-page-actions">
+                    <a href="{% url 'main:projects_list' %}" class="btn btn-primary">Наши проекты</a>
+                    <button type="button" class="btn btn-secondary btn-open-contact">Связаться с нами</button>
+                </div>
+            </div>
+
+            <div class="about-media-col">
+                <div class="about-photo-window about-photo-window-lg" id="aboutPhotoWindow">
+                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'Мастерская ЭКИПАЖ' }}" loading="eager">
+                    <div id="aboutPhotoCaption" class="about-photo-caption" {% if not about_photos.0.caption %}style="display: none;"{% endif %}>{{ about_photos.0.caption }}</div>
+                    {% if about_photos|length > 1 %}
+                    <span id="aboutPhotoCounter" class="about-photo-counter">1 / {{ about_photos|length }}</span>
+                    <button type="button" id="aboutPhotoPrev" class="about-photo-nav prev" aria-label="Предыдущее фото">‹</button>
+                    <button type="button" id="aboutPhotoNext" class="about-photo-nav next" aria-label="Следующее фото">›</button>
+                    {% endif %}
+                </div>
+                <script type="application/json" id="aboutPhotosData">{{ about_photos_json|default:'[]'|safe }}</script>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Key Studio Figures -->
+<section class="about-metrics-section">
+    <div class="container">
+        <div class="about-metrics-grid">
+            <div class="about-metric-card">
+                <div class="about-metric-val">1998</div>
+                <div class="about-metric-lbl">начало художественной практики основателя студии Александра Попыкина</div>
+            </div>
+            <div class="about-metric-card">
+                <div class="about-metric-val">2011</div>
+                <div class="about-metric-lbl">год основания мастерской комплексного декорирования интерьеров</div>
+            </div>
+            <div class="about-metric-card">
+                <div class="about-metric-val">{{ home_config.metric2_val|default:'200+' }}</div>
+                <div class="about-metric-lbl">{{ home_config.metric2_lbl|default:'реализованных объектов' }}</div>
+            </div>
+            <div class="about-metric-card">
+                <div class="about-metric-val">5 лет</div>
+                <div class="about-metric-lbl">официальная гарантия по договору на выполненные покрытия и работы</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. History & Craft Approach -->
+<section class="about-pillars-section">
+    <div class="container">
+        <div class="about-section-head">
+            <div class="eyebrow">История и подход</div>
+            <h2 class="section-title">От авторского эскиза до сдачи объекта под ключ</h2>
+        </div>
+
+        <div class="about-pillars-grid">
+            <article class="about-pillar-card">
+                <div class="about-pillar-num">01</div>
+                <h3 class="about-pillar-title">Художественная школа и масштаб</h3>
+                <p class="about-pillar-desc">
+                    Опыт уличной графики, станковой живописи на крупноформатных холстах и работы со скульптурным рельефом позволяет нам точно выстраивать композицию на стенах, потолках и в многосветных атриумах общественных пространств.
+                </p>
+            </article>
+
+            <article class="about-pillar-card">
+                <div class="about-pillar-num">02</div>
+                <h3 class="about-pillar-title">Лаборатория фактур и выкрасов</h3>
+                <p class="about-pillar-desc">
+                    Перед выходом на объект мы изготавливаем реальные планшеты микроцемента, травертина, известковых штукатурок, патины и потали, чтобы архитектор и заказчик оценили оттенок и глубину рельефа при живом освещении.
+                </p>
+            </article>
+
+            <article class="about-pillar-card">
+                <div class="about-pillar-num">03</div>
+                <h3 class="about-pillar-title">Договорная дисциплина</h3>
+                <p class="about-pillar-desc">
+                    Работаем официально по договору подряда (ИП Попыкин Александр Алексеевич, ОГРНИП 326237500208697), соблюдаем строительные регламенты, выполняем работы в Москве, области и выезжаем на проекты по всей России.
+                </p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 4. Leadership & Team -->
+<section class="about-team-section">
+    <div class="container">
+        <div class="about-section-head">
+            <div class="eyebrow">Команда мастерской</div>
+            <h2 class="section-title">Руководство и кураторы проектов</h2>
+        </div>
+
+        <div class="about-team-grid">
+            <div class="about-team-card">
+                <div class="eyebrow">Основатель и арт-директор</div>
+                <h3 class="about-team-name">Александр Попыкин</h3>
+                <p class="about-team-role">Ведущий художник и технолог-разработчик</p>
+                <p class="about-team-bio">
+                    Отвечает за художественную концепцию, разработку авторских минеральных составов, роспись стен, скульптурные барельефы, реставрацию, а также создание оригинальных полотен, керамики и арт-объектов в галерее мастерской.
+                </p>
+                <div class="about-team-links">
+                    <a href="{% url 'main:gallery' %}" class="btn btn-secondary">Арт-галерея</a>
+                </div>
+            </div>
+
+            <div class="about-team-card">
+                <div class="eyebrow">Управление проектами и партнёрство</div>
+                <h3 class="about-team-name">Наталия Татаринцева</h3>
+                <p class="about-team-role">Директор по развитию и работе с заказчиками</p>
+                <p class="about-team-bio">
+                    Курирует подготовку коммерческих предложений и смет, договорное сопровождение частных и коммерческих объектов, взаимодействие с архитектурными бюро, дизайнерами и поставщиками материалов.
+                </p>
+                <div class="about-team-links">
+                    <a href="{% url 'main:partners' %}" class="btn btn-secondary">Партнёрам</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if exhibitions %}
+<!-- 5. Exhibitions Chronicle -->
+<section class="about-exhibitions-section">
+    <div class="container">
+        <div class="about-section-head">
+            <div class="eyebrow">Хроника признания</div>
+            <h2 class="section-title">Выставки и арт-проекты</h2>
+        </div>
+
+        <div class="about-exhibitions-grid">
+            {% for exh in exhibitions %}
+            <div class="about-exhibition-card">
+                <div class="about-exh-year">{{ exh.year }} • {{ exh.exhibition_type }}</div>
+                <h3 class="about-exh-title">{{ exh.title }}</h3>
+                <div class="about-exh-venue">{{ exh.venue }}{% if exh.city %}, {{ exh.city }}{% endif %}</div>
+                {% if exh.description %}
+                <p class="about-exh-desc">{{ exh.description }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 6. Next Steps Callout -->
+<section class="about-cta-section">
+    <div class="container" style="text-align: center; max-width: 760px; margin: 0 auto;">
+        <h2 class="section-title" style="margin-bottom: 1rem;">Обсудить задачу для вашего объекта</h2>
+        <p style="color: var(--text-muted); line-height: 1.8; margin-bottom: 2rem;">
+            Посмотрите реализованные интерьеры и каталог покрытий или свяжитесь с нами для подбора образцов и выезда технолога на замер.
+        </p>
+        <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+            <a href="{% url 'materials:list' %}" class="btn btn-primary">Покрытия и роспись</a>
+            <a href="{% url 'main:contacts' %}" class="btn btn-secondary">Контакты</a>
+            <button type="button" class="btn btn-outline-gold btn-open-contact">Связаться с нами</button>
+        </div>
+    </div>
+</section>
+{% endblock %}

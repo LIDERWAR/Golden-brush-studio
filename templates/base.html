@@ -85,7 +85,7 @@
     {% block page_schema %}{% endblock %}
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=20261207-v3">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261209">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=20261207">
@@ -210,7 +210,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="/#about" class="drawer-link">
+                        <a href="{% url 'main:about' %}" class="drawer-link">
                             <span class="drawer-num">06</span>
                             <span class="drawer-text">О нас <small>История мастерской и команда</small></span>
                         </a>
@@ -385,7 +385,7 @@
                         <li><a href="/gallery/">Арт-галерея</a></li>
                         <li><a href="/#restoration">Реставрация</a></li>
                         <li><a href="/partners/">Партнёры</a></li>
-                        <li><a href="/#about">О нас</a></li>
+                        <li><a href="{% url 'main:about' %}">О нас</a></li>
                         <li><a href="{% url 'main:contacts' %}">Контакты</a></li>
                     </ul>
                 </div>

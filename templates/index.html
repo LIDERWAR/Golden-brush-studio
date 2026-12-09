@@ -271,7 +271,7 @@
                 <h2 class="section-title">{{ home_config.about_title|default:'О нас' }}</h2>
                 <div class="about-story-body">{{ home_config.about_text }}</div>
                 <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-                    <button type="button" class="btn btn-primary btn-open-contact">Связаться с нами</button>
+                    <a href="{% url 'main:about' %}" class="btn btn-primary">Подробнее</a>
                     <a href="{% url 'main:projects_list' %}" class="btn btn-secondary">Наши проекты</a>
                 </div>
             </div>

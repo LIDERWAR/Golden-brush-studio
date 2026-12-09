@@ -20,6 +20,7 @@ def build_docs():
         'materials': ('/materials/', 'materials'),
         'projects': ('/projects/', 'projects'),
         'fonts': ('/fonts/', 'fonts'),
+        'about': ('/about/', 'about'),
         'partners': ('/partners/', 'partners'),
         'portal': ('/portal/', 'portal'),
         'portal_profile': ('/portal/profile/', 'portal_profile'),
@@ -73,6 +74,9 @@ def build_docs():
         html = html.replace('href="/partners/#', 'href="partners.html#')
         html = html.replace('href="/partners/"', 'href="partners.html"')
         html = html.replace('href="/partners"', 'href="partners.html"')
+        html = html.replace('href="/about/#', 'href="about.html#')
+        html = html.replace('href="/about/"', 'href="about.html"')
+        html = html.replace('href="/about"', 'href="about.html"')
         html = html.replace('href="/portal/login/?tab=register"', 'href="portal_login.html?tab=register"')
         html = html.replace('href="/portal/login/#', 'href="portal_login.html#')
         html = html.replace('href="/portal/login/"', 'href="portal_login.html"')

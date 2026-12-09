@@ -25,6 +25,7 @@ class ComplianceAndPagesTests(TestCase):
             '/projects/',
             '/materials/',
             '/gallery/',
+            '/about/',
             '/partners/',
             '/contacts/',
             '/privacy/',
@@ -49,7 +50,13 @@ class ComplianceAndPagesTests(TestCase):
 
         home_html = self.client.get('/').content.decode('utf-8')
         self.assertIn('id="about"', home_html)
+        self.assertIn('href="/about/" class="btn btn-primary">Подробнее</a>', home_html)
         self.assertIn('Искусство преображения пространства', home_html)
+
+        about_html = self.client.get('/about/').content.decode('utf-8')
+        self.assertIn('id="aboutPhotoWindow"', about_html)
+        self.assertIn('Александр Попыкин', about_html)
+        self.assertIn('Наталия Татаринцева', about_html)
         self.assertIn('ИП Попыкин Александр Алексеевич', home_html)
         self.assertIn('326237500208697', home_html)
         self.assertIn('230806579500', home_html)

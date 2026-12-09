@@ -113,6 +113,19 @@ def gallery_view(request):
     }
     return render(request, 'gallery.html', context)
 
+def about_view(request):
+    """Отдельная страница «О нас»: история мастерской ЭКИПАЖ, команда, принципы и выставочная хроника"""
+    home_config = HomePageConfig.get_solo()
+    about_photos = home_config.get_about_photos()
+    exhibitions = Exhibition.objects.all()[:6]
+    context = {
+        'home_config': home_config,
+        'about_photos': about_photos,
+        'about_photos_json': safe_json_dumps(about_photos),
+        'exhibitions': exhibitions,
+    }
+    return render(request, 'about.html', context)
+
 def contacts_view(request):
     """Выделенная страница контактов студии Equipage Studio"""
     home_config = HomePageConfig.get_solo()
@@ -699,6 +712,7 @@ def sitemap_xml(request):
         ('/projects/', '0.9', 'weekly'),
         ('/materials/', '0.9', 'weekly'),
         ('/gallery/', '0.9', 'weekly'),
+        ('/about/', '0.8', 'monthly'),
         ('/partners/', '0.8', 'monthly'),
         ('/journal/', '0.8', 'weekly'),
         ('/contacts/', '0.7', 'monthly'),

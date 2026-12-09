@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+    <meta name="csrf-token" content="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
     <title>Профиль заказчика и технические пожелания — ЭКИПАЖ</title>
     <meta name="description" content="Персональный профиль партнера ЭКИПАЖ: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.">
     <meta name="robots" content="noindex, nofollow">
@@ -85,7 +85,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261207-v3">
+    <link rel="stylesheet" href="static/css/style.css?v=20261209">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261207">
@@ -179,7 +179,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="index.html#about" class="drawer-link">
+                        <a href="about.html" class="drawer-link">
                             <span class="drawer-num">06</span>
                             <span class="drawer-text">О нас <small>История мастерской и команда</small></span>
                         </a>
@@ -349,7 +349,7 @@
                     Связаться с куратором
                 </a>
                 <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
                     <button type="submit" class="btn btn-secondary btn-portal-logout">
                         Выйти
                     </button>
@@ -380,7 +380,7 @@
                     </div>
 
                     <form method="POST" action="/portal/profile/" class="profile-wishes-form">
-                        <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
                         <input type="hidden" name="action" value="save_profile">
 
                         <!-- 1. Preferred Materials & Techniques -->
@@ -668,7 +668,7 @@
                         
                         <!-- 1. Request Sample Box -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
                                 <strong>Кейс с образцами покрытий</strong>
@@ -681,7 +681,7 @@
 
                         <!-- 2. Request Art Fitting -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
                             <input type="hidden" name="action" value="request_art_fitting">
                             <div class="concierge-item-info">
                                 <strong>Примерка полотен в интерьере</strong>
@@ -694,7 +694,7 @@
 
                         <!-- 3. Request Laser Audit -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="d6w2JYNZ9XJsx2DouD7sZJwWLdimLoe0ZkOtLdGXluVHUui5t91sf7QGGUOEyeHH">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="iZuugFPpGzhkqLP9oTxxvWGaS6Z2G8C0PGfbvX45SoCP46VUl1T4TsqqJXh4KWSv">
                             <input type="hidden" name="action" value="request_laser_audit">
                             <div class="concierge-item-info">
                                 <strong>Аудит стен и лазерный замер</strong>
@@ -771,7 +771,7 @@
                         <li><a href="gallery.html">Арт-галерея</a></li>
                         <li><a href="index.html#restoration">Реставрация</a></li>
                         <li><a href="partners.html">Партнёры</a></li>
-                        <li><a href="index.html#about">О нас</a></li>
+                        <li><a href="about.html">О нас</a></li>
                         <li><a href="contacts.html">Контакты</a></li>
                     </ul>
                 </div>
