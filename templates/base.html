@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html>{% load security_tags %}
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -46,7 +46,7 @@
                 },
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
-                "telephone": "{{ home_config.contact_phone|default:'+7 (495) 890-44-22'|escapejs }}",
+                "telephone": "{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|escapejs }}",
                 "email": "{{ home_config.contact_email|default:'welcome@equipage-studio.ru'|escapejs }}",
                 "priceRange": "₽₽₽",
                 "address": {
@@ -85,10 +85,10 @@
     {% block page_schema %}{% endblock %}
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=20261209">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261211">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
-    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=20261207">
+    <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=20261211">
     <link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32x32.png?v=20261207">
     <link rel="icon" type="image/png" sizes="16x16" href="/static/images/favicon-16x16.png?v=20261207">
     <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png?v=20261207">
@@ -130,24 +130,17 @@
     <header class="header">
         <div class="header-inner">
             <a href="/" class="brand-logo">
-                <img src="/static/images/equipage-emblem.svg?v=20261207" alt="" class="brand-emblem" aria-hidden="true">
+                <img src="/static/images/equipage-emblem.svg?v=20261211" alt="" class="brand-emblem" aria-hidden="true">
                 <span class="brand-text-col">
-                    <span class="brand-title">ЭКИПАЖ</span>
+                    <span class="brand-title-row">
+                        <span class="brand-title">ЭКИПАЖ</span>
+                        <span class="brand-studio">СТУДИЯ</span>
+                    </span>
                     <span class="brand-subtitle">Искусство преображения пространства</span>
                 </span>
             </a>
 
             <div class="header-actions">
-                {% if is_client_authenticated %}
-                <a href="{% url 'portal:profile' %}" class="header-profile-btn" aria-label="Профиль: {{ client_user.full_name }}" title="Личный кабинет: {{ client_user.full_name }}">
-                    <svg class="header-profile-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                </a>
-                {% else %}
-                <a href="{% url 'portal:login' %}" class="header-login-btn">Войти</a>
-                {% endif %}
                 <button class="burger-btn" id="burgerBtn" type="button" aria-label="Открыть навигационное меню">
                     <span class="burger-lines">
                         <span class="line line-1"></span>
@@ -165,9 +158,12 @@
         <div class="drawer-panel">
             <div class="drawer-header">
                 <a href="/" class="brand-logo">
-                    <img src="/static/images/equipage-emblem.svg?v=20261207" alt="" class="brand-emblem" aria-hidden="true">
+                    <img src="/static/images/equipage-emblem.svg?v=20261211" alt="" class="brand-emblem" aria-hidden="true">
                     <span class="brand-text-col">
-                        <span class="brand-title">ЭКИПАЖ</span>
+                        <span class="brand-title-row">
+                            <span class="brand-title">ЭКИПАЖ</span>
+                            <span class="brand-studio">СТУДИЯ</span>
+                        </span>
                         <span class="brand-subtitle">Искусство преображения пространства</span>
                     </span>
                 </a>
@@ -188,7 +184,7 @@
                     <li>
                         <a href="{% url 'materials:list' %}" class="drawer-link">
                             <span class="drawer-num">02</span>
-                            <span class="drawer-text">Декоративные покрытия и роспись стен <small>Примеры фактур, росписи и готовых работ</small></span>
+                            <span class="drawer-text">Декоративные покрытия, роспись стен и барельеф <small>Фактуры, художественная роспись и скульптурный рельеф</small></span>
                         </a>
                     </li>
                     <li>
@@ -223,14 +219,14 @@
                     </li>
                     {% if is_client_authenticated %}
                     <li>
-                        <a href="{% url 'portal:profile' %}" class="drawer-link">
+                        <a href="{% url 'portal:profile' %}" class="drawer-link drawer-link-account">
                             <span class="drawer-num">08</span>
                             <span class="drawer-text">Кабинет партнера <small>{{ client_user.full_name|default:'Личный кабинет' }} • Скидка {{ client_user.discount_materials }}%</small></span>
                         </a>
                     </li>
                     {% else %}
                     <li>
-                        <a href="{% url 'portal:login' %}" class="drawer-link">
+                        <a href="{% url 'portal:login' %}" class="drawer-link drawer-link-account">
                             <span class="drawer-num">08</span>
                             <span class="drawer-text">Вход в кабинет <small>Накопительные скидки на материалы и работы</small></span>
                         </a>
@@ -366,9 +362,12 @@
             <div class="footer-top">
                 <div>
                     <div class="brand-logo" style="margin-bottom: 1.25rem;">
-                        <img src="/static/images/equipage-emblem.svg?v=20261207" alt="" class="brand-emblem" aria-hidden="true">
+                        <img src="/static/images/equipage-emblem.svg?v=20261211" alt="" class="brand-emblem" aria-hidden="true">
                         <div class="brand-text-col">
-                            <span class="brand-title">ЭКИПАЖ</span>
+                            <span class="brand-title-row">
+                                <span class="brand-title">ЭКИПАЖ</span>
+                                <span class="brand-studio">СТУДИЯ</span>
+                            </span>
                             <span class="brand-subtitle">Искусство преображения пространства</span>
                         </div>
                     </div>
@@ -381,7 +380,7 @@
                     <h4 class="footer-col-title">Навигация</h4>
                     <ul class="footer-links">
                         <li><a href="/projects/">Наши проекты</a></li>
-                        <li><a href="{% url 'materials:list' %}">Декоративные покрытия и роспись стен</a></li>
+                        <li><a href="{% url 'materials:list' %}">Декоративные покрытия, роспись стен и барельеф</a></li>
                         <li><a href="/gallery/">Арт-галерея</a></li>
                         <li><a href="/#restoration">Реставрация</a></li>
                         <li><a href="/partners/">Партнёры</a></li>
@@ -420,8 +419,9 @@
                     <h4 class="footer-col-title">Контакты</h4>
                     <p style="font-size: 0.95rem; margin-bottom: 0.5rem; color: #fff;"><strong>Наталия Татаринцева</strong></p>
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">Директор по развитию проектов</p>
-                    <p style="font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.65rem;">
-                        <a href="tel:{{ home_config.contact_phone|default:'+74958904422' }}">{{ home_config.contact_phone|default:'+7 (495) 890-44-22' }}</a>
+                    <p style="font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem;">
+                        <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}">{{ home_config.contact_phone|default:'+7 (903) 770-24-62' }}</a>
+                        {% with sec_phone=home_config.contact_phone_secondary|default:'+7 (911) 012-89-90' %}{% if sec_phone %}<a href="{{ sec_phone|tel_href }}">{{ sec_phone }}</a>{% endif %}{% endwith %}
                     </p>
                     <p style="font-size: 0.95rem; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.65rem;">
                         <a href="mailto:{{ home_config.contact_email|default:'welcome@equipage-studio.ru' }}">{{ home_config.contact_email|default:'welcome@equipage-studio.ru' }}</a>
@@ -650,7 +650,7 @@
                     MAX
                 </a>
                 {% else %}
-                <a href="tel:{{ home_config.contact_phone|default:'+74958904422' }}" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Позвонить
                 </a>
                 {% endif %}
@@ -693,9 +693,16 @@
                 <i class="fas fa-comment"></i> <span>MAX студии</span>
             </a>
             {% endif %}
-            <a href="tel:{{ home_config.contact_phone|default:'+74958904422' }}" class="contact-bubble-item tel">
-                <i class="fas fa-phone-alt"></i> <span>{{ home_config.contact_phone|default:'+7 (495) 890-44-22' }}</span>
+            <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="contact-bubble-item tel">
+                <i class="fas fa-phone-alt"></i> <span>{{ home_config.contact_phone|default:'+7 (903) 770-24-62' }}</span>
             </a>
+            {% with sec_phone=home_config.contact_phone_secondary|default:'+7 (911) 012-89-90' %}
+            {% if sec_phone %}
+            <a href="{{ sec_phone|tel_href }}" class="contact-bubble-item tel">
+                <i class="fas fa-phone-alt"></i> <span>{{ sec_phone }}</span>
+            </a>
+            {% endif %}
+            {% endwith %}
             <button type="button" class="contact-bubble-item fitting btn-open-fitting">
                 <i class="fas fa-palette"></i> <span>Примерка картин</span>
             </button>
@@ -718,6 +725,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="/static/js/main.js?v=20261207-v3"></script>
+    <script src="/static/js/main.js?v=20261211"></script>
 </body>
 </html>

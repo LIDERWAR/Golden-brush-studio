@@ -1,21 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Декоративные покрытия и роспись стен — ЭКИПАЖ{% endblock %}
-{% block meta_desc %}Декоративные покрытия и роспись стен ЭКИПАЖ: авторские фактуры, художественная роспись и готовые работы в интерьерах.{% endblock %}
-{% block canonical %}https://equipage-studio.ru/materials/{% endblock %}
-{% block og_title %}Декоративные покрытия и роспись стен — ЭКИПАЖ{% endblock %}
-{% block og_desc %}Декоративные покрытия и роспись стен ЭКИПАЖ: авторские фактуры и готовые интерьерные решения.{% endblock %}
+{% block title %}{{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }} — ЭКИПАЖ{% endblock %}
+{% block meta_desc %}{{ page_subtitle|default:'Декоративные покрытия, роспись стен и барельефы ЭКИПАЖ: авторские фактуры, художественная роспись и готовые работы в интерьерах.' }}{% endblock %}
+{% block canonical %}https://equipage-studio.ru/materials/{% if current_category %}?category={{ current_category }}{% endif %}{% endblock %}
+{% block og_title %}{{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }} — ЭКИПАЖ{% endblock %}
+{% block og_desc %}{{ page_subtitle|default:'Авторские фактурные покрытия, художественная роспись и барельефы под ключ.' }}{% endblock %}
 {% block og_image %}https://equipage-studio.ru/static/images/mat_mural.jpg{% endblock %}
 {% block og_url %}https://equipage-studio.ru/materials/{% endblock %}
 
 {% block content %}
 <div class="projects-page-wrap bg-texture-plaster" style="padding-top: clamp(4.5rem, 6.5vh, 5.5rem); padding-bottom: 5rem;">
     <div class="container">
-        <!-- Minimal Header -->
-        <div class="projects-compact-header" style="text-align: center; max-width: 860px; margin: 0 auto clamp(1.2rem, 2.5vh, 2rem);">
+        <!-- Minimal Header + Direction Tabs -->
+        <div class="projects-compact-header" style="text-align: center; max-width: 920px; margin: 0 auto clamp(1.2rem, 2.5vh, 2rem);">
             <h1 style="font-size: clamp(1.85rem, 3.4vw, 2.65rem); font-family: var(--font-heading); font-weight: 800; color: var(--text-main); margin: 0; letter-spacing: -0.02em;">
-                Декоративные покрытия и роспись стен
+                {{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }}
             </h1>
+            {% if page_subtitle %}
+            <p style="font-size: 1rem; color: var(--text-muted); margin: 0.65rem auto 0; max-width: 680px; line-height: 1.6;">
+                {{ page_subtitle }}
+            </p>
+            {% endif %}
+            {% if direction_tabs %}
+            <nav class="direction-filter-tabs" aria-label="Направления">
+                {% for tab in direction_tabs %}
+                <a href="{{ tab.url }}" class="direction-tab{% if tab.active %} active{% endif %}">{{ tab.label }}</a>
+                {% endfor %}
+            </nav>
+            {% endif %}
         </div>
 
         <!-- Unified Showcase Window -->
@@ -24,7 +36,7 @@
             <div style="padding: 0.9rem 1.4rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);">
                 <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <span style="font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.08em;">
-                        Декоративные покрытия и роспись стен
+                        {{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }}
                     </span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
@@ -92,7 +104,8 @@
                 <!-- Left: Main Image Stage + Bottom Thumbnails -->
                 <div class="modal-media-col">
                     <div class="modal-media-stage">
-                        <img id="matModalImg" src="" alt="">
+                        <img id="matModalImg" src="" alt="" class="zoomable-photo" data-zoom-trigger="modal">
+                        <button type="button" class="media-zoom-btn" data-zoom-target="matModalImg" aria-label="Увеличить изображение">Увеличить</button>
 
                         <button type="button" id="matModalPrevBtn" aria-label="Предыдущее фото" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
                             ‹
@@ -122,7 +135,7 @@
                     <div class="modal-info-scroll">
                         <div class="modal-header-row">
                             <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-bronze); font-weight: 700;">
-                                Декоративные покрытия и роспись стен
+                                {{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }}
                             </div>
                             <div id="matModalItemSwitcher" class="modal-item-switcher">
                                 <span id="matModalItemIdx" style="font-size: 0.74rem; color: var(--text-muted); font-weight: 600;"></span>
@@ -153,7 +166,7 @@
         <!-- Minimal Consultation Callout -->
         <div class="materials-consultation-callout">
             <h3 class="consultation-callout-title">
-                Планируете декоративные покрытия или роспись стен?
+                Планируете декоративные покрытия, роспись стен или барельеф?
             </h3>
             <p class="consultation-callout-desc">
                 Обсудите ваш проект с мастерами студии — подберём решение и рассчитаем стоимость индивидуально под объект.

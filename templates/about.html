@@ -45,7 +45,8 @@
 
             <div class="about-media-col">
                 <div class="about-photo-window about-photo-window-lg" id="aboutPhotoWindow">
-                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'Мастерская ЭКИПАЖ' }}" loading="eager">
+                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'Мастерская ЭКИПАЖ' }}" class="zoomable-photo" data-zoom-trigger="detail" loading="eager">
+                    <button type="button" class="media-zoom-btn" data-zoom-target="aboutPhotoImg" aria-label="Увеличить изображение">Увеличить</button>
                     <div id="aboutPhotoCaption" class="about-photo-caption" {% if not about_photos.0.caption %}style="display: none;"{% endif %}>{{ about_photos.0.caption }}</div>
                     {% if about_photos|length > 1 %}
                     <span id="aboutPhotoCounter" class="about-photo-counter">1 / {{ about_photos|length }}</span>

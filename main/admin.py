@@ -128,10 +128,11 @@ class HomePageConfigAdmin(admin.ModelAdmin):
     form = HomePageConfigAdminForm
     inlines = [AboutPhotoInline, WorkshopVideoInline]
     fieldsets = (
-        ('1. Главный экран (Hero) и 3 Портала', {
+        ('1. Главный экран (Hero) и направления', {
             'fields': (
                 'hero_eyebrow',
                 'hero_title',
+                'hero_subtitle',
                 ('hero_bg_image', 'hero_bg_image_url'),
                 ('portal1_title', 'portal1_link'),
                 ('portal1_image', 'portal1_img_url'),
@@ -182,6 +183,7 @@ class HomePageConfigAdmin(admin.ModelAdmin):
         ('6. Прямые контакты и соцсети', {
             'fields': (
                 'contact_phone',
+                'contact_phone_secondary',
                 'contact_email',
                 'contact_address',
                 'telegram_url',

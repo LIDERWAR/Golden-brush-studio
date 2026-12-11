@@ -16,7 +16,7 @@ from materials.models import DecorativeMaterial
 from main.models import Partner, HomePageConfig
 from main.security import check_rate_limit, get_client_ip, safe_json_dumps
 from leads.models import Lead
-from leads.services import send_telegram_notification
+from leads.services import send_lead_notifications
 
 logger = logging.getLogger(__name__)
 
@@ -342,7 +342,7 @@ def validate_and_clean_lead_data(data):
 
 
 def _create_lead_and_notify(data, **lead_kwargs):
-    """Persists lead with explicit 152-FZ / 38-FZ consent flags and sends Telegram alert."""
+    """Persists lead with explicit 152-FZ / 38-FZ consent flags and dispatches Telegram/MAX alerts."""
     marketing_consent = _parse_bool_flag(data.get('marketing_consent'))
     lead = Lead.objects.create(
         pd_consent=True,
@@ -350,7 +350,7 @@ def _create_lead_and_notify(data, **lead_kwargs):
         consent_timestamp=timezone.now(),
         **lead_kwargs,
     )
-    send_telegram_notification(lead)
+    send_lead_notifications(lead)
     return lead
 
 

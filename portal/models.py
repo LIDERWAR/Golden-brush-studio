@@ -146,7 +146,7 @@ class ProjectContract(models.Model):
     start_date = models.DateField('Дата начала работ', null=True, blank=True)
     estimated_completion = models.DateField('Планируемая сдача', null=True, blank=True)
     lead_artisan = models.CharField('Ведущий мастер / Технолог', max_length=150, default='Александр Попыкин')
-    artisan_phone = models.CharField('Телефон технолога объекта', max_length=50, default='+7 (495) 890-44-22')
+    artisan_phone = models.CharField('Телефон технолога объекта', max_length=50, default='+7 (903) 770-24-62')
     
     status = models.CharField('Статус объекта', max_length=30, choices=STATUS_CHOICES, default='active')
     progress_percent = models.PositiveIntegerField('Общий прогресс (%)', default=65)

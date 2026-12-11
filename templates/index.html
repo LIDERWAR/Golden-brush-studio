@@ -2,59 +2,100 @@
 
 {% block content %}
 <!-- 1. HERO SECTION: THREE GRAND PORTALS (ARCHITECTURAL MINIMALISM) -->
-<section class="hero-atelier" id="home">
+<section class="hero-atelier hero-atelier-single" id="home">
     <div class="hero-atelier-bg" style="background-image: url('{{ home_config.get_hero_bg_image }}');"></div>
     <div class="hero-atelier-overlay"></div>
 
-    <div class="container hero-atelier-container">
+    <div class="container hero-atelier-container hero-single-container">
         <!-- Headline -->
-        <div class="hero-composition">
-            <div class="hero-header-top">
-                <div class="hero-title-area">
-                    {% if home_config.hero_eyebrow %}
-                    <div class="eyebrow">{{ home_config.hero_eyebrow }}</div>
-                    {% endif %}
-                    <h1 class="hero-atelier-title">
-                        {{ home_config.hero_title|default:'Художественно-декоративные работы под ключ' }}
-                    </h1>
-                </div>
-            </div>
+        <div class="hero-composition hero-single-header">
+            {% if home_config.hero_eyebrow %}
+            <div class="eyebrow">{{ home_config.hero_eyebrow }}</div>
+            {% endif %}
+            <h1 class="hero-atelier-title">
+                {{ home_config.hero_title|default:'Авторская декоративная отделка для ресторанов и частных интерьеров' }}
+            </h1>
         </div>
 
-        <!-- The 3 Grand Windows (Portals) -->
-        <div class="portals-grid">
-            <!-- Window 1: Наши проекты -->
-            <a href="{{ home_config.portal1_link|default:'/projects/' }}" class="portal-card">
-                <div class="portal-img-wrap">
-                    <img src="{{ home_config.get_portal1_img }}" alt="{{ home_config.portal1_title|default:'Наши проекты' }}">
-                    <div class="portal-glass-overlay"></div>
-                </div>
-                <div class="portal-content">
-                    <h3 class="portal-title">{{ home_config.portal1_title|default:'Наши проекты' }}</h3>
-                </div>
-            </a>
+        <!-- Single Large Real Object Window -> /projects/ -->
+        <a href="{{ home_config.portal1_link|default:'/projects/' }}" class="hero-main-showcase" aria-label="{{ home_config.portal1_title|default:'Наши проекты' }}">
+            <div class="hero-main-img-wrap">
+                <img src="{{ home_config.get_portal1_img }}" alt="{{ home_config.portal1_title|default:'Наши проекты — реализованные объекты мастерской ЭКИПАЖ' }}">
+                <div class="portal-glass-overlay"></div>
+                <span class="hero-main-photo-label">{{ home_config.portal1_title|default:'Наши проекты' }}</span>
+            </div>
+        </a>
 
-            <!-- Window 2: Декоративные покрытия и роспись стен -->
-            <a href="{{ home_config.portal2_link|default:'/materials/' }}" class="portal-card">
-                <div class="portal-img-wrap">
-                    <img src="{{ home_config.get_portal2_img }}" alt="{{ home_config.portal2_title|default:'Декоративные покрытия и роспись стен' }}">
-                    <div class="portal-glass-overlay"></div>
-                </div>
-                <div class="portal-content">
-                    <h3 class="portal-title">{{ home_config.portal2_title|default:'Декоративные покрытия и роспись стен' }}</h3>
-                </div>
-            </a>
+        <!-- Subtitle directly below the photo window (no CTA buttons inside Hero) -->
+        <p class="hero-main-subtitle">
+            {{ home_config.hero_subtitle|default:'Фактурные покрытия, роспись и барельефы. От образца до реализации на объекте' }}
+        </p>
+    </div>
+</section>
 
-            <!-- Window 3: Арт-галерея -->
-            <a href="{{ home_config.portal3_link|default:'/gallery/' }}" class="portal-card">
-                <div class="portal-img-wrap">
-                    <img src="{{ home_config.get_portal3_img }}" alt="{{ home_config.portal3_title|default:'Арт-галерея' }}">
-                    <div class="portal-glass-overlay"></div>
-                </div>
-                <div class="portal-content">
-                    <h3 class="portal-title">{{ home_config.portal3_title|default:'Арт-галерея' }}</h3>
-                </div>
+<!-- 1B. THREE DIRECTIONS: COATINGS, MURALS, BAS-RELIEF -->
+<section class="directions-section" id="directions">
+    <div class="container">
+        <div class="directions-three-grid">
+            <article class="direction-window-item">
+                <h2 class="direction-window-heading">Декоративные покрытия</h2>
+                <a href="/materials/?category=coatings" class="direction-window-card">
+                    <div class="direction-window-img">
+                        <img src="/static/images/mat_mineral_plaster.jpg" alt="Декоративные покрытия" loading="lazy">
+                        <div class="portal-glass-overlay"></div>
+                    </div>
+                    <div class="direction-window-meta">
+                        <p>Венецианская штукатурка, микроцемент, авторские минеральные фактуры и золочение.</p>
+                    </div>
+                </a>
+            </article>
+
+            <article class="direction-window-item">
+                <h2 class="direction-window-heading">Роспись стен</h2>
+                <a href="/materials/?category=murals" class="direction-window-card">
+                    <div class="direction-window-img">
+                        <img src="/static/images/mat_mural.jpg" alt="Роспись стен" loading="lazy">
+                        <div class="portal-glass-overlay"></div>
+                    </div>
+                    <div class="direction-window-meta">
+                        <p>Художественная интерьерная и монументальная роспись с ручной проработкой деталей.</p>
+                    </div>
+                </a>
+            </article>
+
+            <article class="direction-window-item">
+                <h2 class="direction-window-heading">Барельеф</h2>
+                <a href="/materials/?category=reliefs" class="direction-window-card">
+                    <div class="direction-window-img">
+                        <img src="/static/images/mat_basrelief.jpg" alt="Барельеф" loading="lazy">
+                        <div class="portal-glass-overlay"></div>
+                    </div>
+                    <div class="direction-window-meta">
+                        <p>Скульптурный настенный рельеф, авторская пластика и объёмные панно на объекте.</p>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- 1C. ART GALLERY PREVIEW BLOCK -->
+<section class="home-gallery-section" id="art-gallery">
+    <div class="container">
+        <div class="home-gallery-card">
+            <a href="{{ home_config.portal3_link|default:'/gallery/' }}" class="home-gallery-media" aria-label="{{ home_config.portal3_title|default:'Арт-галерея' }}">
+                <img src="{{ home_config.get_portal3_img }}" alt="{{ home_config.portal3_title|default:'Арт-галерея ЭКИПАЖ' }}" loading="lazy">
+                <div class="portal-glass-overlay"></div>
             </a>
+            <div class="home-gallery-content">
+                <h2 class="section-title">{{ home_config.portal3_title|default:'Арт-галерея' }}</h2>
+                <p class="section-desc">
+                    Авторская живопись, интерьерная графика, панно и керамика Александра Попыкина для жилых и коммерческих пространств. Подбор произведений с выездной примеркой в интерьере.
+                </p>
+                <div class="home-gallery-actions">
+                    <a href="{{ home_config.portal3_link|default:'/gallery/' }}" class="btn btn-primary">Смотреть коллекцию</a>
+                </div>
+            </div>
         </div>
     </div>
 </section>
@@ -278,7 +319,8 @@
 
             <div class="about-media-col">
                 <div class="about-photo-window" id="aboutPhotoWindow">
-                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'О нас — ЭКИПАЖ' }}" loading="lazy">
+                    <img id="aboutPhotoImg" src="{{ about_photos.0.url|default:home_config.get_about_image }}" alt="{{ home_config.about_title|default:'О нас — ЭКИПАЖ' }}" class="zoomable-photo" data-zoom-trigger="detail" loading="lazy">
+                    <button type="button" class="media-zoom-btn" data-zoom-target="aboutPhotoImg" aria-label="Увеличить изображение">Увеличить</button>
                     <div id="aboutPhotoCaption" class="about-photo-caption" {% if not about_photos.0.caption %}style="display: none;"{% endif %}>{{ about_photos.0.caption }}</div>
                     {% if about_photos|length > 1 %}
                     <span id="aboutPhotoCounter" class="about-photo-counter">1 / {{ about_photos|length }}</span>

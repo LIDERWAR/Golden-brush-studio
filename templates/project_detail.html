@@ -29,7 +29,8 @@
 
         <div style="margin-bottom: 3rem;">
             <div style="position: relative; border-radius: var(--radius-lg); overflow: hidden; background: #0c0c0c; border: 1px solid var(--border-subtle);">
-                <img id="projectDetailMainImg" src="{{ project.get_image }}" alt="{{ project.title }}" style="width: 100%; max-height: 580px; object-fit: cover; display: block;">
+                <img id="projectDetailMainImg" src="{{ project.get_image }}" alt="{{ project.title }}" class="zoomable-photo" data-zoom-trigger="detail" style="width: 100%; max-height: 580px; object-fit: cover; display: block; cursor: zoom-in;">
+                <button type="button" class="media-zoom-btn" data-zoom-target="projectDetailMainImg" aria-label="Увеличить изображение">Увеличить</button>
                 <div id="projectDetailPhotoCaption" style="display: none; position: absolute; bottom: 1rem; left: 1rem; background: rgba(7, 23, 53, 0.82); color: #fff; font-size: 0.84rem; padding: 0.35rem 0.8rem; border-radius: 4px; backdrop-filter: blur(4px);"></div>
             </div>
 
@@ -84,7 +85,7 @@
             <p style="font-size: 1.05rem; color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem;">
                 Рассчитайте предварительную смету или свяжитесь с Наталией Татаринцевой для выезда главного инженера на ваш объект.
             </p>
-            <a href="/#quiz" class="btn btn-primary">Рассчитать смету для моего объекта</a>
+            <button type="button" class="btn btn-primary btn-open-contact" data-prefill-message="Расчет сметы по мотивам проекта: «{{ project.title|escapejs }}»">Рассчитать смету для моего объекта</button>
         </div>
     </div>
 </section>

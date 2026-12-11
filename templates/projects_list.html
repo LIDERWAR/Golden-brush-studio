@@ -107,7 +107,8 @@
                 <!-- Modal Media with Multi-Photo Gallery Stage + Thumbnails -->
                 <div class="modal-media-col">
                     <div class="modal-media-stage">
-                        <img id="modalImg" src="" alt="">
+                        <img id="modalImg" src="" alt="" class="zoomable-photo" data-zoom-trigger="modal">
+                        <button type="button" class="media-zoom-btn" data-zoom-target="modalImg" aria-label="Увеличить изображение">Увеличить</button>
                         
                         <button type="button" id="modalPrevBtn" aria-label="Предыдущее фото проекта" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
                             ‹
@@ -194,7 +195,7 @@
     </div>
 </div>
 
-<!-- Interactive Unified Showcase Slider (3s timer) & Modal Script -->
+<!-- Interactive Unified Showcase Slider (Manual navigation) & Modal Script -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     if (typeof window.initUnifiedShowcaseModal !== 'function') return;

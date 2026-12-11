@@ -1,41 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <defs>
-    <linearGradient id="goldBody" gradientUnits="userSpaceOnUse" x1="70" y1="60" x2="440" y2="450">
-      <stop offset="0%" stop-color="#f7e7c8"/>
-      <stop offset="30%" stop-color="#d5a662"/>
-      <stop offset="58%" stop-color="#a27033"/>
-      <stop offset="82%" stop-color="#e4be83"/>
-      <stop offset="100%" stop-color="#875822"/>
-    </linearGradient>
-    <linearGradient id="goldHighlight" gradientUnits="userSpaceOnUse" x1="80" y1="40" x2="360" y2="400">
-      <stop offset="0%" stop-color="#fff4db"/>
-      <stop offset="45%" stop-color="#dfba7c"/>
-      <stop offset="100%" stop-color="#b48041"/>
-    </linearGradient>
-    <linearGradient id="goldShadow" gradientUnits="userSpaceOnUse" x1="170" y1="120" x2="430" y2="460">
-      <stop offset="0%" stop-color="#c6924f"/>
-      <stop offset="52%" stop-color="#96632a"/>
-      <stop offset="100%" stop-color="#704719"/>
-    </linearGradient>
-    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#dfb784" stop-opacity="0.9"/>
-      <stop offset="50%" stop-color="#966532" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#dfb784" stop-opacity="0.85"/>
-    </linearGradient>
-    <filter id="drop" x="-10%" y="-10%" width="120%" height="125%">
-      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#000000" flood-opacity="0.55"/>
-    </filter>
-  </defs>
-  <rect x="8" y="8" width="496" height="496" rx="112" fill="#14161a"/>
-  <rect x="18" y="18" width="476" height="476" rx="102" fill="none" stroke="url(#rimGrad)" stroke-width="6"/>
-  <g filter="url(#drop)" transform="translate(256,256) scale(0.88) translate(-256,-256)">
-    <path d="M 116.49,181.82 A 158.00,158.00 0 0 1 234.01,99.54 L 235.19,107.95 A 149.50,149.50 0 0 0 126.65,187.22 Q 128.15,194.72 112.49,192.82 L 110.99,188.82 Z" fill="url(#goldBody)"/>
-    <path d="M 116.49,330.18 A 158.00,158.00 0 0 0 234.01,412.46 L 235.19,404.05 A 149.50,149.50 0 0 1 126.65,324.78 Q 128.15,317.28 112.49,319.18 L 110.99,323.18 Z" fill="url(#goldBody)"/>
-    <path d="M 273.89,99.02 A 158.00,158.00 0 0 1 413.74,247.00 L 387.78,247.00 A 165.03,165.03 0 0 0 273.89,99.02 Z" fill="url(#goldBody)"/>
-    <path d="M 273.89,412.98 A 158.00,158.00 0 0 0 413.74,265.00 L 387.78,265.00 A 165.03,165.03 0 0 1 273.89,412.98 Z" fill="url(#goldBody)"/>
-    <path d="M 256.0,26.0 Q 248.5,154.0 242.0,256.0 Q 248.5,358.0 256.0,486.0 L 256.0,26.0 Z" fill="url(#goldHighlight)"/>
-    <path d="M 256.0,26.0 L 256.0,486.0 Q 263.5,358.0 270.0,256.0 Q 263.5,154.0 256.0,26.0 Z" fill="url(#goldShadow)"/>
-    <path d="M 12.0,256.0 Q 148.0,250.0 256.0,244.5 Q 364.0,250.0 500.0,256.0 L 12.0,256.0 Z" fill="url(#goldHighlight)"/>
-    <path d="M 12.0,256.0 L 500.0,256.0 Q 364.0,262.0 256.0,267.5 Q 148.0,262.0 12.0,256.0 Z" fill="url(#goldShadow)"/>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="178 -18 420 420" width="100%" height="100%" role="img" aria-label="ЭКИПАЖ СТУДИЯ">
+  <title>ЭКИПАЖ. СТУДИЯ</title>
+  <g id="symbol" fill="#93672E">
+    <path id="arc-upper" d="M290 151 C310 117 346 97 384.5 97 C442 97 487 136 493 189 H466 C462 143 430 101 388 99.3 C352 98 317 115 299 153 Z"/>
+    <path id="arc-lower" d="M288 241 C307 274 343 293 385.5 293 C441 293 487 253 493 199 H466 C461 246 429 289 388 290.5 C351 292 315 272 297 237.8 Z"/>
+    <path id="star" d="M386.5 65 L397.3 188.8 L590 194.5 L397.3 200.6 L386.5 315 L376.9 200.6 L186.8 194.5 L376.9 188.8 Z"/>
+    <g id="facets" fill="#B08544">
+      <path d="M386.5 65 L397.3 188.8 L386.5 194.5 Z M386.5 194.5 L590 194.5 L397.3 188.8 Z M386.5 194.5 L386.5 315 L397.3 200.6 Z M186.8 194.5 L386.5 194.5 L376.9 188.8 Z"/>
+    </g>
   </g>
 </svg>

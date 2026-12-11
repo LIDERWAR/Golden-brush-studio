@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load security_tags %}
 
 {% block title %}Личный кабинет: {{ data.project.title|default:'Партнерский профиль' }} — ЭКИПАЖ{% endblock %}
 {% block meta_desc %}Цифровой кабинет заказчика ЭКИПАЖ: накопительная система скидок, контроль стадий работ, бэкстейдж мастерской, сметы и проектная документация.{% endblock %}
@@ -74,7 +75,7 @@
             </div>
 
             <div class="portal-header-actions">
-                <a href="tel:{{ data.project.artisan_phone|default:'+74958904422' }}" class="btn btn-primary">
+                <a href="{{ data.project.artisan_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="btn btn-primary">
                     Связаться с куратором
                 </a>
                 <form method="post" action="{% url 'portal:logout' %}" style="display: inline; margin: 0;">
@@ -154,7 +155,7 @@
                     <span class="tier-next-goal">{{ data.tier.next_tier_label }}</span>
                 </div>
                 <div class="tier-action-wrap">
-                    <a href="tel:+74958904422" class="btn btn-secondary">
+                    <a href="tel:+79037702462" class="btn btn-secondary">
                         Рассчитать следующий объект со скидкой
                     </a>
                 </div>
@@ -275,8 +276,8 @@
                         Личный контроль подготовки оснований, колеровки и финишного нанесения минеральных фактур.
                     </p>
                     <div class="curator-actions">
-                        <a href="tel:{{ data.project.artisan_phone|default:'+74958904422' }}" class="btn btn-secondary curator-phone-btn">
-                            {{ data.project.artisan_phone|default:'+7 (495) 890-44-22' }}
+                        <a href="{{ data.project.artisan_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="btn btn-secondary curator-phone-btn">
+                            {{ data.project.artisan_phone|default:'+7 (903) 770-24-62' }}
                         </a>
                         <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-primary curator-tg-btn">
                             Написать в Telegram
@@ -354,7 +355,7 @@
                 Ваш партнерский профиль активирован. Чтобы прикрепить объект к трекеру, получить точный сметный расчет со скидкой и бесплатный выезд инженера-технолога на замер геометрии стен — отправьте заявку или свяжитесь с куратором мастерской.
             </p>
             <div class="empty-card-actions">
-                <a href="tel:+74958904422" class="btn btn-primary">
+                <a href="tel:+79037702462" class="btn btn-primary">
                     Заказать аудит и замер объекта
                 </a>
                 <a href="/partners/" class="btn btn-secondary">

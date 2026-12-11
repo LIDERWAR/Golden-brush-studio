@@ -150,6 +150,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 17. Cookie & Technical Data Notice Banner
     initCookieConsentBanner();
+
+    // 18. Photo Zoom Lightbox for detailed coating & artwork inspection
+    initPhotoZoomLightbox();
 });
 
 // Analytics Goal Dispatcher (Yandex.Metrika)
@@ -678,10 +681,6 @@ function initHeroSlider() {
     ];
 
     let currentIndex = 0;
-    const duration = 7000; // 7 seconds per slide
-    let startTime = null;
-    let animationFrame = null;
-    let isPaused = false;
 
     function goToSlide(index) {
         slides[currentIndex].classList.remove('active');
@@ -693,28 +692,9 @@ function initHeroSlider() {
         if (slideTitleEl) slideTitleEl.textContent = slideData[currentIndex].title;
         if (slideMetaEl) slideMetaEl.textContent = slideData[currentIndex].meta;
 
-        startTime = performance.now();
-        if (progressBar) progressBar.style.width = '0%';
-    }
-
-    function tick(now) {
-        if (!startTime) startTime = now;
-
-        if (!isPaused) {
-            const elapsed = now - startTime;
-            const progress = Math.min(elapsed / duration, 1);
-            if (progressBar) {
-                progressBar.style.width = (progress * 100) + '%';
-            }
-            if (progress >= 1) {
-                goToSlide(currentIndex + 1);
-            }
-        } else {
-            // Adjust start time so pause doesn't skip
-            startTime += 16;
+        if (progressBar) {
+            progressBar.style.width = (((currentIndex + 1) / slides.length) * 100) + '%';
         }
-
-        animationFrame = requestAnimationFrame(tick);
     }
 
     if (prevBtn) {
@@ -731,13 +711,9 @@ function initHeroSlider() {
         });
     }
 
-    if (cardEl) {
-        cardEl.addEventListener('mouseenter', () => { isPaused = true; });
-        cardEl.addEventListener('mouseleave', () => { isPaused = false; });
+    if (progressBar) {
+        progressBar.style.width = (((currentIndex + 1) / slides.length) * 100) + '%';
     }
-
-    // Start auto slider
-    animationFrame = requestAnimationFrame(tick);
 }
 
 // 7. Live Wall Area Calculator (Goldshell Style)
@@ -1268,18 +1244,40 @@ function initGeneralContactModal() {
     const contactModal = document.getElementById('contactModal');
     if (!contactModal) return;
 
+    const form = document.getElementById('generalContactForm');
+
     document.querySelectorAll('.btn-open-contact').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             if (typeof window.closeMobileDrawer === 'function') {
                 window.closeMobileDrawer();
             }
+            if (form) {
+                const prefillInterest = btn.getAttribute('data-prefill-interest');
+                const prefillMessage = btn.getAttribute('data-prefill-message');
+                if (prefillInterest) {
+                    const interestField = form.querySelector('[name="interest"]');
+                    if (interestField) {
+                        if (interestField.tagName === 'SELECT') {
+                            const matched = Array.from(interestField.options).find(
+                                opt => opt.value === prefillInterest || opt.textContent.trim() === prefillInterest
+                            );
+                            if (matched) interestField.value = matched.value;
+                        } else {
+                            interestField.value = prefillInterest;
+                        }
+                    }
+                }
+                if (prefillMessage) {
+                    const msgField = form.querySelector('[name="message"]');
+                    if (msgField) msgField.value = prefillMessage;
+                }
+            }
             contactModal.classList.add('active');
             document.body.classList.add('drawer-open');
         });
     });
 
-    const form = document.getElementById('generalContactForm');
     if (!form) return;
 
     form.addEventListener('submit', async (e) => {
@@ -1517,31 +1515,7 @@ function initRestorationSlider() {
         });
     }
 
-    // Auto-advance loop every 3 seconds (Client requirement: 3s slideshow)
-    let autoTimer = null;
-    function startAutoScroll() {
-        stopAutoScroll();
-        autoTimer = setInterval(scrollNext, 3000);
-    }
-    function stopAutoScroll() {
-        if (autoTimer) {
-            clearInterval(autoTimer);
-            autoTimer = null;
-        }
-    }
-    function resetAutoScroll() {
-        stopAutoScroll();
-        startAutoScroll();
-    }
-
-    track.addEventListener('mouseenter', stopAutoScroll);
-    track.addEventListener('mouseleave', startAutoScroll);
-    track.addEventListener('touchstart', stopAutoScroll, { passive: true });
-    track.addEventListener('touchend', () => {
-        setTimeout(startAutoScroll, 2500);
-    }, { passive: true });
-
-    startAutoScroll();
+    function resetAutoScroll() {}
 }
 window.initRestorationSlider = initRestorationSlider;
 
@@ -1703,7 +1677,6 @@ window.initUnifiedShowcaseModal = function(cfg) {
     let currentIndex = 0;
     let activeModalIndex = 0;
     let activePhotoIndex = 0;
-    let autoTimer = null;
 
     function lockShowcaseMetaRowHeight() {
         if (!showcaseMeta || typeof cfg.formatShowcaseMeta !== 'function') return;
@@ -1781,42 +1754,19 @@ window.initUnifiedShowcaseModal = function(cfg) {
         if (showcaseLink && isSafeMediaUrl(item.url)) showcaseLink.href = item.url;
     }
 
-    function stopAutoTimer() {
-        if (autoTimer) {
-            clearInterval(autoTimer);
-            autoTimer = null;
-        }
-    }
-    function startAutoTimer() {
-        stopAutoTimer();
-        if (items.length > 1) {
-            autoTimer = setInterval(() => updateShowcase(currentIndex + 1), 3000);
-        }
-    }
-    function resetAutoTimer() {
-        stopAutoTimer();
-        startAutoTimer();
-    }
-
     if (showcasePrevBtn) {
         showcasePrevBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             updateShowcase(currentIndex - 1);
-            resetAutoTimer();
         });
     }
     if (showcaseNextBtn) {
         showcaseNextBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             updateShowcase(currentIndex + 1);
-            resetAutoTimer();
         });
     }
     if (showcaseFrame) {
-        showcaseFrame.addEventListener('mouseenter', stopAutoTimer);
-        showcaseFrame.addEventListener('mouseleave', startAutoTimer);
-        showcaseFrame.addEventListener('touchstart', stopAutoTimer, { passive: true });
-        showcaseFrame.addEventListener('touchend', () => setTimeout(startAutoTimer, 2000), { passive: true });
         showcaseFrame.addEventListener('click', (e) => {
             if (e.target.closest('.slide-nav-btn')) return;
             openModal(currentIndex);
@@ -1825,8 +1775,6 @@ window.initUnifiedShowcaseModal = function(cfg) {
     if (showcaseOpenModalBtn) {
         showcaseOpenModalBtn.addEventListener('click', () => openModal(currentIndex));
     }
-
-    startAutoTimer();
 
     function renderModalPhotos() {
         const item = items[activeModalIndex];
@@ -1891,7 +1839,6 @@ window.initUnifiedShowcaseModal = function(cfg) {
     }
 
     function openModal(index) {
-        stopAutoTimer();
         activeModalIndex = ((index % items.length) + items.length) % items.length;
         activePhotoIndex = 0;
         renderModal();
@@ -1904,7 +1851,6 @@ window.initUnifiedShowcaseModal = function(cfg) {
     function closeModal() {
         if (modal) modal.style.display = 'none';
         document.body.style.overflow = '';
-        startAutoTimer();
     }
 
     if (modalPrevBtn) modalPrevBtn.addEventListener('click', () => { activePhotoIndex -= 1; renderModalPhotos(); });
@@ -2012,3 +1958,246 @@ function initCookieConsentBanner() {
     if (acceptBtn) acceptBtn.addEventListener('click', () => applyChoice('all'));
     if (essentialBtn) essentialBtn.addEventListener('click', () => applyChoice('essential'));
 }
+
+// 18. Fullscreen Photo Zoom & Pan Lightbox
+function initPhotoZoomLightbox() {
+    let overlay = document.getElementById('photoZoomOverlay');
+    let zoomImg = null;
+    let captionEl = null;
+    let toggleBtn = null;
+    let closeBtn = null;
+    let stageEl = null;
+
+    let isZoomed = false;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragBaseX = 0;
+    let dragBaseY = 0;
+    let pointerMoved = false;
+    const ZOOM_SCALE = 2.2;
+
+    function buildOverlay() {
+        if (overlay) return;
+        overlay = document.createElement('div');
+        overlay.id = 'photoZoomOverlay';
+        overlay.className = 'photo-zoom-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Детальный просмотр фотографии');
+
+        const toolbar = document.createElement('div');
+        toolbar.className = 'photo-zoom-toolbar';
+
+        captionEl = document.createElement('div');
+        captionEl.className = 'photo-zoom-caption';
+
+        const controls = document.createElement('div');
+        controls.className = 'photo-zoom-controls';
+
+        toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'photo-zoom-btn';
+        toggleBtn.textContent = 'Увеличить';
+
+        closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'photo-zoom-close';
+        closeBtn.setAttribute('aria-label', 'Закрыть детальный просмотр');
+        closeBtn.textContent = '×';
+
+        controls.appendChild(toggleBtn);
+        controls.appendChild(closeBtn);
+        toolbar.appendChild(captionEl);
+        toolbar.appendChild(controls);
+
+        stageEl = document.createElement('div');
+        stageEl.className = 'photo-zoom-stage';
+
+        zoomImg = document.createElement('img');
+        zoomImg.className = 'photo-zoom-img';
+        zoomImg.alt = '';
+        zoomImg.draggable = false;
+        stageEl.appendChild(zoomImg);
+
+        const hintEl = document.createElement('div');
+        hintEl.className = 'photo-zoom-hint';
+        hintEl.textContent = 'Нажмите на фото для приближения или перетаскивайте мышью • Esc — закрыть';
+
+        overlay.appendChild(toolbar);
+        overlay.appendChild(stageEl);
+        overlay.appendChild(hintEl);
+        document.body.appendChild(overlay);
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setZoomState(!isZoomed);
+        });
+
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeOverlay();
+        });
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay || e.target === stageEl) {
+                closeOverlay();
+            }
+        });
+
+        zoomImg.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+            pointerMoved = false;
+            if (!isZoomed) return;
+            isDragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragBaseX = panX;
+            dragBaseY = panY;
+            zoomImg.classList.add('dragging');
+            if (zoomImg.setPointerCapture && e.pointerId !== undefined) {
+                try { zoomImg.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+        });
+
+        zoomImg.addEventListener('pointermove', (e) => {
+            if (!isDragging || !isZoomed) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            if (Math.hypot(dx, dy) > 5) {
+                pointerMoved = true;
+            }
+            panX = clampPan(dragBaseX + dx, stageEl.clientWidth);
+            panY = clampPan(dragBaseY + dy, stageEl.clientHeight);
+            applyTransform();
+        });
+
+        function endDrag(e) {
+            if (isDragging && zoomImg.releasePointerCapture && e.pointerId !== undefined) {
+                try { zoomImg.releasePointerCapture(e.pointerId); } catch (err) {}
+            }
+            isDragging = false;
+            zoomImg.classList.remove('dragging');
+        }
+
+        zoomImg.addEventListener('pointerup', endDrag);
+        zoomImg.addEventListener('pointercancel', endDrag);
+
+        zoomImg.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (pointerMoved) {
+                pointerMoved = false;
+                return;
+            }
+            if (!isZoomed) {
+                const rect = zoomImg.getBoundingClientRect();
+                const offsetX = rect.width ? (rect.left + rect.width / 2 - e.clientX) : 0;
+                const offsetY = rect.height ? (rect.top + rect.height / 2 - e.clientY) : 0;
+                panX = clampPan(offsetX * 0.9, stageEl.clientWidth);
+                panY = clampPan(offsetY * 0.9, stageEl.clientHeight);
+                setZoomState(true);
+            } else {
+                setZoomState(false);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!overlay || !overlay.classList.contains('active')) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                closeOverlay();
+            }
+        }, true);
+    }
+
+    function clampPan(val, viewportAxis) {
+        const limit = Math.max(220, Math.round(viewportAxis * 0.72));
+        return Math.max(-limit, Math.min(limit, val));
+    }
+
+    function applyTransform() {
+        if (!zoomImg) return;
+        if (isZoomed) {
+            zoomImg.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${ZOOM_SCALE})`;
+            zoomImg.classList.add('zoomed');
+            if (toggleBtn) toggleBtn.textContent = '1× Сбросить';
+        } else {
+            panX = 0;
+            panY = 0;
+            zoomImg.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            zoomImg.classList.remove('zoomed');
+            if (toggleBtn) toggleBtn.textContent = 'Увеличить 2.2×';
+        }
+    }
+
+    function setZoomState(nextZoomed) {
+        isZoomed = !!nextZoomed;
+        if (!isZoomed) {
+            panX = 0;
+            panY = 0;
+        }
+        applyTransform();
+    }
+
+    function openOverlay(src, title) {
+        if (!src || !isSafeMediaUrl(src)) return;
+        buildOverlay();
+        zoomImg.src = src;
+        zoomImg.alt = title || '';
+        captionEl.textContent = title || '';
+        captionEl.style.display = title ? 'block' : 'none';
+        setZoomState(false);
+        overlay.classList.add('active');
+        document.body.classList.add('drawer-open');
+    }
+
+    function closeOverlay() {
+        if (!overlay) return;
+        overlay.classList.remove('active');
+        setZoomState(false);
+        const anyModalOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(
+            m => m.classList.contains('active') || getComputedStyle(m).display === 'flex'
+        );
+        if (!anyModalOpen) {
+            document.body.classList.remove('drawer-open');
+        }
+    }
+
+    function resolveCaption(targetImg) {
+        if (!targetImg) return '';
+        const container = targetImg.closest('.modal-media-stage, .about-photo-window, div');
+        if (container) {
+            const cap = container.querySelector(
+                '#projectDetailPhotoCaption, #materialDetailPhotoCaption, #aboutPhotoCaption, #modalPhotoCaptionText, #matModalPhotoCaptionText, #artModalPhotoCaptionText'
+            );
+            if (cap && cap.textContent.trim() && getComputedStyle(cap).display !== 'none') {
+                return cap.textContent.trim();
+            }
+        }
+        return targetImg.getAttribute('alt') || '';
+    }
+
+    document.addEventListener('click', (e) => {
+        const zoomBtn = e.target.closest('.media-zoom-btn[data-zoom-target]');
+        if (zoomBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const targetImg = document.getElementById(zoomBtn.getAttribute('data-zoom-target'));
+            if (targetImg) {
+                openOverlay(targetImg.currentSrc || targetImg.getAttribute('src'), resolveCaption(targetImg));
+            }
+            return;
+        }
+
+        const imgTrigger = e.target.closest('img.zoomable-photo, .restoration-slide-img img');
+        if (imgTrigger) {
+            e.preventDefault();
+            e.stopPropagation();
+            openOverlay(imgTrigger.currentSrc || imgTrigger.getAttribute('src'), resolveCaption(imgTrigger));
+        }
+    });
+}
+

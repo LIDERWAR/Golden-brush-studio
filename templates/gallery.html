@@ -18,7 +18,7 @@
     "url": "https://equipage-studio.ru/gallery/",
     "image": "https://equipage-studio.ru/static/images/art_canvas.jpg",
     "description": "Интерьерная живопись, графика, керамика и арт-объекты Александра Попыкина для частных и общественных пространств.",
-    "telephone": "+74958904422",
+    "telephone": "+79037702462",
     "address": {
         "@type": "PostalAddress",
         "addressLocality": "Москва",
@@ -117,7 +117,8 @@
                 <!-- Modal Media with Multi-Angle Gallery Stage + Thumbnails -->
                 <div class="modal-media-col">
                     <div class="modal-media-stage">
-                        <img id="artModalImg" src="" alt="">
+                        <img id="artModalImg" src="" alt="" class="zoomable-photo" data-zoom-trigger="modal">
+                        <button type="button" class="media-zoom-btn" data-zoom-target="artModalImg" aria-label="Увеличить изображение">Увеличить</button>
                         
                         <button type="button" id="artModalPrevBtn" aria-label="Предыдущий ракурс" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.2); font-size: 1.4rem; cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
                             ‹
@@ -256,7 +257,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeCategoryArtworks = [];
     let activeModalIndex = 0;
     let activeArtPhotoIndex = 0;
-    const cardTimers = [];
 
     function lockGalleryCardHeights() {
         const cardMeasurements = [];
@@ -388,44 +388,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        let cardTimer = null;
-        function stopCardTimer() {
-            if (cardTimer) {
-                clearInterval(cardTimer);
-                cardTimer = null;
-            }
-        }
-        function startCardTimer() {
-            stopCardTimer();
-            if (artworks.length > 1 && (!modal || modal.style.display !== 'flex')) {
-                cardTimer = setInterval(() => updateCardDisplay(currentIndex + 1), 3500);
-            }
-        }
-        cardTimers.push({ start: startCardTimer, stop: stopCardTimer });
-
         if (prevBtn) {
             prevBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 updateCardDisplay(currentIndex - 1);
-                startCardTimer();
             });
         }
         if (nextBtn) {
             nextBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 updateCardDisplay(currentIndex + 1);
-                startCardTimer();
             });
         }
 
-        card.addEventListener('mouseenter', stopCardTimer);
-        card.addEventListener('mouseleave', startCardTimer);
-        card.addEventListener('touchstart', stopCardTimer, { passive: true });
-        card.addEventListener('touchend', () => setTimeout(startCardTimer, 2000), { passive: true });
-        setTimeout(startCardTimer, cardIdx * 650);
-
         function openModalForThisCard() {
-            cardTimers.forEach(t => t.stop());
             activeCategoryArtworks = artworks;
             activeModalIndex = currentIndex;
             activeArtPhotoIndex = 0;
@@ -553,7 +529,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeModal() {
         modal.style.display = 'none';
         document.body.style.overflow = '';
-        cardTimers.forEach(t => t.start());
     }
 
     if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeModal);

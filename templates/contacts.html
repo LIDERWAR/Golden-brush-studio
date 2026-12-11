@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load security_tags %}
 
 {% block title %}Контакты — ЭКИПАЖ | Художественно-декоративные работы{% endblock %}
 {% block meta_desc %}Контакты мастерской ЭКИПАЖ. Прямой диалог с создателями: телефон, Telegram, Max. Реализация проектов в Москве и по всей России.{% endblock %}
@@ -30,13 +31,22 @@
                 <div style="display: flex; flex-direction: column; gap: 1.75rem;">
                     <!-- Phone -->
                     <div>
-                        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-bronze); font-weight: 600; margin-bottom: 0.35rem;">
-                            Телефон для связи
+                        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-bronze); font-weight: 600; margin-bottom: 0.45rem;">
+                            Телефоны для связи
                         </div>
-                        <a href="tel:{{ home_config.contact_phone|default:'+74958904422' }}" style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); text-decoration: none; display: inline-block;">
-                            {{ home_config.contact_phone|default:'+7 (495) 890-44-22' }}
-                        </a>
-                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">
+                        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+                            <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" style="font-size: 1.35rem; font-weight: 700; color: var(--text-main); text-decoration: none; display: inline-block;">
+                                {{ home_config.contact_phone|default:'+7 (903) 770-24-62' }}
+                            </a>
+                            {% with sec_phone=home_config.contact_phone_secondary|default:'+7 (911) 012-89-90' %}
+                            {% if sec_phone %}
+                            <a href="{{ sec_phone|tel_href }}" style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); text-decoration: none; display: inline-block;">
+                                {{ sec_phone }}
+                            </a>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem;">
                             Ежедневно с 10:00 до 19:00 (МСК)
                         </div>
                     </div>

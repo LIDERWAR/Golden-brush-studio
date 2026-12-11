@@ -41,7 +41,13 @@ class HomePageConfig(models.Model):
     hero_title = models.CharField(
         'Hero: Главный заголовок',
         max_length=200,
-        default='Художественно-декоративные работы под ключ',
+        default='Авторская декоративная отделка для ресторанов и частных интерьеров',
+        blank=True
+    )
+    hero_subtitle = models.CharField(
+        'Hero: Подзаголовок под фото',
+        max_length=255,
+        default='Фактурные покрытия, роспись и барельефы. От образца до реализации на объекте',
         blank=True
     )
     hero_bg_image = models.ImageField(
@@ -69,7 +75,7 @@ class HomePageConfig(models.Model):
     )
     portal1_img_url = models.CharField('Портал 1: Резервный URL / путь', max_length=255, default='/static/images/case_bar_coyote.jpg', blank=True)
 
-    portal2_title = models.CharField('Портал 2: Заголовок', max_length=150, default='Декоративные покрытия и роспись стен', blank=True)
+    portal2_title = models.CharField('Портал 2: Заголовок', max_length=150, default='Декоративные покрытия, роспись стен и барельеф', blank=True)
     portal2_link = models.CharField('Портал 2: Ссылка', max_length=200, default='/materials/', blank=True)
     portal2_image = models.ImageField(
         'Портал 2: Загрузить фото',
@@ -148,7 +154,8 @@ class HomePageConfig(models.Model):
     calc_guarantee_text = models.CharField('Калькулятор: Текст гарантии под кнопкой', max_length=255, default='Бесплатный выезд технолога с образцами по Москве и МО • Замер и точная смета', blank=True)
 
     # 6. Прямые контакты и соцсети студии
-    contact_phone = models.CharField('Телефон для связи', max_length=50, default='+7 (495) 890-44-22', blank=True)
+    contact_phone = models.CharField('Телефон 1 (основной)', max_length=50, default='+7 (903) 770-24-62', blank=True)
+    contact_phone_secondary = models.CharField('Телефон 2 (дополнительный)', max_length=50, default='+7 (911) 012-89-90', blank=True)
     contact_email = models.EmailField('Email', default='welcome@equipage-studio.ru', blank=True)
     contact_address = models.CharField('Адрес студии / мастерской', max_length=255, default='Москва, Центр дизайна ARTPLAY / Мастерская на Яузе', blank=True)
     telegram_url = models.CharField('Ссылка Telegram', max_length=200, default='https://t.me/equipage_studio', blank=True)

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ material.name }} — Декоративные покрытия и роспись стен ЭКИПАЖ{% endblock %}
-{% block meta_desc %}{{ material.name }} — декоративные покрытия и роспись стен ЭКИПАЖ.{% endblock %}
+{% block title %}{{ material.name }} — Декоративные покрытия, роспись стен и барельеф ЭКИПАЖ{% endblock %}
+{% block meta_desc %}{{ material.name }} — декоративные покрытия, роспись стен и барельеф ЭКИПАЖ.{% endblock %}
 
 {% block content %}
 <div class="material-detail-page" style="padding-top: 8rem; padding-bottom: 6rem; background-color: var(--bg-primary);">
@@ -11,7 +11,7 @@
             <ol style="display: flex; list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: var(--text-muted); gap: 0.5rem; align-items: center; flex-wrap: wrap;">
                 <li><a href="/" style="color: var(--text-muted); text-decoration: none;">Главная</a></li>
                 <li style="color: var(--border-subtle);">/</li>
-                <li><a href="{% url 'materials:list' %}" style="color: var(--text-muted); text-decoration: none;">Декоративные покрытия и роспись стен</a></li>
+                <li><a href="{% url 'materials:list' %}" style="color: var(--text-muted); text-decoration: none;">Декоративные покрытия, роспись стен и барельеф</a></li>
                 <li style="color: var(--border-subtle);">/</li>
                 <li style="color: var(--text-main); font-weight: 500;">{{ material.name }}</li>
             </ol>
@@ -22,7 +22,8 @@
             <!-- Media Column -->
             <div>
                 <div style="background: #16181d; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-subtle); position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.06);">
-                    <img id="materialDetailMainImg" src="{{ material.display_image }}" alt="{{ material.name }}" style="width: 100%; height: auto; min-height: 400px; max-height: 540px; object-fit: cover; display: block;">
+                    <img id="materialDetailMainImg" src="{{ material.display_image }}" alt="{{ material.name }}" class="zoomable-photo" data-zoom-trigger="detail" style="width: 100%; height: auto; min-height: 400px; max-height: 540px; object-fit: cover; display: block; cursor: zoom-in;">
+                <button type="button" class="media-zoom-btn" data-zoom-target="materialDetailMainImg" aria-label="Увеличить изображение">Увеличить</button>
                     {% if material.badge %}
                     <div style="position: absolute; top: 1.25rem; left: 1.25rem; background: rgba(20, 22, 26, 0.85); backdrop-filter: blur(8px); color: var(--accent-bronze); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.4rem 1rem; border-radius: 4px; border: 1px solid rgba(197, 160, 89, 0.3);">
                         {{ material.badge }}
@@ -60,7 +61,7 @@
 
             <!-- Info Column (Minimal Visual Mode) -->
             <div>
-                <div class="eyebrow">Декоративные покрытия и роспись стен</div>
+                <div class="eyebrow">Декоративные покрытия, роспись стен и барельеф</div>
                 <h1 style="font-family: var(--font-heading); font-size: clamp(2rem, 4vw, 3rem); color: var(--text-main); margin: 0 0 1.25rem; font-weight: 500; line-height: 1.2;">
                     {{ material.name }}
                 </h1>
@@ -93,7 +94,7 @@
                     </h3>
                 </div>
                 <a href="{% url 'materials:list' %}" class="btn btn-secondary">
-                    Декоративные покрытия и роспись стен
+                    Вернуться в каталог: декоративные покрытия, роспись стен и барельеф
                 </a>
             </div>
 

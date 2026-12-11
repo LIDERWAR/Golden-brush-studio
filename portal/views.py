@@ -46,7 +46,7 @@ def get_demo_context():
             'progress_percent': 65,
             'status_display': 'В активной работе',
             'lead_artisan': 'Александр Попыкин (Арт-директор)',
-            'artisan_phone': '+7 (495) 890-44-22',
+            'artisan_phone': '+7 (903) 770-24-62',
             'start_date': '15.09.2026',
             'estimated_completion': '25.10.2026',
         },
@@ -412,7 +412,8 @@ def portal_register(request):
         # Persist CRM lead without leaking the PIN code
         try:
             from leads.models import Lead
-            Lead.objects.create(
+            from leads.services import send_lead_notifications
+            lead = Lead.objects.create(
                 name=full_name,
                 company=company,
                 phone=phone,
@@ -425,6 +426,7 @@ def portal_register(request):
                 marketing_consent=marketing_consent,
                 consent_timestamp=now,
             )
+            send_lead_notifications(lead)
         except Exception:
             pass
 
@@ -882,7 +884,8 @@ def portal_profile(request):
             if action == 'request_sample_box':
                 try:
                     from leads.models import Lead
-                    Lead.objects.create(
+                    from leads.services import send_lead_notifications
+                    lead = Lead.objects.create(
                         name=client.full_name,
                         company=client.company or '',
                         phone=client.phone,
@@ -892,6 +895,7 @@ def portal_profile(request):
                         service_needed="Кейс образцов по адресу из профиля",
                         message=f"Адрес доставки: {client.delivery_address or 'Уточнить у клиента'}. Связь через: {client.preferred_messenger}",
                     )
+                    send_lead_notifications(lead)
                     status_message = 'Заявка на кейс образцов принята! Образцы будут направлены по вашему адресу доставки.'
                 except Exception:
                     status_message = 'Ошибка при создании заявки на образцы. Пожалуйста, свяжитесь с нами напрямую.'
@@ -900,7 +904,8 @@ def portal_profile(request):
             elif action == 'request_art_fitting':
                 try:
                     from leads.models import Lead
-                    Lead.objects.create(
+                    from leads.services import send_lead_notifications
+                    lead = Lead.objects.create(
                         name=client.full_name,
                         company=client.company or '',
                         phone=client.phone,
@@ -910,6 +915,7 @@ def portal_profile(request):
                         service_needed="Бесплатная примерка картин в интерьере объекта",
                         message=f"Адрес объекта: {client.delivery_address or 'Уточнить'}. Пожелания: {client.client_wishes or 'Без примечаний'}",
                     )
+                    send_lead_notifications(lead)
                     status_message = 'Заявка на примерку картин принята! Куратор студии свяжется с вами для согласования удобного дня.'
                 except Exception:
                     status_message = 'Ошибка при заказе примерки.'
@@ -918,7 +924,8 @@ def portal_profile(request):
             elif action == 'request_laser_audit':
                 try:
                     from leads.models import Lead
-                    Lead.objects.create(
+                    from leads.services import send_lead_notifications
+                    lead = Lead.objects.create(
                         name=client.full_name,
                         company=client.company or '',
                         phone=client.phone,
@@ -928,6 +935,7 @@ def portal_profile(request):
                         service_needed="Лазерный замер геометрии и аудит основания",
                         message=f"Адрес объекта: {client.delivery_address or 'Уточнить'}",
                     )
+                    send_lead_notifications(lead)
                     status_message = 'Заявка на выездной аудит стен принята! Технолог Александр Попыкин свяжется с вами для подтверждения времени визита.'
                 except Exception:
                     status_message = 'Ошибка при заказе аудита.'

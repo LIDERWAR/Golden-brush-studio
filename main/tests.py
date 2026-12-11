@@ -8,10 +8,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
 from leads.models import Lead
-from leads.services import send_telegram_notification
+from leads.services import send_lead_notifications, send_max_notification, send_telegram_notification
 from main.models import HomePageConfig
 from main.security import is_safe_http_url, safe_json_dumps, sanitize_html
+from materials.models import DecorativeMaterial, MaterialCategory
 from portal.models import ClientAccount, ProjectContract, ProjectDocument
+from projects.models import Project, ProjectCategory
 
 
 class ComplianceAndPagesTests(TestCase):
@@ -52,6 +54,21 @@ class ComplianceAndPagesTests(TestCase):
         self.assertIn('id="about"', home_html)
         self.assertIn('href="/about/" class="btn btn-primary">Подробнее</a>', home_html)
         self.assertIn('Искусство преображения пространства', home_html)
+        self.assertIn('СТУДИЯ', home_html)
+        self.assertIn('Авторская декоративная отделка для ресторанов и частных интерьеров', home_html)
+        self.assertIn('Фактурные покрытия, роспись и барельефы. От образца до реализации на объекте', home_html)
+        self.assertIn('href="/materials/?category=coatings"', home_html)
+        self.assertIn('href="/materials/?category=murals"', home_html)
+        self.assertIn('href="/materials/?category=reliefs"', home_html)
+        self.assertIn('+7 (903) 770-24-62', home_html)
+        self.assertIn('+7 (911) 012-89-90', home_html)
+        self.assertNotIn('890-44-22', home_html)
+        self.assertNotIn('class="header-login-btn"', home_html)
+        self.assertIn('drawer-link-account', home_html)
+
+        journal_html = self.client.get('/journal/').content.decode('utf-8')
+        self.assertNotIn('/#quiz', journal_html)
+        self.assertIn('btn-open-contact', journal_html)
 
         about_html = self.client.get('/about/').content.decode('utf-8')
         self.assertIn('id="aboutPhotoWindow"', about_html)
@@ -255,3 +272,77 @@ class SecurityHardeningTests(TestCase):
         bad_json = self.client.post('/api/quiz-lead/', data='{broken json', content_type='application/json')
         self.assertEqual(bad_json.status_code, 400)
         self.assertNotIn('Expecting property name', bad_json.json().get('error', ''))
+
+    def test_materials_direction_filtering_and_project_case_cta(self):
+        cat_plaster = MaterialCategory.objects.create(name='Штукатурки', slug='plasters')
+        cat_mural = MaterialCategory.objects.create(name='Роспись', slug='murals')
+        cat_relief = MaterialCategory.objects.create(name='Барельеф', slug='reliefs')
+        DecorativeMaterial.objects.create(name='Травертин Classic', slug='travertin-classic', category=cat_plaster)
+        DecorativeMaterial.objects.create(name='Фреска Нева', slug='freska-neva', category=cat_mural)
+        DecorativeMaterial.objects.create(name='Рельеф Скала', slug='relief-skala', category=cat_relief)
+
+        coatings_res = self.client.get('/materials/?category=coatings')
+        self.assertEqual(coatings_res.status_code, 200)
+        coatings_html = coatings_res.content.decode('utf-8')
+        self.assertIn('Травертин Classic', coatings_html)
+        self.assertNotIn('Фреска Нева', coatings_html)
+
+        murals_res = self.client.get('/materials/?category=murals')
+        self.assertEqual(murals_res.status_code, 200)
+        murals_html = murals_res.content.decode('utf-8')
+        self.assertIn('Фреска Нева', murals_html)
+        self.assertNotIn('Рельеф Скала', murals_html)
+
+        reliefs_res = self.client.get('/materials/?category=reliefs')
+        self.assertEqual(reliefs_res.status_code, 200)
+        self.assertIn('Рельеф Скала', reliefs_res.content.decode('utf-8'))
+
+        proj_cat = ProjectCategory.objects.create(name='HoReCa', slug='horeca')
+        proj = Project.objects.create(
+            title='Coyote Ugly',
+            slug='coyote-ugly-test',
+            category=proj_cat,
+            year=2025,
+            short_description='Тестовый проект',
+            scope_of_work='Авторские рельефные покрытия; Художественная роспись',
+        )
+        proj_html = self.client.get(proj.get_absolute_url()).content.decode('utf-8')
+        self.assertNotIn('/#quiz', proj_html)
+        self.assertIn('btn-open-contact', proj_html)
+        self.assertIn('data-zoom-trigger="detail"', proj_html)
+
+    @override_settings(
+        TELEGRAM_BOT_TOKEN='dummy-token',
+        TELEGRAM_CHAT_ID='12345,67890',
+        MAX_BOT_TOKEN='max-secret',
+        MAX_CHAT_ID='max-chat-1',
+    )
+    @patch('leads.services.requests.post')
+    def test_telegram_and_max_notifications_dispatch(self, mock_post):
+        mock_post.return_value = SimpleNamespace(status_code=200, text='ok')
+        lead = Lead.objects.create(
+            name='Тест Заявка',
+            phone='+7 (903) 770-24-62',
+            object_type='Ресторан',
+            message='Тестовое сообщение',
+            pd_consent=True,
+        )
+        res = send_lead_notifications(lead)
+        self.assertTrue(res['telegram'])
+        self.assertTrue(res['max'])
+        # 2 Telegram chats + 1 MAX chat = 3 POST requests
+        self.assertEqual(mock_post.call_count, 3)
+        max_calls = [c for c in mock_post.call_args_list if 'platform-api.max.ru' in c.args[0]]
+        self.assertEqual(len(max_calls), 1)
+        self.assertIn('Тест Заявка', max_calls[0].kwargs['json']['text'])
+        self.assertTrue(send_max_notification(lead))
+
+    def test_no_auto_advance_slide_intervals_in_frontend(self):
+        with open('static/js/main.js', encoding='utf-8') as f:
+            js_code = f.read()
+        with open('templates/gallery.html', encoding='utf-8') as f:
+            gallery_html = f.read()
+        self.assertNotIn('setInterval(scrollNext', js_code)
+        self.assertNotIn('setInterval(() => updateShowcase', js_code)
+        self.assertNotIn('setInterval(() => updateCardDisplay', gallery_html)
+        self.assertIn('initPhotoZoomLightbox', js_code)

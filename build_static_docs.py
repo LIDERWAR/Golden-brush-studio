@@ -59,6 +59,7 @@ def build_docs():
         html = html.replace('url("/static/', 'url("static/')
 
         # Replace internal links
+        html = html.replace('href="/materials/?category=', 'href="materials.html?category=')
         html = html.replace('href="/materials/#', 'href="materials.html#')
         html = html.replace('href="/materials/"', 'href="materials.html"')
         html = html.replace('href="/materials"', 'href="materials.html"')
