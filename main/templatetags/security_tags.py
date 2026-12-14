@@ -21,4 +21,4 @@ def tel_href_filter(value):
         digits = '7' + digits[1:]
     elif len(digits) == 10:
         digits = '7' + digits
-    return f'+{digits}' if digits else ''
+    return f'tel:+{digits}' if digits else ''
