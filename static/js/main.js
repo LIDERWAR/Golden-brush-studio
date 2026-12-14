@@ -631,12 +631,12 @@ function initLightbox() {
     });
 }
 
-// CSRF Token Helper
+// CSRF Token Helper (cookie-first so cached pages stay valid)
 function getCsrfToken() {
-    const meta = document.querySelector('meta[name="csrf-token"]');
-    if (meta) return meta.getAttribute('content');
     const cookie = document.cookie.split('; ').find(row => row.startsWith('csrftoken='));
-    return cookie ? cookie.split('=')[1] : '';
+    if (cookie) return decodeURIComponent(cookie.split('=')[1] || '');
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? (meta.getAttribute('content') || '') : '';
 }
 
 // 6. Architectural Hero Showcase Slider
@@ -1278,6 +1278,21 @@ function initGeneralContactModal() {
         });
     });
 
+    contactModal.querySelectorAll('.btn-select-max').forEach(maxBtn => {
+        maxBtn.addEventListener('click', () => {
+            if (!form) return;
+            const interestField = form.querySelector('[name="interest"]');
+            const msgField = form.querySelector('[name="message"]');
+            const phoneField = form.querySelector('[name="phone"]');
+            if (interestField) interestField.value = 'Связь через мессенджер MAX';
+            if (msgField && !msgField.value.trim()) {
+                msgField.value = 'Прошу написать мне в мессенджер MAX по указанному номеру.';
+            }
+            if (phoneField) phoneField.focus();
+            showToast('Укажите телефон ниже — мы напишем вам в MAX.', true);
+        });
+    });
+
     if (!form) return;
 
     form.addEventListener('submit', async (e) => {
@@ -1312,7 +1327,7 @@ function initGeneralContactModal() {
             marketing_consent: consents.marketing_consent
         };
 
-        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const csrfToken = getCsrfToken();
 
         try {
             const resp = await fetch('/api/quiz-lead/', {

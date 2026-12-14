@@ -1,8 +1,10 @@
 import json
+import os
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core import mail
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
@@ -316,6 +318,8 @@ class SecurityHardeningTests(TestCase):
         TELEGRAM_CHAT_ID='12345,67890',
         MAX_BOT_TOKEN='max-secret',
         MAX_CHAT_ID='max-chat-1',
+        EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
+        LEAD_NOTIFY_EMAIL='welcome@equipage-studio.ru',
     )
     @patch('leads.services.requests.post')
     def test_telegram_and_max_notifications_dispatch(self, mock_post):
@@ -330,12 +334,24 @@ class SecurityHardeningTests(TestCase):
         res = send_lead_notifications(lead)
         self.assertTrue(res['telegram'])
         self.assertTrue(res['max'])
+        self.assertTrue(res['email'])
         # 2 Telegram chats + 1 MAX chat = 3 POST requests
         self.assertEqual(mock_post.call_count, 3)
         max_calls = [c for c in mock_post.call_args_list if 'platform-api.max.ru' in c.args[0]]
         self.assertEqual(len(max_calls), 1)
         self.assertIn('Тест Заявка', max_calls[0].kwargs['json']['text'])
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn('+7 (903) 770-24-62', mail.outbox[0].body)
         self.assertTrue(send_max_notification(lead))
+
+    def test_og_share_logo_and_max_fallback_buttons(self):
+        self.assertTrue(os.path.exists('static/images/og-share-logo.png'))
+        home_html = self.client.get('/').content.decode('utf-8')
+        self.assertIn('og-share-logo.png?v=20261214', home_html)
+        self.assertIn('MAX студии', home_html)
+        self.assertIn('btn-select-max', home_html)
+        contacts_html = self.client.get('/contacts/').content.decode('utf-8')
+        self.assertIn('btn-focus-contact-max', contacts_html)
 
     def test_no_auto_advance_slide_intervals_in_frontend(self):
         with open('static/js/main.js', encoding='utf-8') as f:

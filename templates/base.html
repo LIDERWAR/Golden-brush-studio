@@ -15,7 +15,7 @@
     <meta property="og:url" content="{% block og_url %}https://equipage-studio.ru{{ request.path|default:'/' }}{% endblock %}">
     <meta property="og:title" content="{% block og_title %}{% block title_og %}ЭКИПАЖ — Искусство преображения пространства{% endblock %}{% endblock %}">
     <meta property="og:description" content="{% block og_desc %}{% block meta_desc_og %}Художественно-декоративные работы под ключ: авторские покрытия, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.{% endblock %}{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}https://equipage-studio.ru/static/images/hero_plaster_texture.jpg{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://equipage-studio.ru/static/images/og-share-logo.png?v=20261214{% endblock %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="ЭКИПАЖ — Искусство преображения пространства">
@@ -25,7 +25,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{% block title_tw %}ЭКИПАЖ — Искусство преображения пространства{% endblock %}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_desc %}{% block meta_desc_tw %}Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация.{% endblock %}{% endblock %}">
-    <meta name="twitter:image" content="{% block twitter_image %}https://equipage-studio.ru/static/images/hero_plaster_texture.jpg{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}https://equipage-studio.ru/static/images/og-share-logo.png?v=20261214{% endblock %}">
 
     <!-- Schema.org Microdata (JSON-LD) -->
     <script type="application/ld+json">
@@ -85,7 +85,7 @@
     {% block page_schema %}{% endblock %}
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="/static/css/style.css?v=20261211">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261214">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg?v=20261211">
@@ -402,6 +402,8 @@
                         <li><a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener">Telegram</a></li>
                         {% if home_config.whatsapp_url %}
                         <li><a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener">MAX</a></li>
+                        {% else %}
+                        <li><a href="#contactModal" class="btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру телефона.">MAX</a></li>
                         {% endif %}
                         <li><a href="/journal/">Журнал студии</a></li>
                         <li><a href="/privacy/">Политика конфиденциальности</a></li>
@@ -641,7 +643,7 @@
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
                 Оставьте ваши контакты или напишите нам в мессенджер — мы оперативно ответим на все вопросы и обсудим ваш проект.
             </p>
-            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
                 <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Telegram
                 </a>
@@ -650,6 +652,9 @@
                     MAX
                 </a>
                 {% else %}
+                <button type="button" class="btn btn-secondary btn-select-max" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                    MAX
+                </button>
                 <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Позвонить
                 </a>
@@ -692,6 +697,10 @@
             <a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener" class="contact-bubble-item wa">
                 <i class="fas fa-comment"></i> <span>MAX студии</span>
             </a>
+            {% else %}
+            <button type="button" class="contact-bubble-item wa btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру.">
+                <i class="fas fa-comment"></i> <span>MAX студии</span>
+            </button>
             {% endif %}
             <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="contact-bubble-item tel">
                 <i class="fas fa-phone-alt"></i> <span>{{ home_config.contact_phone|default:'+7 (903) 770-24-62' }}</span>
@@ -725,6 +734,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="/static/js/main.js?v=20261211"></script>
+    <script src="/static/js/main.js?v=20261214"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@ from html import escape
 
 import requests
 from django.conf import settings
+from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
@@ -170,9 +171,53 @@ def send_max_notification(lead) -> bool:
     return any_ok
 
 
+def send_email_notification(lead) -> bool:
+    """
+    Отправляет резервное уведомление о заявке на email (LEAD_NOTIFY_EMAIL),
+    если задан SMTP-сервер (EMAIL_HOST) или кастомный backend для тестов.
+    """
+    recipients_raw = (getattr(settings, 'LEAD_NOTIFY_EMAIL', '') or '').strip()
+    email_host = (getattr(settings, 'EMAIL_HOST', '') or '').strip()
+    email_backend = getattr(settings, 'EMAIL_BACKEND', '') or ''
+    is_test_backend = 'locmem' in email_backend or 'dummy' in email_backend
+    if not recipients_raw or (not email_host and not is_test_backend):
+        return False
+
+    recipients = [addr.strip() for addr in recipients_raw.split(',') if addr.strip()]
+    if not recipients:
+        return False
+
+    html_body, plain_body = _build_lead_summary_lines(lead)
+    subject = f'Новая заявка с сайта ЭКИПАЖ: {lead.name or "Клиент"} ({lead.phone or "без телефона"})'
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@equipage-studio.ru')
+
+    try:
+        sent_count = send_mail(
+            subject=subject[:180],
+            message=plain_body,
+            from_email=from_email,
+            recipient_list=recipients,
+            html_message=html_body.replace('\n', '<br>\n'),
+            fail_silently=False,
+        )
+        if sent_count > 0:
+            logger.info('Email-уведомление по лиду #%s отправлено на %s.', lead.id, ', '.join(recipients))
+            return True
+    except Exception as exc:
+        logger.error('Ошибка отправки Email по лиду #%s: %s', lead.id, exc)
+    return False
+
+
 def send_lead_notifications(lead) -> dict:
-    """Dispatches new lead notifications to configured messenger channels (Telegram & MAX)."""
-    return {
+    """Dispatches new lead notifications to configured messenger and email channels."""
+    results = {
         'telegram': send_telegram_notification(lead),
         'max': send_max_notification(lead),
+        'email': send_email_notification(lead),
     }
+    if not any(results.values()):
+        logger.warning(
+            'Ни один канал уведомлений (Telegram/MAX/Email) не доставил лид #%s. Проверьте .env.',
+            lead.id,
+        )
+    return results

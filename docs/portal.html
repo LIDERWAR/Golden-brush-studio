@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="8ncpdSYQbzvJAfhBocdrj284Ry5yKBg3NmKmzDfVOgYezxZJEtXAG39wOb6P4WdL">
+    <meta name="csrf-token" content="JCRID3NgdmLHDDTpQpV8Hf1JyAoFzVhwzJ6IdaN5ypRevK7w78LaiB6y0DXDT4Sp">
     <title>Личный кабинет: Пентхаус на Патриарших прудах, 240 м² — ЭКИПАЖ</title>
     <meta name="description" content="Цифровой кабинет заказчика ЭКИПАЖ: накопительная система скидок, контроль стадий работ, бэкстейдж мастерской, сметы и проектная документация.">
     <meta name="robots" content="noindex, nofollow">
@@ -15,7 +15,7 @@
     <meta property="og:url" content="https://equipage-studio.ru/portal/">
     <meta property="og:title" content="ЭКИПАЖ — Искусство преображения пространства">
     <meta property="og:description" content="Художественно-декоративные работы под ключ: авторские покрытия, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.">
-    <meta property="og:image" content="https://equipage-studio.ru/static/images/hero_plaster_texture.jpg">
+    <meta property="og:image" content="https://equipage-studio.ru/static/images/og-share-logo.png?v=20261214">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="ЭКИПАЖ — Искусство преображения пространства">
@@ -25,7 +25,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="ЭКИПАЖ — Искусство преображения пространства">
     <meta name="twitter:description" content="Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация.">
-    <meta name="twitter:image" content="https://equipage-studio.ru/static/images/hero_plaster_texture.jpg">
+    <meta name="twitter:image" content="https://equipage-studio.ru/static/images/og-share-logo.png?v=20261214">
 
     <!-- Schema.org Microdata (JSON-LD) -->
     <script type="application/ld+json">
@@ -85,7 +85,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261211">
+    <link rel="stylesheet" href="static/css/style.css?v=20261214">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -350,7 +350,7 @@
                     Связаться с куратором
                 </a>
                 <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="8ncpdSYQbzvJAfhBocdrj284Ry5yKBg3NmKmzDfVOgYezxZJEtXAG39wOb6P4WdL">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="JCRID3NgdmLHDDTpQpV8Hf1JyAoFzVhwzJ6IdaN5ypRevK7w78LaiB6y0DXDT4Sp">
                     <button type="submit" class="btn btn-secondary btn-portal-logout">
                         Выйти
                     </button>
@@ -784,6 +784,8 @@
                         
                         <li><a href="https://t.me/equipage_studio" target="_blank" rel="noopener">Telegram</a></li>
                         
+                        <li><a href="#contactModal" class="btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру телефона.">MAX</a></li>
+                        
                         <li><a href="/journal/">Журнал студии</a></li>
                         <li><a href="privacy.html">Политика конфиденциальности</a></li>
                         <li><a href="consent.html">Согласие на обработку ПДн</a></li>
@@ -1074,11 +1076,14 @@
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
                 Оставьте ваши контакты или напишите нам в мессенджер — мы оперативно ответим на все вопросы и обсудим ваш проект.
             </p>
-            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
                 <a href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Telegram
                 </a>
                 
+                <button type="button" class="btn btn-secondary btn-select-max" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                    MAX
+                </button>
                 <a href="+79037702462" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Позвонить
                 </a>
@@ -1132,6 +1137,10 @@
                 <i class="fab fa-telegram"></i> <span>Telegram мастера</span>
             </a>
             
+            <button type="button" class="contact-bubble-item wa btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру.">
+                <i class="fas fa-comment"></i> <span>MAX студии</span>
+            </button>
+            
             <a href="+79037702462" class="contact-bubble-item tel">
                 <i class="fas fa-phone-alt"></i> <span>+7 (903) 770-24-62</span>
             </a>
@@ -1164,6 +1173,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261211"></script>
+    <script src="static/js/main.js?v=20261214"></script>
 </body>
 </html>

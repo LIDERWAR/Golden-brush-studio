@@ -164,7 +164,7 @@ class HomePageConfig(models.Model):
         max_length=200,
         default='',
         blank=True,
-        help_text='Вставьте личную или канальную ссылку из российского мессенджера MAX (например: https://max.ru/u/...).',
+        help_text='В приложении MAX откройте Профиль -> Поделиться ссылкой / Пригласить и вставьте ссылку вида https://max.ru/u/...',
     )
     yandex_metrika_id = models.CharField(
         'Номер счетчика Яндекс.Метрики',

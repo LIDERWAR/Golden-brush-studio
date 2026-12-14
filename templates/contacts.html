@@ -64,6 +64,10 @@
                             <a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 MAX
                             </a>
+                            {% else %}
+                            <button type="button" class="btn btn-secondary btn-focus-contact-max" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                                MAX
+                            </button>
                             {% endif %}
                         </div>
                     </div>
@@ -175,6 +179,18 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactPageForm');
     const status = document.getElementById('contactFormStatus');
+    document.querySelectorAll('.btn-focus-contact-max').forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (!form) return;
+            const taskField = document.getElementById('contactTask');
+            const phoneField = document.getElementById('contactPhone');
+            if (taskField && !taskField.value.trim()) {
+                taskField.value = 'Прошу связаться со мной в мессенджере MAX';
+            }
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (phoneField) setTimeout(() => phoneField.focus(), 250);
+        });
+    });
     if (!form) return;
 
     form.addEventListener('submit', async (e) => {
@@ -217,7 +233,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 showError(result.error || 'Ошибка при отправке. Пожалуйста, позвоните нам.');
             }
         } catch (err) {
-            showSuccess(); // graceful fallback on demo
+            if (window.location.hostname.includes('github.io') || window.location.protocol === 'file:') {
+                showSuccess();
+            } else {
+                showError('Не удалось отправить заявку. Пожалуйста, позвоните нам или повторите попытку.');
+            }
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = 'Отправить запрос';
