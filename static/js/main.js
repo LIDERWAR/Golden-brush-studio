@@ -153,6 +153,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 18. Photo Zoom Lightbox for detailed coating & artwork inspection
     initPhotoZoomLightbox();
+
+    // 19. Homepage 3-Direction Auto-Sliders (4s interval)
+    initDirectionSliders();
 });
 
 // Analytics Goal Dispatcher (Yandex.Metrika)
@@ -1689,9 +1692,42 @@ window.initUnifiedShowcaseModal = function(cfg) {
     const modalCategoryLabel = el(cfg.modalCategoryLabelId);
     const modalCategoryThumbs = el(cfg.modalCategoryThumbsId);
 
-    let currentIndex = 0;
+    function getPhotos(item) {
+        if (item && Array.isArray(item.photos) && item.photos.length) return item.photos;
+        return item && item.image ? [{ url: item.image, caption: '' }] : [];
+    }
+
+    const showcaseSlides = [];
+    items.forEach((item, itemIdx) => {
+        if (cfg.cycleAllPhotos) {
+            const phList = getPhotos(item);
+            if (phList.length) {
+                phList.forEach((ph, phIdx) => {
+                    showcaseSlides.push({
+                        itemIndex: itemIdx,
+                        photoIndex: phIdx,
+                        url: ph.url || item.image || '',
+                        caption: ph.caption || '',
+                        item,
+                    });
+                });
+                return;
+            }
+        }
+        showcaseSlides.push({
+            itemIndex: itemIdx,
+            photoIndex: 0,
+            url: item.image || '',
+            caption: '',
+            item,
+        });
+    });
+
+    let currentSlideIndex = 0;
     let activeModalIndex = 0;
     let activePhotoIndex = 0;
+    let autoSlideTimer = null;
+    const autoSlideMs = Number(cfg.autoSlideMs) || 0;
 
     function lockShowcaseMetaRowHeight() {
         if (!showcaseMeta || typeof cfg.formatShowcaseMeta !== 'function') return;
@@ -1734,25 +1770,22 @@ window.initUnifiedShowcaseModal = function(cfg) {
         showcaseResizeTimer = setTimeout(lockShowcaseMetaRowHeight, 120);
     });
 
-    function getPhotos(item) {
-        if (item && Array.isArray(item.photos) && item.photos.length) return item.photos;
-        return item && item.image ? [{ url: item.image, caption: '' }] : [];
-    }
-
     function updateShowcase(idx) {
-        currentIndex = ((idx % items.length) + items.length) % items.length;
-        const item = items[currentIndex];
+        if (!showcaseSlides.length) return;
+        currentSlideIndex = ((idx % showcaseSlides.length) + showcaseSlides.length) % showcaseSlides.length;
+        const slide = showcaseSlides[currentSlideIndex];
+        const item = slide.item;
         const photos = getPhotos(item);
 
         if (showcaseImg) {
             showcaseImg.style.opacity = '0.35';
             setTimeout(() => {
-                showcaseImg.src = isSafeMediaUrl(item.image) ? item.image : '';
-                showcaseImg.alt = item.title;
+                showcaseImg.src = isSafeMediaUrl(slide.url) ? slide.url : '';
+                showcaseImg.alt = slide.caption || item.title;
                 showcaseImg.style.opacity = '1';
             }, 120);
         }
-        if (showcaseCounter) showcaseCounter.textContent = `${currentIndex + 1} / ${items.length}`;
+        if (showcaseCounter) showcaseCounter.textContent = `${currentSlideIndex + 1} / ${showcaseSlides.length}`;
         if (showcaseCategory) showcaseCategory.textContent = item.category_name || '';
         if (showcaseTitle) showcaseTitle.textContent = item.title || '';
         if (showcaseDesc && typeof cfg.formatShowcaseDesc === 'function') {
@@ -1769,27 +1802,53 @@ window.initUnifiedShowcaseModal = function(cfg) {
         if (showcaseLink && isSafeMediaUrl(item.url)) showcaseLink.href = item.url;
     }
 
+    function stopAutoSlide() {
+        if (autoSlideTimer) {
+            clearInterval(autoSlideTimer);
+            autoSlideTimer = null;
+        }
+    }
+
+    function startAutoSlide() {
+        stopAutoSlide();
+        if (autoSlideMs > 0 && showcaseSlides.length > 1 && (!modal || modal.style.display !== 'flex')) {
+            autoSlideTimer = setInterval(() => updateShowcase(currentSlideIndex + 1), autoSlideMs);
+        }
+    }
+
     if (showcasePrevBtn) {
         showcasePrevBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            updateShowcase(currentIndex - 1);
+            updateShowcase(currentSlideIndex - 1);
+            startAutoSlide();
         });
     }
     if (showcaseNextBtn) {
         showcaseNextBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            updateShowcase(currentIndex + 1);
+            updateShowcase(currentSlideIndex + 1);
+            startAutoSlide();
         });
     }
     if (showcaseFrame) {
+        showcaseFrame.addEventListener('mouseenter', stopAutoSlide);
+        showcaseFrame.addEventListener('mouseleave', startAutoSlide);
+        showcaseFrame.addEventListener('touchstart', stopAutoSlide, { passive: true });
+        showcaseFrame.addEventListener('touchend', () => setTimeout(startAutoSlide, 2000), { passive: true });
         showcaseFrame.addEventListener('click', (e) => {
             if (e.target.closest('.slide-nav-btn')) return;
-            openModal(currentIndex);
+            const slide = showcaseSlides[currentSlideIndex] || { itemIndex: 0, photoIndex: 0 };
+            openModal(slide.itemIndex, slide.photoIndex);
         });
     }
     if (showcaseOpenModalBtn) {
-        showcaseOpenModalBtn.addEventListener('click', () => openModal(currentIndex));
+        showcaseOpenModalBtn.addEventListener('click', () => {
+            const slide = showcaseSlides[currentSlideIndex] || { itemIndex: 0, photoIndex: 0 };
+            openModal(slide.itemIndex, slide.photoIndex);
+        });
     }
+
+    startAutoSlide();
 
     function renderModalPhotos() {
         const item = items[activeModalIndex];
@@ -1853,9 +1912,10 @@ window.initUnifiedShowcaseModal = function(cfg) {
         }
     }
 
-    function openModal(index) {
+    function openModal(index, initialPhotoIdx = 0) {
+        stopAutoSlide();
         activeModalIndex = ((index % items.length) + items.length) % items.length;
-        activePhotoIndex = 0;
+        activePhotoIndex = Number(initialPhotoIdx) || 0;
         renderModal();
         if (modal) {
             modal.style.display = 'flex';
@@ -1866,6 +1926,22 @@ window.initUnifiedShowcaseModal = function(cfg) {
     function closeModal() {
         if (modal) modal.style.display = 'none';
         document.body.style.overflow = '';
+        startAutoSlide();
+    }
+
+    if (cfg.openFromQuery && typeof URLSearchParams === 'function') {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('open') === '1') {
+            const reqImg = params.get('img') || '';
+            let targetSlideIdx = 0;
+            if (reqImg && isSafeMediaUrl(reqImg)) {
+                const matched = showcaseSlides.findIndex(s => s.url === reqImg);
+                if (matched >= 0) targetSlideIdx = matched;
+            }
+            const slide = showcaseSlides[targetSlideIdx] || { itemIndex: 0, photoIndex: 0 };
+            updateShowcase(targetSlideIdx);
+            openModal(slide.itemIndex, slide.photoIndex);
+        }
     }
 
     if (modalPrevBtn) modalPrevBtn.addEventListener('click', () => { activePhotoIndex -= 1; renderModalPhotos(); });
@@ -2215,4 +2291,106 @@ function initPhotoZoomLightbox() {
         }
     });
 }
+
+// 19. Homepage Three-Direction Windows Auto-Slider (4 seconds per frame)
+function initDirectionSliders() {
+    const cards = document.querySelectorAll('.direction-window-item');
+    if (!cards.length) return;
+
+    cards.forEach((itemEl, cardIdx) => {
+        const dataEl = itemEl.querySelector('.direction-photos-json');
+        const cardLink = itemEl.querySelector('.direction-window-card');
+        const imgWrap = itemEl.querySelector('.direction-window-img');
+        const imgEl = imgWrap ? imgWrap.querySelector('img') : null;
+        if (!dataEl || !imgWrap || !imgEl) return;
+
+        let photos = [];
+        try {
+            photos = JSON.parse(dataEl.textContent.trim()) || [];
+        } catch (e) {
+            photos = [];
+        }
+        photos = photos.filter(ph => ph && ph.url && isSafeMediaUrl(ph.url));
+        if (photos.length <= 1) return;
+
+        const counterEl = itemEl.querySelector('.direction-slide-counter');
+        const prevBtn = itemEl.querySelector('.direction-slide-nav.prev');
+        const nextBtn = itemEl.querySelector('.direction-slide-nav.next');
+        const baseHref = (cardLink && cardLink.getAttribute('data-base-href')) || (cardLink && cardLink.getAttribute('href')) || '/materials/';
+        let idx = 0;
+        let autoTimer = null;
+        let startDelayTimer = null;
+
+        function updateCardLink(photoUrl) {
+            if (!cardLink) return;
+            const sep = baseHref.indexOf('?') >= 0 ? '&' : '?';
+            cardLink.setAttribute('href', `${baseHref}${sep}img=${encodeURIComponent(photoUrl)}`);
+        }
+
+        function showSlide(nextIdx) {
+            idx = ((nextIdx % photos.length) + photos.length) % photos.length;
+            const photo = photos[idx];
+            imgEl.style.opacity = '0.35';
+            setTimeout(() => {
+                imgEl.src = photo.url;
+                imgEl.alt = photo.caption || imgEl.alt;
+                imgEl.style.opacity = '1';
+            }, 120);
+            if (counterEl) counterEl.textContent = `${idx + 1} / ${photos.length}`;
+            updateCardLink(photo.url);
+        }
+
+        function stopAuto() {
+            if (startDelayTimer) {
+                clearTimeout(startDelayTimer);
+                startDelayTimer = null;
+            }
+            if (autoTimer) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        function startAuto(immediateOffset) {
+            stopAuto();
+            const beginLoop = () => {
+                autoTimer = setInterval(() => showSlide(idx + 1), 4000);
+            };
+            if (immediateOffset) {
+                startDelayTimer = setTimeout(() => {
+                    showSlide(idx + 1);
+                    beginLoop();
+                }, immediateOffset);
+            } else {
+                beginLoop();
+            }
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                showSlide(idx - 1);
+                startAuto(0);
+            });
+        }
+        if (nextBtn) {
+            nextBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                showSlide(idx + 1);
+                startAuto(0);
+            });
+        }
+
+        itemEl.addEventListener('mouseenter', stopAuto);
+        itemEl.addEventListener('mouseleave', () => startAuto(0));
+        itemEl.addEventListener('touchstart', stopAuto, { passive: true });
+        itemEl.addEventListener('touchend', () => setTimeout(() => startAuto(0), 2500), { passive: true });
+
+        updateCardLink(photos[0].url);
+        startAuto(4000 + cardIdx * 900);
+    });
+}
+
 

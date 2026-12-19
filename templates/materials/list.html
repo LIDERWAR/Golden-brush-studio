@@ -41,7 +41,7 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
                     <span class="slide-counter-badge" id="matShowcaseCounter" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600; background: var(--bg-primary); padding: 0.2rem 0.6rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
-                        1 / {{ unified_materials|length }}
+                        {% if unified_materials|length == 1 and unified_materials.0.photos|length > 1 %}1 / {{ unified_materials.0.photos|length }}{% else %}1 / {{ unified_materials|length }}{% endif %}
                     </span>
                 </div>
             </div>
@@ -191,6 +191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.initUnifiedShowcaseModal({
         dataId: 'unifiedMaterialsData',
         itemLabel: 'Пример',
+        cycleAllPhotos: true,
+        autoSlideMs: 4000,
+        openFromQuery: true,
         showcaseImgId: 'matShowcaseImg',
         showcaseCounterId: 'matShowcaseCounter',
         showcaseTitleId: 'matShowcaseTitle',

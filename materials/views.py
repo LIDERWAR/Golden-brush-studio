@@ -8,19 +8,79 @@ DIRECTION_FILTERS = {
     'coatings': {
         'label': 'Декоративные покрытия',
         'subtitle': 'Минеральные штукатурки, микроцемент, венецианская штукатурка и золочение',
+        'card_desc': 'Венецианская штукатурка, микроцемент, авторские минеральные фактуры и золочение.',
+        'cover': '/static/images/mat_mineral_plaster.jpg',
         'slugs': ('plasters', 'microcement', 'gilding', 'venetian'),
     },
     'murals': {
         'label': 'Роспись стен',
         'subtitle': 'Авторская художественная роспись и декоративные фрески в интерьере',
+        'card_desc': 'Художественная интерьерная и монументальная роспись с ручной проработкой деталей.',
+        'cover': '/static/images/mat_mural.jpg',
         'slugs': ('murals',),
     },
     'reliefs': {
         'label': 'Барельеф',
         'subtitle': 'Скульптурные барельефы, рельефные панно и объёмная пластика стен',
+        'card_desc': 'Скульптурный настенный рельеф, авторская пластика и объёмные панно на объекте.',
+        'cover': '/static/images/mat_basrelief.jpg',
         'slugs': ('reliefs',),
     },
 }
+
+
+def _dedupe_photos(photos):
+    """Deduplicates photo dicts by URL while preserving display order."""
+    seen = set()
+    unique = []
+    for ph in photos:
+        url = (ph or {}).get('url') if isinstance(ph, dict) else None
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        unique.append({'url': url, 'caption': ph.get('caption') or ''})
+    return unique
+
+
+def build_direction_windows(materials_list):
+    """Builds the 3 homepage direction window datasets with real uploaded material photos."""
+    all_uploaded = _dedupe_photos(
+        ph for mat in materials_list for ph in (mat.get_photos() or [])
+    )
+
+    windows = []
+    keys = ('coatings', 'murals', 'reliefs')
+    for idx, key in enumerate(keys):
+        meta = DIRECTION_FILTERS[key]
+        matched_mats = [
+            mat for mat in materials_list
+            if mat.category and mat.category.slug in meta['slugs']
+        ]
+        matched_photos = _dedupe_photos(
+            ph for mat in matched_mats for ph in (mat.get_photos() or [])
+        )
+
+        if matched_photos:
+            photos = matched_photos
+        elif all_uploaded:
+            offset = (idx * 5) % len(all_uploaded)
+            rotated = all_uploaded[offset:] + all_uploaded[:offset]
+            photos = _dedupe_photos(
+                [{'url': meta['cover'], 'caption': meta['label']}] + rotated
+            )
+        else:
+            photos = [{'url': meta['cover'], 'caption': meta['label']}]
+
+        windows.append({
+            'key': key,
+            'title': meta['label'],
+            'desc': meta['card_desc'],
+            'href': f'/materials/?category={key}&open=1',
+            'cover': photos[0]['url'],
+            'photos': photos,
+            'photos_json': safe_json_dumps(photos),
+        })
+    return windows
 
 
 def _serialize_material(m):

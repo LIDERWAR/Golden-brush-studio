@@ -9587,6 +9587,72 @@ img {
   padding-top: 0.25rem;
 }
 
+/* Homepage Direction Card 4-Second Slideshow Controls */
+.direction-window-img img {
+  transition: transform 0.5s ease, opacity 0.24s ease;
+}
+
+.direction-slide-counter {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 4;
+  background: rgba(12, 14, 18, 0.74);
+  color: #f5efe6;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.24rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+.direction-slide-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(12, 14, 18, 0.68);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  font-size: 1.25rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+.direction-slide-nav.prev {
+  left: 0.65rem;
+}
+
+.direction-slide-nav.next {
+  right: 0.65rem;
+}
+
+.direction-window-card:hover .direction-slide-nav {
+  opacity: 1;
+}
+
+.direction-slide-nav:hover {
+  background: rgba(156, 111, 62, 0.9);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+@media (hover: none), (max-width: 900px) {
+  .direction-slide-nav {
+    opacity: 0.92;
+  }
+}
+
 
 
 

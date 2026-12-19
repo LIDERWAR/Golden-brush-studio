@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="gndORnkGLTUW4KksuXZU8yW6dm3PxmKRLF8IVEsOWcgaesw1J2cBzf7nNpEo4vLO">
+    <meta name="csrf-token" content="k8RgySuSJUnaVjx7ejxKcNCPYiAsnf6JNZCqM35m7oTpbN4fKVZkXr40uqfHNQ7c">
     <title>ЭКИПАЖ — Искусство преображения пространства | Художественно-декоративные работы под ключ</title>
     <meta name="description" content="ЭКИПАЖ (Equipage Studio) — художественно-декоративные работы под ключ, авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов и картинная галерея с 2011 года.">
     <meta name="robots" content="index, follow">
@@ -85,7 +85,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261214">
+    <link rel="stylesheet" href="static/css/style.css?v=20261219">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -350,44 +350,56 @@
 <section class="directions-section" id="directions">
     <div class="container">
         <div class="directions-three-grid">
-            <article class="direction-window-item">
+            
+            <article class="direction-window-item" data-direction-key="coatings">
                 <h2 class="direction-window-heading">Декоративные покрытия</h2>
-                <a href="materials.html?category=coatings" class="direction-window-card">
+                <a href="materials.html?category=coatings&amp;open=1" class="direction-window-card" data-base-href="materials.html?category=coatings&amp;open=1">
                     <div class="direction-window-img">
-                        <img src="static/images/mat_mineral_plaster.jpg" alt="Декоративные покрытия" loading="lazy">
+                        <img src="static/images/mat_mineral_plaster.jpg" alt="Декоративные покрытия" loading="eager">
                         <div class="portal-glass-overlay"></div>
+                        
+                        <span class="direction-slide-counter">1 / 4</span>
+                        <button type="button" class="direction-slide-nav prev" aria-label="Предыдущее фото">‹</button>
+                        <button type="button" class="direction-slide-nav next" aria-label="Следующее фото">›</button>
+                        
                     </div>
                     <div class="direction-window-meta">
                         <p>Венецианская штукатурка, микроцемент, авторские минеральные фактуры и золочение.</p>
                     </div>
                 </a>
+                <script type="application/json" class="direction-photos-json">[{"url": "/static/images/mat_mineral_plaster.jpg", "caption": ""}, {"url": "/static/images/mat_microcement.jpg", "caption": ""}, {"url": "/static/images/mat_gold.jpg", "caption": ""}, {"url": "/static/images/mat_venetian.jpg", "caption": ""}]</script>
             </article>
-
-            <article class="direction-window-item">
+            
+            <article class="direction-window-item" data-direction-key="murals">
                 <h2 class="direction-window-heading">Роспись стен</h2>
-                <a href="materials.html?category=murals" class="direction-window-card">
+                <a href="materials.html?category=murals&amp;open=1" class="direction-window-card" data-base-href="materials.html?category=murals&amp;open=1">
                     <div class="direction-window-img">
                         <img src="static/images/mat_mural.jpg" alt="Роспись стен" loading="lazy">
                         <div class="portal-glass-overlay"></div>
+                        
                     </div>
                     <div class="direction-window-meta">
                         <p>Художественная интерьерная и монументальная роспись с ручной проработкой деталей.</p>
                     </div>
                 </a>
+                <script type="application/json" class="direction-photos-json">[{"url": "/static/images/mat_mural.jpg", "caption": ""}]</script>
             </article>
-
-            <article class="direction-window-item">
+            
+            <article class="direction-window-item" data-direction-key="reliefs">
                 <h2 class="direction-window-heading">Барельеф</h2>
-                <a href="materials.html?category=reliefs" class="direction-window-card">
+                <a href="materials.html?category=reliefs&amp;open=1" class="direction-window-card" data-base-href="materials.html?category=reliefs&amp;open=1">
                     <div class="direction-window-img">
                         <img src="static/images/mat_basrelief.jpg" alt="Барельеф" loading="lazy">
                         <div class="portal-glass-overlay"></div>
+                        
                     </div>
                     <div class="direction-window-meta">
                         <p>Скульптурный настенный рельеф, авторская пластика и объёмные панно на объекте.</p>
                     </div>
                 </a>
+                <script type="application/json" class="direction-photos-json">[{"url": "/static/images/mat_basrelief.jpg", "caption": ""}]</script>
             </article>
+            
         </div>
     </div>
 </section>
@@ -1103,6 +1115,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261214"></script>
+    <script src="static/js/main.js?v=20261219"></script>
 </body>
 </html>

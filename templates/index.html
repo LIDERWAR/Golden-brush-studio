@@ -37,44 +37,26 @@
 <section class="directions-section" id="directions">
     <div class="container">
         <div class="directions-three-grid">
-            <article class="direction-window-item">
-                <h2 class="direction-window-heading">Декоративные покрытия</h2>
-                <a href="/materials/?category=coatings" class="direction-window-card">
+            {% for win in direction_windows %}
+            <article class="direction-window-item" data-direction-key="{{ win.key }}">
+                <h2 class="direction-window-heading">{{ win.title }}</h2>
+                <a href="{{ win.href }}" class="direction-window-card" data-base-href="{{ win.href }}">
                     <div class="direction-window-img">
-                        <img src="/static/images/mat_mineral_plaster.jpg" alt="Декоративные покрытия" loading="lazy">
+                        <img src="{{ win.cover }}" alt="{{ win.title }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
                         <div class="portal-glass-overlay"></div>
+                        {% if win.photos|length > 1 %}
+                        <span class="direction-slide-counter">1 / {{ win.photos|length }}</span>
+                        <button type="button" class="direction-slide-nav prev" aria-label="Предыдущее фото">‹</button>
+                        <button type="button" class="direction-slide-nav next" aria-label="Следующее фото">›</button>
+                        {% endif %}
                     </div>
                     <div class="direction-window-meta">
-                        <p>Венецианская штукатурка, микроцемент, авторские минеральные фактуры и золочение.</p>
+                        <p>{{ win.desc }}</p>
                     </div>
                 </a>
+                <script type="application/json" class="direction-photos-json">{{ win.photos_json|safe }}</script>
             </article>
-
-            <article class="direction-window-item">
-                <h2 class="direction-window-heading">Роспись стен</h2>
-                <a href="/materials/?category=murals" class="direction-window-card">
-                    <div class="direction-window-img">
-                        <img src="/static/images/mat_mural.jpg" alt="Роспись стен" loading="lazy">
-                        <div class="portal-glass-overlay"></div>
-                    </div>
-                    <div class="direction-window-meta">
-                        <p>Художественная интерьерная и монументальная роспись с ручной проработкой деталей.</p>
-                    </div>
-                </a>
-            </article>
-
-            <article class="direction-window-item">
-                <h2 class="direction-window-heading">Барельеф</h2>
-                <a href="/materials/?category=reliefs" class="direction-window-card">
-                    <div class="direction-window-img">
-                        <img src="/static/images/mat_basrelief.jpg" alt="Барельеф" loading="lazy">
-                        <div class="portal-glass-overlay"></div>
-                    </div>
-                    <div class="direction-window-meta">
-                        <p>Скульптурный настенный рельеф, авторская пластика и объёмные панно на объекте.</p>
-                    </div>
-                </a>
-            </article>
+            {% endfor %}
         </div>
     </div>
 </section>

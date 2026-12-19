@@ -59,9 +59,10 @@ class ComplianceAndPagesTests(TestCase):
         self.assertIn('СТУДИЯ', home_html)
         self.assertIn('Авторская декоративная отделка для ресторанов и частных интерьеров', home_html)
         self.assertIn('Фактурные покрытия, роспись и барельефы. От образца до реализации на объекте', home_html)
-        self.assertIn('href="/materials/?category=coatings"', home_html)
-        self.assertIn('href="/materials/?category=murals"', home_html)
-        self.assertIn('href="/materials/?category=reliefs"', home_html)
+        self.assertIn('href="/materials/?category=coatings&amp;open=1"', home_html)
+        self.assertIn('href="/materials/?category=murals&amp;open=1"', home_html)
+        self.assertIn('href="/materials/?category=reliefs&amp;open=1"', home_html)
+        self.assertIn('direction-photos-json', home_html)
         self.assertIn('+7 (903) 770-24-62', home_html)
         self.assertIn('+7 (911) 012-89-90', home_html)
         self.assertIn('href="tel:+79037702462"', home_html)
@@ -282,9 +283,36 @@ class SecurityHardeningTests(TestCase):
         cat_plaster = MaterialCategory.objects.create(name='Штукатурки', slug='plasters')
         cat_mural = MaterialCategory.objects.create(name='Роспись', slug='murals')
         cat_relief = MaterialCategory.objects.create(name='Барельеф', slug='reliefs')
-        DecorativeMaterial.objects.create(name='Травертин Classic', slug='travertin-classic', category=cat_plaster)
-        DecorativeMaterial.objects.create(name='Фреска Нева', slug='freska-neva', category=cat_mural)
-        DecorativeMaterial.objects.create(name='Рельеф Скала', slug='relief-skala', category=cat_relief)
+        DecorativeMaterial.objects.create(
+            name='Травертин Classic',
+            slug='travertin-classic',
+            category=cat_plaster,
+            image_url='/static/images/mat_mineral_plaster.jpg',
+        )
+        DecorativeMaterial.objects.create(
+            name='Микроцемент Loft',
+            slug='microcement-loft',
+            category=cat_plaster,
+            image_url='/static/images/mat_microcement.jpg',
+        )
+        DecorativeMaterial.objects.create(
+            name='Фреска Нева',
+            slug='freska-neva',
+            category=cat_mural,
+            image_url='/static/images/mat_mural.jpg',
+        )
+        DecorativeMaterial.objects.create(
+            name='Рельеф Скала',
+            slug='relief-skala',
+            category=cat_relief,
+            image_url='/static/images/mat_basrelief.jpg',
+        )
+
+        home_res = self.client.get('/')
+        self.assertEqual(home_res.status_code, 200)
+        home_body = home_res.content.decode('utf-8')
+        self.assertIn('/static/images/mat_microcement.jpg', home_body)
+        self.assertIn('direction-slide-counter', home_body)
 
         coatings_res = self.client.get('/materials/?category=coatings')
         self.assertEqual(coatings_res.status_code, 200)
@@ -356,12 +384,21 @@ class SecurityHardeningTests(TestCase):
         contacts_html = self.client.get('/contacts/').content.decode('utf-8')
         self.assertIn('btn-focus-contact-max', contacts_html)
 
-    def test_no_auto_advance_slide_intervals_in_frontend(self):
+    def test_no_auto_advance_slide_intervals_in_projects_and_gallery_and_4s_directions(self):
         with open('static/js/main.js', encoding='utf-8') as f:
             js_code = f.read()
         with open('templates/gallery.html', encoding='utf-8') as f:
             gallery_html = f.read()
+        with open('templates/projects_list.html', encoding='utf-8') as f:
+            projects_html = f.read()
+        with open('templates/materials/list.html', encoding='utf-8') as f:
+            materials_html = f.read()
+
         self.assertNotIn('setInterval(scrollNext', js_code)
-        self.assertNotIn('setInterval(() => updateShowcase', js_code)
         self.assertNotIn('setInterval(() => updateCardDisplay', gallery_html)
+        self.assertNotIn('autoSlideMs', projects_html)
+        self.assertIn('autoSlideMs: 4000', materials_html)
+        self.assertIn('cycleAllPhotos: true', materials_html)
+        self.assertIn('initDirectionSliders', js_code)
+        self.assertIn(', 4000);', js_code)
         self.assertIn('initPhotoZoomLightbox', js_code)
