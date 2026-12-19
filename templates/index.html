@@ -33,30 +33,28 @@
     </div>
 </section>
 
-<!-- 1B. THREE DIRECTIONS: COATINGS, MURALS, BAS-RELIEF -->
+<!-- 1B. SINGLE SHOWCASE WINDOW: COATINGS, MURALS, BAS-RELIEF -->
 <section class="directions-section" id="directions">
     <div class="container">
-        <div class="directions-three-grid">
-            {% for win in direction_windows %}
-            <article class="direction-window-item" data-direction-key="{{ win.key }}">
-                <h2 class="direction-window-heading">{{ win.title }}</h2>
-                <a href="{{ win.href }}" class="direction-window-card" data-base-href="{{ win.href }}">
-                    <div class="direction-window-img">
-                        <img src="{{ win.cover }}" alt="{{ win.title }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+        <div class="directions-single-wrap">
+            <h2 class="section-title directions-single-heading">{{ direction_window.title }}</h2>
+            <article class="direction-window-item" data-direction-key="all">
+                <a href="{{ direction_window.href }}" class="direction-window-card direction-window-single-card" data-base-href="{{ direction_window.href }}">
+                    <div class="direction-window-img direction-window-img-wide">
+                        <img src="{{ direction_window.cover }}" alt="{{ direction_window.title }}" loading="lazy">
                         <div class="portal-glass-overlay"></div>
-                        {% if win.photos|length > 1 %}
-                        <span class="direction-slide-counter">1 / {{ win.photos|length }}</span>
+                        {% if direction_window.photos|length > 1 %}
+                        <span class="direction-slide-counter">1 / {{ direction_window.photos|length }}</span>
                         <button type="button" class="direction-slide-nav prev" aria-label="Предыдущее фото">‹</button>
                         <button type="button" class="direction-slide-nav next" aria-label="Следующее фото">›</button>
                         {% endif %}
                     </div>
                     <div class="direction-window-meta">
-                        <p>{{ win.desc }}</p>
+                        <p>{{ direction_window.desc }}</p>
                     </div>
                 </a>
-                <script type="application/json" class="direction-photos-json">{{ win.photos_json|safe }}</script>
+                <script type="application/json" class="direction-photos-json">{{ direction_window.photos_json|safe }}</script>
             </article>
-            {% endfor %}
         </div>
     </div>
 </section>

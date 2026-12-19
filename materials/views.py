@@ -42,45 +42,25 @@ def _dedupe_photos(photos):
     return unique
 
 
-def build_direction_windows(materials_list):
-    """Builds the 3 homepage direction window datasets with real uploaded material photos."""
-    all_uploaded = _dedupe_photos(
+def build_single_direction_window(materials_list):
+    """Builds the single homepage showcase window with all uploaded coating/mural/relief photos."""
+    photos = _dedupe_photos(
         ph for mat in materials_list for ph in (mat.get_photos() or [])
     )
+    if not photos:
+        photos = [{
+            'url': '/static/images/mat_mineral_plaster.jpg',
+            'caption': 'Декоративные покрытия, роспись стен и барельеф',
+        }]
 
-    windows = []
-    keys = ('coatings', 'murals', 'reliefs')
-    for idx, key in enumerate(keys):
-        meta = DIRECTION_FILTERS[key]
-        matched_mats = [
-            mat for mat in materials_list
-            if mat.category and mat.category.slug in meta['slugs']
-        ]
-        matched_photos = _dedupe_photos(
-            ph for mat in matched_mats for ph in (mat.get_photos() or [])
-        )
-
-        if matched_photos:
-            photos = matched_photos
-        elif all_uploaded:
-            offset = (idx * 5) % len(all_uploaded)
-            rotated = all_uploaded[offset:] + all_uploaded[:offset]
-            photos = _dedupe_photos(
-                [{'url': meta['cover'], 'caption': meta['label']}] + rotated
-            )
-        else:
-            photos = [{'url': meta['cover'], 'caption': meta['label']}]
-
-        windows.append({
-            'key': key,
-            'title': meta['label'],
-            'desc': meta['card_desc'],
-            'href': f'/materials/?category={key}&open=1',
-            'cover': photos[0]['url'],
-            'photos': photos,
-            'photos_json': safe_json_dumps(photos),
-        })
-    return windows
+    return {
+        'title': 'Декоративные покрытия, роспись стен и барельеф',
+        'desc': 'Венецианская штукатурка, микроцемент, художественная роспись и скульптурный барельеф. Нажмите на окно, чтобы открыть галерею и рассмотреть работы детально.',
+        'href': '/materials/?open=1',
+        'cover': photos[0]['url'],
+        'photos': photos,
+        'photos_json': safe_json_dumps(photos),
+    }
 
 
 def _serialize_material(m):

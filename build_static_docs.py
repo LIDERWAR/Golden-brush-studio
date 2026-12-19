@@ -60,6 +60,7 @@ def build_docs():
 
         # Replace internal links
         html = html.replace('href="/materials/?category=', 'href="materials.html?category=')
+        html = html.replace('href="/materials/?open=', 'href="materials.html?open=')
         html = html.replace('href="/materials/#', 'href="materials.html#')
         html = html.replace('href="/materials/"', 'href="materials.html"')
         html = html.replace('href="/materials"', 'href="materials.html"')

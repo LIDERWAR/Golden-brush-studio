@@ -13,7 +13,7 @@ from projects.models import Project, ProjectCategory
 from gallery.models import Artwork, ArtworkCategory
 from articles.models import Article, Exhibition
 from materials.models import DecorativeMaterial
-from materials.views import build_direction_windows
+from materials.views import build_single_direction_window
 from main.models import Partner, HomePageConfig
 from main.security import check_rate_limit, get_client_ip, safe_json_dumps
 from leads.models import Lead
@@ -37,7 +37,7 @@ def index(request):
         .prefetch_related('gallery_images')
         .order_by('order', 'id')
     )
-    direction_windows = build_direction_windows(all_materials)
+    direction_window = build_single_direction_window(all_materials)
     partners = Partner.objects.filter(is_active=True).order_by('order', 'id')
     home_config = HomePageConfig.get_solo()
     workshop_videos = home_config.get_active_videos()
@@ -50,7 +50,7 @@ def index(request):
         'articles': articles,
         'exhibitions': exhibitions,
         'materials': materials,
-        'direction_windows': direction_windows,
+        'direction_window': direction_window,
         'partners': partners,
         'home_config': home_config,
         'workshop_videos': workshop_videos,
