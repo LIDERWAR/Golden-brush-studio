@@ -9407,40 +9407,6 @@ img {
   }
 }
 
-/* Direction Filter Tabs on /materials/ */
-.direction-filter-tabs {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.35rem;
-}
-
-.direction-tab {
-  display: inline-block;
-  padding: 0.58rem 1.15rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-subtle);
-  background: #ffffff;
-  color: var(--color-indigo, #071735);
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-
-.direction-tab:hover {
-  border-color: var(--accent-bronze);
-  color: var(--accent-bronze);
-}
-
-.direction-tab.active {
-  background: var(--color-indigo, #071735);
-  border-color: var(--color-indigo, #071735);
-  color: #ffffff;
-}
-
 /* Photo Zoom Stage Button & Lightbox */
 .zoomable-photo,
 .restoration-slide-img img {

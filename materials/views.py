@@ -116,13 +116,6 @@ def material_list(request):
     unified_materials = [_serialize_material(m) for m in materials]
     home_config = HomePageConfig.get_solo()
 
-    direction_tabs = [
-        {'key': '', 'label': 'Все работы', 'url': '/materials/', 'active': category_key not in DIRECTION_FILTERS},
-        {'key': 'coatings', 'label': 'Декоративные покрытия', 'url': '/materials/?category=coatings', 'active': category_key == 'coatings'},
-        {'key': 'murals', 'label': 'Роспись стен', 'url': '/materials/?category=murals', 'active': category_key == 'murals'},
-        {'key': 'reliefs', 'label': 'Барельеф', 'url': '/materials/?category=reliefs', 'active': category_key == 'reliefs'},
-    ]
-
     context = {
         'materials': materials,
         'unified_materials': unified_materials,
@@ -131,7 +124,6 @@ def material_list(request):
         'current_category': category_key,
         'page_heading': page_heading,
         'page_subtitle': page_subtitle,
-        'direction_tabs': direction_tabs,
     }
     return render(request, 'materials/list.html', context)
 

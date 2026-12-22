@@ -11,7 +11,7 @@
 {% block content %}
 <div class="projects-page-wrap bg-texture-plaster" style="padding-top: clamp(4.5rem, 6.5vh, 5.5rem); padding-bottom: 5rem;">
     <div class="container">
-        <!-- Minimal Header + Direction Tabs -->
+        <!-- Minimal Header -->
         <div class="projects-compact-header" style="text-align: center; max-width: 920px; margin: 0 auto clamp(1.2rem, 2.5vh, 2rem);">
             <h1 style="font-size: clamp(1.85rem, 3.4vw, 2.65rem); font-family: var(--font-heading); font-weight: 800; color: var(--text-main); margin: 0; letter-spacing: -0.02em;">
                 {{ page_heading|default:'Декоративные покрытия, роспись стен и барельеф' }}
@@ -20,13 +20,6 @@
             <p style="font-size: 1rem; color: var(--text-muted); margin: 0.65rem auto 0; max-width: 680px; line-height: 1.6;">
                 {{ page_subtitle }}
             </p>
-            {% endif %}
-            {% if direction_tabs %}
-            <nav class="direction-filter-tabs" aria-label="Направления">
-                {% for tab in direction_tabs %}
-                <a href="{{ tab.url }}" class="direction-tab{% if tab.active %} active{% endif %}">{{ tab.label }}</a>
-                {% endfor %}
-            </nav>
             {% endif %}
         </div>
 

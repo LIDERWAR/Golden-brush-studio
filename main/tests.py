@@ -314,6 +314,14 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('/static/images/mat_microcement.jpg', home_body)
         self.assertIn('direction-slide-counter', home_body)
 
+        all_materials_res = self.client.get('/materials/')
+        self.assertEqual(all_materials_res.status_code, 200)
+        all_materials_html = all_materials_res.content.decode('utf-8')
+        self.assertIn('id="matShowcaseFrame"', all_materials_html)
+        self.assertNotIn('direction-filter-tabs', all_materials_html)
+        self.assertNotIn('direction-tab', all_materials_html)
+        self.assertNotIn('Все работы', all_materials_html)
+
         coatings_res = self.client.get('/materials/?category=coatings')
         self.assertEqual(coatings_res.status_code, 200)
         coatings_html = coatings_res.content.decode('utf-8')
