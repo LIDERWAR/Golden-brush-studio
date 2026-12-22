@@ -1787,7 +1787,26 @@ window.initUnifiedShowcaseModal = function(cfg) {
         }
         if (showcaseCounter) showcaseCounter.textContent = `${currentSlideIndex + 1} / ${showcaseSlides.length}`;
         if (showcaseCategory) showcaseCategory.textContent = item.category_name || '';
-        if (showcaseTitle) showcaseTitle.textContent = item.title || '';
+        if (showcaseTitle) {
+            const pageHeading = (showcaseFrame && showcaseFrame.getAttribute('data-page-heading') || '').trim().toLowerCase();
+            const rawCaption = (slide.caption || '').trim();
+            const rawItemTitle = (item.title || '').trim();
+            let displayTitle = '';
+            if (cfg.cycleAllPhotos) {
+                if (rawCaption) {
+                    displayTitle = rawCaption;
+                } else if (items.length > 1 || (pageHeading && rawItemTitle.toLowerCase() !== pageHeading)) {
+                    displayTitle = rawItemTitle;
+                }
+            } else {
+                displayTitle = rawItemTitle;
+            }
+            showcaseTitle.textContent = displayTitle;
+            const captionOverlay = document.getElementById('matShowcaseCaptionOverlay');
+            const gradientOverlay = document.getElementById('matShowcaseGradient');
+            if (captionOverlay) captionOverlay.style.display = displayTitle ? 'block' : 'none';
+            if (gradientOverlay) gradientOverlay.style.display = displayTitle ? 'block' : 'none';
+        }
         if (showcaseDesc && typeof cfg.formatShowcaseDesc === 'function') {
             showcaseDesc.textContent = cfg.formatShowcaseDesc(item);
         }

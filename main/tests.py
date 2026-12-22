@@ -338,6 +338,25 @@ class SecurityHardeningTests(TestCase):
         self.assertEqual(reliefs_res.status_code, 200)
         self.assertIn('Рельеф Скала', reliefs_res.content.decode('utf-8'))
 
+        # Verify single combined material matching page heading does not duplicate heading 3 times
+        DecorativeMaterial.objects.all().delete()
+        DecorativeMaterial.objects.create(
+            name='декоративные покрытия, роспись стен и барельеф',
+            slug='combined-test',
+            category=cat_plaster,
+            image_url='/static/images/mat_mineral_plaster.jpg',
+        )
+        mat_all_html = self.client.get('/materials/').content.decode('utf-8')
+        import re
+        showcase_chunk = mat_all_html.split('projects-compact-header')[1].split('id="unifiedMaterialsData"')[0]
+        visible_text = re.sub(r'<[^>]+>', ' ', showcase_chunk).lower()
+        self.assertIn('галерея работ', visible_text)
+        self.assertEqual(
+            visible_text.count('декоративные покрытия, роспись стен и барельеф'),
+            1,
+            msg='Visible /materials/ showcase section should render heading only once in H1',
+        )
+
         proj_cat = ProjectCategory.objects.create(name='HoReCa', slug='horeca')
         proj = Project.objects.create(
             title='Coyote Ugly',

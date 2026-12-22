@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="3VmNAqszDAiJwoZszcIQQt5DAFrreAKdugyICjls7jCwBl7JFtlBkIivCapPMUJu">
+    <meta name="csrf-token" content="vIOzgE3Db1H679NPpQzdWx5L5ExzQ6rQG5Hwzp6iOS2EO7B6khplml2OXh4riz9V">
     <title>Декоративные покрытия, роспись стен и барельеф — ЭКИПАЖ</title>
     <meta name="description" content="Примеры фактур, росписи и барельефов на объектах">
     <meta name="robots" content="index, follow">
@@ -336,7 +336,7 @@
             <div style="padding: 0.9rem 1.4rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); background: var(--bg-card);">
                 <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
                     <span style="font-family: var(--font-display); font-size: 0.78rem; font-weight: 700; color: var(--accent-bronze); text-transform: uppercase; letter-spacing: 0.08em;">
-                        Декоративные покрытия, роспись стен и барельеф
+                        Галерея работ
                     </span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.6rem;">
@@ -347,18 +347,19 @@
             </div>
 
             <!-- Single Grand Showcase Frame -->
-            <div id="matShowcaseFrame" class="card-slide-frame" style="position: relative; width: 100%; height: clamp(340px, 56vh, 560px); background: #071735; overflow: hidden; cursor: pointer;" title="Нажмите, чтобы рассмотреть примеры">
+            <div id="matShowcaseFrame" class="card-slide-frame" data-page-heading="Декоративные покрытия, роспись стен и барельеф" style="position: relative; width: 100%; height: clamp(340px, 56vh, 560px); background: #071735; overflow: hidden; cursor: pointer;" title="Нажмите, чтобы рассмотреть примеры">
                 <img id="matShowcaseImg" src="static/images/mat_mineral_plaster.jpg" alt="Минеральная фактурная штукатурка" style="width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease;">
 
-                <!-- Bottom Dark Gradient -->
-                <div style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(7, 23, 53, 0.88) 0%, rgba(7, 23, 53, 0.32) 38%, transparent 72%);"></div>
+                
+                <!-- Bottom Dark Gradient & Overlay Caption (shown only when distinct from page H1) -->
+                <div id="matShowcaseGradient" style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(7, 23, 53, 0.88) 0%, rgba(7, 23, 53, 0.32) 38%, transparent 72%);"></div>
 
-                <!-- Left Bottom Minimal Caption -->
-                <div class="showcase-caption-overlay" style="position: absolute; bottom: clamp(1.2rem, 3vh, 2rem); left: clamp(1.2rem, 3vw, 2.5rem); right: clamp(1.2rem, 3vw, 2.5rem); pointer-events: none; z-index: 5;">
+                <div class="showcase-caption-overlay" id="matShowcaseCaptionOverlay" style="position: absolute; bottom: clamp(1.2rem, 3vh, 2rem); left: clamp(1.2rem, 3vw, 2.5rem); right: clamp(1.2rem, 3vw, 2.5rem); pointer-events: none; z-index: 5;">
                     <h2 id="matShowcaseTitle" style="font-family: var(--font-heading); font-size: clamp(1.2rem, 2.6vw, 1.85rem); color: #ffffff; margin: 0; font-weight: 700; line-height: 1.25;">
                         Минеральная фактурная штукатурка
                     </h2>
                 </div>
+                
 
                 <!-- On-Card Arrows -->
                 <button type="button" id="matShowcasePrevBtn" class="slide-nav-btn prev-btn" aria-label="Предыдущий пример" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(7, 23, 53, 0.75); color: #fff; border: 1px solid rgba(255,255,255,0.25); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; cursor: pointer; backdrop-filter: blur(4px); transition: background 0.2s; z-index: 10;">
@@ -377,7 +378,7 @@
             <!-- Minimal Bottom Action Row -->
             <div style="padding: 1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; background: #ffffff; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.75rem;">
                 <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">
-                    Примеры фактур, росписи и готовых работ
+                    Нажмите на фотографию или «Рассмотреть», чтобы увеличить и изучить детали
                 </div>
                 <div style="display: flex; gap: 0.75rem; align-items: center;">
                     <button type="button" id="matShowcaseOpenModalBtn" class="btn btn-secondary" style="padding: 0.55rem 1.2rem; font-size: 0.82rem;">
@@ -965,6 +966,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261219b"></script>
+    <script src="static/js/main.js?v=20261222"></script>
 </body>
 </html>
