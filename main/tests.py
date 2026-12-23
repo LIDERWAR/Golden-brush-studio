@@ -10,7 +10,12 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 
 from leads.models import Lead
-from leads.services import send_lead_notifications, send_max_notification, send_telegram_notification
+from leads.services import (
+    get_telegram_webhook_secret,
+    send_lead_notifications,
+    send_max_notification,
+    send_telegram_notification,
+)
 from main.models import HomePageConfig
 from main.security import is_safe_http_url, safe_json_dumps, sanitize_html
 from materials.models import DecorativeMaterial, MaterialCategory
@@ -402,14 +407,122 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('+7 (903) 770-24-62', mail.outbox[0].body)
         self.assertTrue(send_max_notification(lead))
 
-    def test_og_share_logo_and_max_fallback_buttons(self):
+    def test_og_share_logo_and_configured_contacts(self):
+        import re
         self.assertTrue(os.path.exists('static/images/og-share-logo.png'))
         home_html = self.client.get('/').content.decode('utf-8')
         self.assertIn('og-share-logo.png?v=20261214', home_html)
-        self.assertIn('MAX студии', home_html)
-        self.assertIn('btn-select-max', home_html)
+        self.assertIn('https://t.me/equipage_studio_bot', home_html)
+        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', home_html)
+        self.assertIn('Позвонить', home_html)
+        self.assertNotIn('https://t.me/equipage_studio"', home_html)
+        self.assertNotIn('+7 (926) 357-37-33', self.client.get('/fonts/').content.decode('utf-8'))
+
+        # Ensure schema.org JSON-LD in base.html parses cleanly
+        ld_match = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', home_html, re.S)
+        self.assertIsNotNone(ld_match)
+        ld_data = json.loads(ld_match.group(1))
+        org = ld_data['@graph'][0]
+        self.assertIn('https://t.me/equipage_studio_bot', org['sameAs'])
+        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', org['sameAs'])
+        self.assertEqual(len(org['contactPoint']), 2)
+
         contacts_html = self.client.get('/contacts/').content.decode('utf-8')
-        self.assertIn('btn-focus-contact-max', contacts_html)
+        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', contacts_html)
+        self.assertIn('https://t.me/equipage_studio_bot', contacts_html)
+        self.assertIn('href="tel:+79037702462"', contacts_html)
+        self.assertIn('href="tel:+79110128990"', contacts_html)
+
+        partners_html = self.client.get('/partners/').content.decode('utf-8')
+        self.assertIn('href="tel:+79037702462"', partners_html)
+        self.assertIn('href="tel:+79110128990"', partners_html)
+        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', partners_html)
+        self.assertIn('@equipage_studio_bot', partners_html)
+
+    @override_settings(TELEGRAM_BOT_TOKEN='bot-secret-token', TELEGRAM_CHAT_ID='-100999888777')
+    @patch('leads.services.requests.post')
+    def test_telegram_webhook_security_and_dialog_forwarding(self, mock_post):
+        mock_post.return_value = SimpleNamespace(status_code=200, text='{"ok":true}', json=lambda: {'ok': True})
+        secret = get_telegram_webhook_secret('bot-secret-token')
+
+        # Spoofed/missing secret rejected
+        bad_res = self.client.post(
+            '/api/telegram/webhook/',
+            data=json.dumps({'update_id': 1}),
+            content_type='application/json',
+        )
+        self.assertEqual(bad_res.status_code, 403)
+
+        # /start greeting
+        start_res = self.client.post(
+            '/api/telegram/webhook/',
+            data=json.dumps({
+                'update_id': 2,
+                'message': {
+                    'message_id': 10,
+                    'chat': {'id': 555001, 'type': 'private'},
+                    'from': {'id': 555001, 'is_bot': False, 'first_name': 'Анна'},
+                    'text': '/start',
+                },
+            }),
+            content_type='application/json',
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+        )
+        self.assertEqual(start_res.status_code, 200)
+        self.assertEqual(start_res.json().get('handled'), 'start')
+        self.assertEqual(mock_post.call_count, 1)
+        self.assertEqual(mock_post.call_args.kwargs['json']['chat_id'], 555001)
+
+        # Visitor sends shared phone contact -> saved to CRM & forwarded to studio group
+        mock_post.reset_mock()
+        msg_res = self.client.post(
+            '/api/telegram/webhook/',
+            data=json.dumps({
+                'update_id': 3,
+                'message': {
+                    'message_id': 11,
+                    'chat': {'id': 555001, 'type': 'private'},
+                    'from': {'id': 555001, 'is_bot': False, 'first_name': 'Анна', 'username': 'anna_arch'},
+                    'text': 'Нужен микроцемент 89037702462',
+                    'contact': {'phone_number': '+79037702462', 'first_name': 'Анна'},
+                },
+            }),
+            content_type='application/json',
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+        )
+        self.assertEqual(msg_res.status_code, 200)
+        self.assertEqual(msg_res.json().get('handled'), 'client_message')
+        self.assertTrue(Lead.objects.filter(phone='+7 (903) 770-24-62', name='Анна').exists())
+        self.assertEqual(mock_post.call_count, 2)
+        group_payload = mock_post.call_args_list[0].kwargs['json']
+        self.assertEqual(group_payload['chat_id'], '-100999888777')
+        self.assertIn('#tg_555001', group_payload['text'])
+        self.assertIn('@anna_arch', group_payload['text'])
+
+        # Manager replies in group -> relayed back to visitor
+        mock_post.reset_mock()
+        reply_res = self.client.post(
+            '/api/telegram/webhook/',
+            data=json.dumps({
+                'update_id': 4,
+                'message': {
+                    'message_id': 20,
+                    'chat': {'id': -100999888777, 'type': 'group'},
+                    'from': {'id': 999, 'is_bot': False, 'first_name': 'Наталия'},
+                    'text': 'Здравствуйте! Сейчас перезвоним вам.',
+                    'reply_to_message': {
+                        'message_id': 12,
+                        'text': 'Клиент #tg_555001',
+                    },
+                },
+            }),
+            content_type='application/json',
+            HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+        )
+        self.assertEqual(reply_res.status_code, 200)
+        self.assertEqual(reply_res.json().get('handled'), 'manager_reply')
+        self.assertEqual(mock_post.call_args.kwargs['json']['chat_id'], 555001)
+        self.assertIn('Сейчас перезвоним вам', mock_post.call_args.kwargs['json']['text'])
 
     def test_no_auto_advance_slide_intervals_in_projects_and_gallery_and_4s_directions(self):
         with open('static/js/main.js', encoding='utf-8') as f:

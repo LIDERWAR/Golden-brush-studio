@@ -1,9 +1,13 @@
+import hashlib
 import logging
+import re
 from html import escape
 
 import requests
 from django.conf import settings
 from django.core.mail import send_mail
+
+from main.security import normalize_phone_number
 
 logger = logging.getLogger(__name__)
 
@@ -90,6 +94,27 @@ def _build_lead_summary_lines(lead):
     return '\n'.join(html_lines), '\n'.join(plain_lines)
 
 
+def _post_telegram_method(token: str, method: str, payload: dict):
+    """Calls a Telegram Bot API method and returns parsed JSON dict on HTTP 200."""
+    url = f'https://api.telegram.org/bot{token}/{method}'
+    response = requests.post(url, json=payload, timeout=5.0)
+    if response.status_code == 200:
+        try:
+            return response.json()
+        except Exception:
+            return {'ok': True}
+    logger.error('Ошибка Telegram API %s (%s): %s', method, response.status_code, response.text)
+    return None
+
+
+def get_telegram_webhook_secret(token: str = '') -> str:
+    """Derives deterministic webhook secret header token from configured TELEGRAM_BOT_TOKEN."""
+    tok = (token or getattr(settings, 'TELEGRAM_BOT_TOKEN', '') or '').strip()
+    if not tok:
+        return ''
+    return hashlib.sha256(f'equipage-tg-webhook:{tok}'.encode('utf-8')).hexdigest()[:48]
+
+
 def send_telegram_notification(lead) -> bool:
     """
     Отправляет мгновенное структурированное уведомление в Telegram о новой заявке.
@@ -107,31 +132,210 @@ def send_telegram_notification(lead) -> bool:
         return False
 
     message_html, _ = _build_lead_summary_lines(lead)
-    url = f'https://api.telegram.org/bot{token}/sendMessage'
     chat_ids = [cid.strip() for cid in chat_ids_raw.split(',') if cid.strip()]
     any_ok = False
 
     for chat_id in chat_ids:
         try:
-            response = requests.post(
-                url,
-                json={
+            res = _post_telegram_method(
+                token,
+                'sendMessage',
+                {
                     'chat_id': chat_id,
                     'text': message_html,
                     'parse_mode': 'HTML',
                     'disable_web_page_preview': True,
                 },
-                timeout=5.0,
             )
-            if response.status_code == 200:
+            if res is not None:
                 logger.info('Уведомление по лиду #%s отправлено в Telegram (%s).', lead.id, chat_id)
                 any_ok = True
-            else:
-                logger.error('Ошибка Telegram API (%s) для %s: %s', response.status_code, chat_id, response.text)
         except Exception as exc:
             logger.error('Сбой соединения с Telegram API при отправке лида #%s: %s', lead.id, exc)
 
     return any_ok
+
+
+def handle_telegram_webhook_update(update: dict) -> dict:
+    """
+    Handles incoming updates for @equipage_studio_bot:
+    - /start sends a studio greeting with studio phone numbers and a 1-tap contact share button.
+    - Visitor private messages/contacts are logged (when phone present) and forwarded to TELEGRAM_CHAT_ID.
+    - Group replies to bot notifications tagged #tg_<chat_id> are relayed back to that visitor.
+    """
+    token = (getattr(settings, 'TELEGRAM_BOT_TOKEN', '') or '').strip()
+    chat_ids_raw = (getattr(settings, 'TELEGRAM_CHAT_ID', '') or '').strip()
+    if not token or not isinstance(update, dict):
+        return {'handled': 'ignored'}
+
+    message = update.get('message') or {}
+    if not message:
+        return {'handled': 'ignored'}
+
+    chat = message.get('chat') or {}
+    chat_id = chat.get('id')
+    chat_type = (chat.get('type') or '').strip()
+    from_user = message.get('from') or {}
+    if not chat_id or from_user.get('is_bot'):
+        return {'handled': 'ignored'}
+
+    admin_chat_ids = [cid.strip() for cid in chat_ids_raw.split(',') if cid.strip()]
+    text = (message.get('text') or message.get('caption') or '').strip()
+
+    # 1. Manager reply inside configured admin group relayed back to visitor
+    if str(chat_id) in admin_chat_ids:
+        reply_msg = message.get('reply_to_message') or {}
+        reply_source_text = (reply_msg.get('text') or reply_msg.get('caption') or '').strip()
+        match = re.search(r'#tg_(\d+)', reply_source_text)
+        if match and text:
+            target_chat_id = int(match.group(1))
+            try:
+                res = _post_telegram_method(
+                    token,
+                    'sendMessage',
+                    {
+                        'chat_id': target_chat_id,
+                        'text': f'Ответ студии «ЭКИПАЖ»:\n\n{text}',
+                    },
+                )
+                return {'handled': 'manager_reply' if res is not None else 'reply_failed'}
+            except Exception as exc:
+                logger.error('Ошибка пересылки ответа менеджера в Telegram %s: %s', target_chat_id, exc)
+                return {'handled': 'reply_failed'}
+        return {'handled': 'ignored'}
+
+    if chat_type != 'private':
+        return {'handled': 'ignored'}
+
+    # 2. Private visitor dialog with @equipage_studio_bot
+    if text.startswith('/start'):
+        welcome_text = (
+            'Здравствуйте! Вы на связи с мастерской художественно-декоративных работ «ЭКИПАЖ».\n\n'
+            'Опишите ваш объект или вопрос прямо здесь, либо отправьте номер телефона кнопкой ниже — '
+            'обращение сразу поступит руководителям студии Наталии Татаринцевой и Александру Попыкину.\n\n'
+            'Прямые телефоны:\n'
+            '+7 (903) 770-24-62\n'
+            '+7 (911) 012-89-90\n'
+            'Политика ПДн: https://equipage-studio.ru/privacy/'
+        )
+        try:
+            _post_telegram_method(
+                token,
+                'sendMessage',
+                {
+                    'chat_id': chat_id,
+                    'text': welcome_text,
+                    'disable_web_page_preview': True,
+                    'reply_markup': {
+                        'keyboard': [[{'text': 'Отправить номер телефона', 'request_contact': True}]],
+                        'resize_keyboard': True,
+                        'one_time_keyboard': True,
+                    },
+                },
+            )
+        except Exception as exc:
+            logger.error('Ошибка приветствия в Telegram-боте для %s: %s', chat_id, exc)
+        return {'handled': 'start'}
+
+    # 3. Visitor sent inquiry or shared phone number
+    first_name = (from_user.get('first_name') or '').strip()
+    last_name = (from_user.get('last_name') or '').strip()
+    full_name = ' '.join(p for p in (first_name, last_name) if p).strip() or 'Клиент Telegram'
+    username = (from_user.get('username') or '').strip()
+    user_id = from_user.get('id') or chat_id
+
+    contact_obj = message.get('contact') or {}
+    raw_phone = str(contact_obj.get('phone_number') or '').strip()
+    if not raw_phone and text:
+        phone_match = re.search(r'(?:\+7|7|8)?[\s\-\(\)]*(?:\d[\s\-\(\)]*){10,11}', text)
+        if phone_match:
+            raw_phone = phone_match.group(0).strip()
+
+    has_phone, formatted_phone, _ = normalize_phone_number(raw_phone) if raw_phone else (False, None, None)
+
+    if has_phone and formatted_phone:
+        try:
+            from leads.models import Lead
+            Lead.objects.create(
+                name=full_name[:150],
+                phone=formatted_phone[:50],
+                source='quick_call',
+                object_type='Обращение через Telegram-бота',
+                message=(text or 'Контакт передан через @equipage_studio_bot')[:4000],
+                manager_notes=f'Telegram ID: {user_id}' + (f' (@{username})' if username else ''),
+                pd_consent=True,
+            )
+        except Exception as exc:
+            logger.error('Не удалось сохранить лид из Telegram-бота (%s): %s', chat_id, exc)
+
+    user_link = f'<a href="tg://user?id={escape(str(user_id))}">{escape(full_name)}</a>'
+    if username:
+        user_link += f' (@{escape(username)})'
+
+    lines = [
+        '💬 <b>ОБРАЩЕНИЕ В TELEGRAM-БОТА (@equipage_studio_bot)</b>',
+        '────────────────────',
+        f'👤 <b>Клиент:</b> {user_link}',
+    ]
+    if has_phone and formatted_phone:
+        clean_tel = ''.join(ch for ch in formatted_phone if ch.isdigit() or ch == '+')
+        lines.append(f'📞 <b>Телефон:</b> <a href="tel:{escape(clean_tel)}">{escape(formatted_phone)}</a>')
+    if text:
+        lines.extend(['📝 <b>Сообщение:</b>', f'<i>{escape(text[:2000])}</i>'])
+    elif contact_obj:
+        lines.append('📝 <i>Клиент отправил свой контактный номер.</i>')
+    else:
+        lines.append('📎 <i>Клиент отправил медиафайл (переслан ниже).</i>')
+    lines.extend([
+        '────────────────────',
+        '↩️ <i>Ответьте (Reply) на это сообщение, чтобы бот переслал ваш ответ клиенту.</i>',
+        f'#tg_{chat_id}',
+    ])
+    alert_html = '\n'.join(lines)
+
+    has_media = any(message.get(k) for k in ('photo', 'document', 'voice', 'audio', 'video', 'video_note'))
+    for admin_cid in admin_chat_ids:
+        try:
+            _post_telegram_method(
+                token,
+                'sendMessage',
+                {
+                    'chat_id': admin_cid,
+                    'text': alert_html,
+                    'parse_mode': 'HTML',
+                    'disable_web_page_preview': True,
+                },
+            )
+            if has_media and message.get('message_id'):
+                _post_telegram_method(
+                    token,
+                    'forwardMessage',
+                    {
+                        'chat_id': admin_cid,
+                        'from_chat_id': chat_id,
+                        'message_id': message['message_id'],
+                    },
+                )
+        except Exception as exc:
+            logger.error('Ошибка пересылки обращения из бота в %s: %s', admin_cid, exc)
+
+    ack_payload = {
+        'chat_id': chat_id,
+        'text': (
+            'Спасибо! Ваше сообщение передано руководителям мастерской «ЭКИПАЖ» '
+            'Наталии Татаринцевой и Александру Попыкину.\n\n'
+            'Мы ответим вам здесь или свяжемся по телефону.\n'
+            'Прямые номера: +7 (903) 770-24-62, +7 (911) 012-89-90'
+        ),
+    }
+    if contact_obj:
+        ack_payload['reply_markup'] = {'remove_keyboard': True}
+    try:
+        _post_telegram_method(token, 'sendMessage', ack_payload)
+    except Exception as exc:
+        logger.error('Ошибка отправки подтверждения посетителю %s: %s', chat_id, exc)
+
+    return {'handled': 'client_message'}
 
 
 def send_max_notification(lead) -> bool:

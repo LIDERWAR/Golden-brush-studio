@@ -28,5 +28,6 @@ urlpatterns = [
     path('api/calculator-lead/', views.submit_calculator_lead, name='calculator_lead'),
     path('api/partner-inquiry/', views.submit_partner_inquiry, name='partner_inquiry'),
     path('api/paint-order/', views.submit_paint_order, name='paint_order'),
+    path('api/telegram/webhook/', views.telegram_bot_webhook, name='telegram_webhook'),
 ]
 

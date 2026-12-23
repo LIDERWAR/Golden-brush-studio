@@ -151,6 +151,25 @@ def sanitize_html(raw_html):
     return parser.get_clean_html()
 
 
+def normalize_phone_number(phone_raw):
+    """Validates and normalizes a Russian or international phone string to display format."""
+    cleaned_raw = str(phone_raw or '').strip()
+    if not cleaned_raw:
+        return False, None, 'Пожалуйста, укажите контактный телефон'
+    digits = re.sub(r'\D', '', cleaned_raw)
+    if len(digits) < 10 or len(digits) > 15:
+        return False, None, 'Пожалуйста, введите корректный номер телефона (не менее 10 цифр)'
+    if len(set(digits)) <= 2:
+        return False, None, 'Пожалуйста, укажите действительный номер телефона'
+    if len(digits) == 11 and digits[0] in ('7', '8'):
+        formatted = f"+7 ({digits[1:4]}) {digits[4:7]}-{digits[7:9]}-{digits[9:11]}"
+    elif len(digits) == 10:
+        formatted = f"+7 ({digits[0:3]}) {digits[3:6]}-{digits[6:8]}-{digits[8:10]}"
+    else:
+        formatted = f"+{digits}"
+    return True, formatted, None
+
+
 def get_client_ip(request):
     """Extracts client IP from Nginx X-Real-IP / X-Forwarded-For or REMOTE_ADDR."""
     real_ip = (request.META.get('HTTP_X_REAL_IP') or '').strip()

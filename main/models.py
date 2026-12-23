@@ -158,13 +158,19 @@ class HomePageConfig(models.Model):
     contact_phone_secondary = models.CharField('Телефон 2 (дополнительный)', max_length=50, default='+7 (911) 012-89-90', blank=True)
     contact_email = models.EmailField('Email', default='welcome@equipage-studio.ru', blank=True)
     contact_address = models.CharField('Адрес студии / мастерской', max_length=255, default='Москва, Центр дизайна ARTPLAY / Мастерская на Яузе', blank=True)
-    telegram_url = models.CharField('Ссылка Telegram', max_length=200, default='https://t.me/equipage_studio', blank=True)
+    telegram_url = models.CharField(
+        'Ссылка Telegram',
+        max_length=200,
+        default='https://t.me/equipage_studio_bot',
+        blank=True,
+        help_text='Ссылка на Telegram-бота или профиль студии (например, https://t.me/equipage_studio_bot)',
+    )
     whatsapp_url = models.CharField(
         'Ссылка на мессенджер MAX (max.ru)',
         max_length=200,
-        default='',
+        default='https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w',
         blank=True,
-        help_text='В приложении MAX откройте Профиль -> Поделиться ссылкой / Пригласить и вставьте ссылку вида https://max.ru/u/...',
+        help_text='В приложении MAX откройте Профиль или группу -> Пригласить по ссылке и вставьте ссылку вида https://max.ru/u/... или https://max.ru/join/...',
     )
     yandex_metrika_id = models.CharField(
         'Номер счетчика Яндекс.Метрики',

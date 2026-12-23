@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load security_tags %}
 
 {% block title %}Партнёрская программа — ЭКИПАЖ | Архитекторам, дизайнерам и скидка на краски{% endblock %}
 {% block meta_desc %}Партнёрская программа ЭКИПАЖ: агентские условия для дизайнеров и архитекторов, бесплатный кейс с образцами, 3D-текстуры и клубная скидка 12% на интерьерные краски партнера.{% endblock %}
@@ -352,11 +353,17 @@
                 <div class="partner-contacts-mini">
                     <div>
                         <span class="mini-lbl">Прямой контакт куратора:</span>
-                        <strong class="mini-val">+7 (903) 770-24-62 / +7 (911) 012-89-90</strong>
+                        <strong class="mini-val">
+                            <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="mini-link">{{ home_config.contact_phone|default:'+7 (903) 770-24-62' }}</a>
+                            {% with sec_phone=home_config.contact_phone_secondary|default:'+7 (911) 012-89-90' %}{% if sec_phone %} / <a href="{{ sec_phone|tel_href }}" class="mini-link">{{ sec_phone }}</a>{% endif %}{% endwith %}
+                        </strong>
                     </div>
                     <div>
-                        <span class="mini-lbl">Telegram для дизайнеров:</span>
-                        <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="mini-link">@equipage_studio</a>
+                        <span class="mini-lbl">Мессенджеры для дизайнеров:</span>
+                        <div style="display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center;">
+                            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio_bot' }}" target="_blank" rel="noopener" class="mini-link">Telegram (@equipage_studio_bot)</a>
+                            <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="mini-link">Чат в MAX</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -455,20 +462,37 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCalculator();
 
     // Paint Order Form AJAX
+    function readCsrf(formEl) {
+        const cookie = document.cookie.split('; ').find(r => r.startsWith('csrftoken='));
+        if (cookie) return decodeURIComponent(cookie.split('=')[1] || '');
+        const input = formEl ? formEl.querySelector('input[name="csrfmiddlewaretoken"]') : null;
+        return input ? input.value : '';
+    }
+
     const paintForm = document.getElementById('paintOrderForm');
     if (paintForm) {
         paintForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            const pdBox = paintForm.querySelector('input[name="pd_consent"]');
+            if (pdBox && !pdBox.checked) {
+                alert('Пожалуйста, подтвердите согласие на обработку персональных данных.');
+                return;
+            }
             const btn = document.getElementById('btnSubmitPaintOrder');
             btn.disabled = true;
             btn.textContent = 'Оформление...';
 
             const formData = new FormData(paintForm);
+            const colorField = document.getElementById('paintColorCode');
+            if (colorField && colorField.value) {
+                formData.set('color_code', colorField.value);
+            }
             fetch('/api/paint-order/', {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': readCsrf(paintForm)
                 }
             })
             .then(res => res.json())
@@ -484,11 +508,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     alert(data.error || 'Ошибка при оформлении заявки');
                 }
             })
-            .catch(err => {
+            .catch(() => {
                 btn.disabled = false;
                 btn.textContent = 'Зафиксировать скидку 12% и заказать';
-                alert('Заказ зафиксирован! Менеджер салона красок свяжется с вами.');
-                paintForm.reset();
+                alert('Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
             });
         });
     }
@@ -498,6 +521,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (partnerForm) {
         partnerForm.addEventListener('submit', function(e) {
             e.preventDefault();
+            const pdBox = partnerForm.querySelector('input[name="pd_consent"]');
+            if (pdBox && !pdBox.checked) {
+                alert('Пожалуйста, подтвердите согласие на обработку персональных данных.');
+                return;
+            }
             const btn = document.getElementById('btnSubmitGeneralPartner');
             btn.disabled = true;
             btn.textContent = 'Отправка...';
@@ -507,7 +535,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': readCsrf(partnerForm)
                 }
             })
             .then(res => res.json())
@@ -522,11 +551,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     alert(data.error || 'Ошибка при отправке');
                 }
             })
-            .catch(err => {
+            .catch(() => {
                 btn.disabled = false;
                 btn.textContent = 'Отправить заявку на партнёрство';
-                alert('Заявка принята! Мы свяжемся с вами в течение рабочего дня.');
-                partnerForm.reset();
+                alert('Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
             });
         });
     }

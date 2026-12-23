@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="yL6V6bdfGILXsMTNxrz57T9bEDrq8swBJ8ZSpWgUjz6v9KH4sSpdxH6ewgYiAVeG">
+    <meta name="csrf-token" content="bUw0XcH7T4XsosKfCH2EWBQRhvbrj6fftyyFcYekDezLoZpNisKz5ZEK3mOBxdic">
     <title>Кабинет заказчика и Партнерская программа — ЭКИПАЖ</title>
     <meta name="description" content="Личный кабинет заказчика ЭКИПАЖ: накопительная система скидок на материалы и работы, контроль стадий реализации объекта, фотоотчеты и договорная документация.">
     <meta name="robots" content="noindex, nofollow">
@@ -47,6 +47,24 @@
                 "image": "https://equipage-studio.ru/static/images/hero_plaster_texture.jpg",
                 "description": "Художественно-декоративные работы под ключ: авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов, галерея предметов искусства с 2011 года.",
                 "telephone": "+7 (903) 770\u002D24\u002D62",
+                
+                "contactPoint": [
+                    {
+                        "@type": "ContactPoint",
+                        "telephone": "+7 (903) 770\u002D24\u002D62",
+                        "contactType": "customer service",
+                        "areaServed": "RU",
+                        "availableLanguage": ["Russian"]
+                    },
+                    {
+                        "@type": "ContactPoint",
+                        "telephone": "+7 (911) 012\u002D89\u002D90",
+                        "contactType": "customer service",
+                        "areaServed": "RU",
+                        "availableLanguage": ["Russian"]
+                    }
+                ],
+                
                 "email": "welcome@equipage\u002Dstudio.ru",
                 "priceRange": "₽₽₽",
                 "address": {
@@ -66,7 +84,8 @@
                     "closes": "19:00"
                 },
                 "sameAs": [
-                    "https://t.me/equipage_studio"
+                    "https://t.me/equipage_studio_bot",
+                    "https://max.ru/join/52a\u002Dvwqee0Fsv\u002DcfgcfjsH06HNgoa7tsWYYL5uGqN\u002Dw"
                 ]
             },
             {
@@ -85,7 +104,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261222a">
+    <link rel="stylesheet" href="static/css/style.css?v=20261223">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -190,7 +209,7 @@
                     <li>
                         <a href="contacts.html" class="drawer-link">
                             <span class="drawer-num">07</span>
-                            <span class="drawer-text">Контакты <small>Telegram и телефон • Ежедневно 10:00–19:00</small></span>
+                            <span class="drawer-text">Контакты <small>Telegram, MAX и телефоны • Ежедневно 10:00–19:00</small></span>
                         </a>
                     </li>
                     
@@ -374,7 +393,7 @@
                 
 
                 <form method="POST" action="/portal/login/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="yL6V6bdfGILXsMTNxrz57T9bEDrq8swBJ8ZSpWgUjz6v9KH4sSpdxH6ewgYiAVeG">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="bUw0XcH7T4XsosKfCH2EWBQRhvbrj6fftyyFcYekDezLoZpNisKz5ZEK3mOBxdic">
                     
                     <div class="form-group">
                         <label for="portalPhone" class="portal-label">Номер телефона</label>
@@ -418,7 +437,7 @@
                 
 
                 <form method="POST" action="/portal/login/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="yL6V6bdfGILXsMTNxrz57T9bEDrq8swBJ8ZSpWgUjz6v9KH4sSpdxH6ewgYiAVeG">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="bUw0XcH7T4XsosKfCH2EWBQRhvbrj6fftyyFcYekDezLoZpNisKz5ZEK3mOBxdic">
                     <input type="hidden" name="login_type" value="master">
                     
                     <div class="form-group">
@@ -459,7 +478,7 @@
                 
 
                 <form method="POST" action="/portal/register/" class="portal-login-form">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="yL6V6bdfGILXsMTNxrz57T9bEDrq8swBJ8ZSpWgUjz6v9KH4sSpdxH6ewgYiAVeG">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="bUw0XcH7T4XsosKfCH2EWBQRhvbrj6fftyyFcYekDezLoZpNisKz5ZEK3mOBxdic">
                     <input type="text" name="website_check" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
 
                     <div class="form-group">
@@ -608,10 +627,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         <li><a href="portal_login.html">Вход в кабинет</a></li>
                         <li><a href="portal_login.html?tab=register">Регистрация в клубе</a></li>
                         
-                        <li><a href="https://t.me/equipage_studio" target="_blank" rel="noopener">Telegram</a></li>
-                        
-                        <li><a href="#contactModal" class="btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру телефона.">MAX</a></li>
-                        
+                        <li><a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener">Telegram</a></li>
+                        <li><a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener">MAX</a></li>
                         <li><a href="/journal/">Журнал студии</a></li>
                         <li><a href="privacy.html">Политика конфиденциальности</a></li>
                         <li><a href="consent.html">Согласие на обработку ПДн</a></li>
@@ -815,10 +832,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     Отправить расчет напрямую в мессенджер:
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem;">
-                    <a id="calcTelegramDirect" href="https://t.me/equipage_studio" data-base-href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
+                    <a id="calcTelegramDirect" href="https://t.me/equipage_studio_bot" data-base-href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
                         Telegram
                     </a>
-                    
+                    <a id="calcMaxDirect" href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" data-base-href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
+                        MAX
+                    </a>
                 </div>
             </div>
 
@@ -902,17 +921,24 @@ document.addEventListener('DOMContentLoaded', function() {
             <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6;">
                 Оставьте ваши контакты или напишите нам в мессенджер — мы оперативно ответим на все вопросы и обсудим ваш проект.
             </p>
-            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
-                <a href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+            <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
+                <a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Telegram
                 </a>
-                
-                <button type="button" class="btn btn-secondary btn-select-max" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                <a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     MAX
-                </button>
+                </a>
                 <a href="tel:+79037702462" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Позвонить
                 </a>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem 0.9rem; align-items: center; justify-content: center; margin-bottom: 1.35rem; font-size: 0.84rem; color: var(--text-muted);">
+                <a href="tel:+79037702462" style="color: var(--text-main); font-weight: 600; text-decoration: none;">+7 (903) 770-24-62</a>
+                
+                
+                <span>•</span>
+                <a href="tel:+79110128990" style="color: var(--text-main); font-weight: 600; text-decoration: none;">+7 (911) 012-89-90</a>
+                
                 
             </div>
             <form id="generalContactForm">
@@ -959,14 +985,12 @@ document.addEventListener('DOMContentLoaded', function() {
             <button type="button" class="contact-bubble-item btn-open-contact">
                 <i class="fas fa-envelope"></i> <span>Оставить заявку</span>
             </button>
-            <a href="https://t.me/equipage_studio" target="_blank" rel="noopener" class="contact-bubble-item tg">
-                <i class="fab fa-telegram"></i> <span>Telegram мастера</span>
+            <a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="contact-bubble-item tg">
+                <i class="fab fa-telegram"></i> <span>Telegram студии</span>
             </a>
-            
-            <button type="button" class="contact-bubble-item wa btn-open-contact" data-prefill-interest="Мессенджер MAX" data-prefill-message="Прошу связаться со мной в мессенджере MAX по указанному номеру.">
+            <a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="contact-bubble-item wa">
                 <i class="fas fa-comment"></i> <span>MAX студии</span>
-            </button>
-            
+            </a>
             <a href="tel:+79037702462" class="contact-bubble-item tel">
                 <i class="fas fa-phone-alt"></i> <span>+7 (903) 770-24-62</span>
             </a>
@@ -999,6 +1023,6 @@ document.addEventListener('DOMContentLoaded', function() {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261222"></script>
+    <script src="static/js/main.js?v=20261223"></script>
 </body>
 </html>

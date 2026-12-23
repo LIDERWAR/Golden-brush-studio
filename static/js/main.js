@@ -847,7 +847,7 @@ function initLiveWallCalculator() {
             const tgBtn = document.getElementById('calcTelegramDirect');
             const maxBtn = document.getElementById('calcMaxDirect');
             if (tgBtn) {
-                const baseTg = (tgBtn.getAttribute('data-base-href') || tgBtn.href.split('?')[0] || 'https://t.me/equipage_studio');
+                const baseTg = (tgBtn.getAttribute('data-base-href') || tgBtn.href.split('?')[0] || 'https://t.me/equipage_studio_bot');
                 tgBtn.href = `${baseTg}?text=${encodeURIComponent(prefilledMsg)}`;
             }
             if (maxBtn) {

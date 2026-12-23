@@ -57,18 +57,12 @@
                             Прямая связь в мессенджерах
                         </div>
                         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio_bot' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 Telegram
                             </a>
-                            {% if home_config.whatsapp_url %}
-                            <a href="{{ home_config.whatsapp_url }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                            <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 MAX
                             </a>
-                            {% else %}
-                            <button type="button" class="btn btn-secondary btn-focus-contact-max" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
-                                MAX
-                            </button>
-                            {% endif %}
                         </div>
                     </div>
 
@@ -123,6 +117,7 @@
 
                 <form id="contactPageForm" class="contact-direct-form" method="POST" action="/api/quiz-lead/">
                     {% csrf_token %}
+                    <input type="hidden" name="source" value="contact_modal">
                     <!-- Honeypot anti-spam -->
                     <div style="display:none !important;" aria-hidden="true">
                         <input type="text" name="website_hp" tabindex="-1" autocomplete="off">

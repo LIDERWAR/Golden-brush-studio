@@ -890,10 +890,13 @@ def portal_profile(request):
                         company=client.company or '',
                         phone=client.phone,
                         email=client.email or '',
-                        source='profile_sample_box',
+                        source='sample_box',
                         object_type=f"Заказ кейса образцов ({client.get_client_type_display()})",
                         service_needed="Кейс образцов по адресу из профиля",
                         message=f"Адрес доставки: {client.delivery_address or 'Уточнить у клиента'}. Связь через: {client.preferred_messenger}",
+                        pd_consent=bool(client.pd_consent),
+                        marketing_consent=bool(client.marketing_consent),
+                        consent_timestamp=client.consent_timestamp,
                     )
                     send_lead_notifications(lead)
                     status_message = 'Заявка на кейс образцов принята! Образцы будут направлены по вашему адресу доставки.'
@@ -910,10 +913,13 @@ def portal_profile(request):
                         company=client.company or '',
                         phone=client.phone,
                         email=client.email or '',
-                        source='profile_art_fitting',
+                        source='art_inquiry',
                         object_type=f"Примерка картин ({client.get_client_type_display()})",
                         service_needed="Бесплатная примерка картин в интерьере объекта",
                         message=f"Адрес объекта: {client.delivery_address or 'Уточнить'}. Пожелания: {client.client_wishes or 'Без примечаний'}",
+                        pd_consent=bool(client.pd_consent),
+                        marketing_consent=bool(client.marketing_consent),
+                        consent_timestamp=client.consent_timestamp,
                     )
                     send_lead_notifications(lead)
                     status_message = 'Заявка на примерку картин принята! Куратор студии свяжется с вами для согласования удобного дня.'
@@ -930,10 +936,13 @@ def portal_profile(request):
                         company=client.company or '',
                         phone=client.phone,
                         email=client.email or '',
-                        source='profile_audit',
+                        source='audit_form',
                         object_type=f"Выездной аудит стен ({client.get_client_type_display()})",
                         service_needed="Лазерный замер геометрии и аудит основания",
                         message=f"Адрес объекта: {client.delivery_address or 'Уточнить'}",
+                        pd_consent=bool(client.pd_consent),
+                        marketing_consent=bool(client.marketing_consent),
+                        consent_timestamp=client.consent_timestamp,
                     )
                     send_lead_notifications(lead)
                     status_message = 'Заявка на выездной аудит стен принята! Технолог Александр Попыкин свяжется с вами для подтверждения времени визита.'

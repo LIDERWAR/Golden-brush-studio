@@ -1,3 +1,4 @@
+import hmac
 import json
 import logging
 import re
@@ -7,6 +8,7 @@ from django.core.validators import validate_email
 from django.http import JsonResponse, HttpResponse
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from projects.models import Project, ProjectCategory
@@ -15,9 +17,13 @@ from articles.models import Article, Exhibition
 from materials.models import DecorativeMaterial
 from materials.views import build_single_direction_window
 from main.models import Partner, HomePageConfig
-from main.security import check_rate_limit, get_client_ip, safe_json_dumps
+from main.security import check_rate_limit, get_client_ip, normalize_phone_number, safe_json_dumps
 from leads.models import Lead
-from leads.services import send_lead_notifications
+from leads.services import (
+    get_telegram_webhook_secret,
+    handle_telegram_webhook_update,
+    send_lead_notifications,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -331,21 +337,9 @@ def validate_and_clean_lead_data(data):
             return False, None, False, 'Пожалуйста, укажите корректный email'
 
     # 3. Очистка и валидация телефона
-    digits = re.sub(r'\D', '', phone_raw)
-    if len(digits) < 10 or len(digits) > 15:
-        return False, None, False, 'Пожалуйста, введите корректный номер телефона (не менее 10 цифр)'
-
-    # Исключение явных фиктивных номеров вида 0000000000, 1111111111
-    if len(set(digits)) <= 2:
-        return False, None, False, 'Пожалуйста, укажите действительный номер телефона'
-
-    # Нормализация формата: +7 (XXX) XXX-XX-XX
-    if len(digits) == 11 and digits[0] in ('7', '8'):
-        cleaned_phone = f"+7 ({digits[1:4]}) {digits[4:7]}-{digits[7:9]}-{digits[9:11]}"
-    elif len(digits) == 10:
-        cleaned_phone = f"+7 ({digits[0:3]}) {digits[3:6]}-{digits[6:8]}-{digits[8:10]}"
-    else:
-        cleaned_phone = f"+{digits}"
+    phone_ok, cleaned_phone, phone_err = normalize_phone_number(phone_raw)
+    if not phone_ok:
+        return False, None, False, phone_err
 
     return True, cleaned_phone, False, None
 
@@ -779,3 +773,24 @@ def sitemap_xml(request):
 </urlset>"""
 
     return HttpResponse(xml_content.strip(), content_type="application/xml; charset=utf-8")
+
+
+@csrf_exempt
+@require_POST
+def telegram_bot_webhook(request):
+    """Receives authenticated Telegram Bot API updates and bridges dialogs to studio managers."""
+    expected_secret = get_telegram_webhook_secret()
+    if not expected_secret:
+        return JsonResponse({'ok': False, 'error': 'Bot not configured'}, status=503)
+
+    provided_secret = (request.headers.get('X-Telegram-Bot-Api-Secret-Token') or '').strip()
+    if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
+        return JsonResponse({'ok': False, 'error': 'Forbidden'}, status=403)
+
+    try:
+        payload = json.loads(request.body or b'{}')
+    except json.JSONDecodeError:
+        return JsonResponse({'ok': False, 'error': 'Invalid JSON'}, status=400)
+
+    result = handle_telegram_webhook_update(payload)
+    return JsonResponse({'ok': True, **result})
