@@ -27,7 +27,7 @@ class ClientAccount(models.Model):
     custom_tier = models.CharField('Ручной уровень лояльности', max_length=30, choices=TIER_CHOICES, blank=True, default='')
     access_pin = models.CharField('Хеш ПИН-кода быстрого доступа', max_length=128, blank=True, default='')
     delivery_address = models.CharField('Адрес доставки образцов и смет', max_length=255, blank=True, null=True)
-    preferred_messenger = models.CharField('Предпочтительный канал связи', max_length=50, blank=True, default='telegram')
+    preferred_messenger = models.CharField('Предпочтительный канал связи', max_length=50, blank=True, default='max')
     preferred_materials = models.JSONField('Предпочитаемые материалы и фактуры', default=list, blank=True)
     preferred_spaces = models.JSONField('Типы помещений и специфика', default=list, blank=True)
     service_options = models.JSONField('Сервисные требования и опции', default=list, blank=True)

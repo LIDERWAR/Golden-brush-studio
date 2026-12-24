@@ -420,37 +420,35 @@ class SecurityHardeningTests(TestCase):
         self.assertTrue(os.path.exists('static/images/og-share-logo.png'))
         home_html = self.client.get('/').content.decode('utf-8')
         self.assertIn('og-share-logo.png?v=20261214', home_html)
-        self.assertIn('https://t.me/moibeliyden1?text=', home_html)
-        self.assertIn('id="contactModalTelegramBtn"', home_html)
         self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', home_html)
         self.assertIn('Позвонить', home_html)
-        self.assertNotIn('equipage_studio_bot', home_html)
-        self.assertNotIn('https://t.me/equipage_studio"', home_html)
-        self.assertNotIn('+7 (926) 357-37-33', self.client.get('/fonts/').content.decode('utf-8'))
+        for forbidden in ('t.me', 'telegram', 'телеграм'):
+            self.assertNotIn(forbidden, home_html.lower())
 
-        # Ensure schema.org JSON-LD in base.html parses cleanly
+        fonts_html = self.client.get('/fonts/').content.decode('utf-8')
+        self.assertNotIn('+7 (926) 357-37-33', fonts_html)
+        for forbidden in ('t.me', 'telegram', 'телеграм'):
+            self.assertNotIn(forbidden, fonts_html.lower())
+
+        # Ensure schema.org JSON-LD in base.html parses cleanly without Telegram
         ld_match = re.search(r'<script type="application/ld\+json">\s*(\{.*?\})\s*</script>', home_html, re.S)
         self.assertIsNotNone(ld_match)
         ld_data = json.loads(ld_match.group(1))
         org = ld_data['@graph'][0]
-        self.assertIn('https://t.me/moibeliyden1', org['sameAs'])
-        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', org['sameAs'])
+        self.assertEqual(org['sameAs'], ['https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'])
         self.assertEqual(len(org['contactPoint']), 2)
 
-        contacts_html = self.client.get('/contacts/').content.decode('utf-8')
-        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', contacts_html)
-        self.assertIn('https://t.me/moibeliyden1?text=', contacts_html)
-        self.assertIn('id="contactPageTelegramBtn"', contacts_html)
-        self.assertNotIn('equipage_studio_bot', contacts_html)
-        self.assertIn('href="tel:+79037702462"', contacts_html)
-        self.assertIn('href="tel:+79110128990"', contacts_html)
+        for route in ('/contacts/', '/partners/', '/gallery/', '/materials/', '/about/', '/projects/', '/portal/', '/portal/profile/', '/portal/login/'):
+            page_html = self.client.get(route).content.decode('utf-8')
+            self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', page_html, msg=route)
+            self.assertIn('href="tel:+79037702462"', page_html, msg=route)
+            for forbidden in ('t.me', 'telegram', 'телеграм'):
+                self.assertNotIn(forbidden, page_html.lower(), msg=f'{forbidden} found on {route}')
 
+        contacts_html = self.client.get('/contacts/').content.decode('utf-8')
+        self.assertIn('href="tel:+79110128990"', contacts_html)
         partners_html = self.client.get('/partners/').content.decode('utf-8')
-        self.assertIn('href="tel:+79037702462"', partners_html)
         self.assertIn('href="tel:+79110128990"', partners_html)
-        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', partners_html)
-        self.assertIn('https://t.me/moibeliyden1?text=', partners_html)
-        self.assertNotIn('equipage_studio_bot', partners_html)
 
     @override_settings(TELEGRAM_BOT_TOKEN='bot-secret-token', TELEGRAM_CHAT_ID='-100999888777')
     @patch('leads.services.requests.post')

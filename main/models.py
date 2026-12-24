@@ -159,11 +159,11 @@ class HomePageConfig(models.Model):
     contact_email = models.EmailField('Email', default='welcome@equipage-studio.ru', blank=True)
     contact_address = models.CharField('Адрес студии / мастерской', max_length=255, default='Москва, Центр дизайна ARTPLAY / Мастерская на Яузе', blank=True)
     telegram_url = models.CharField(
-        'Ссылка Telegram',
+        'Ссылка Telegram (архив)',
         max_length=200,
-        default='https://t.me/moibeliyden1',
+        default='',
         blank=True,
-        help_text='Ссылка на Telegram директора по развитию / студии (например, https://t.me/moibeliyden1)',
+        help_text='Канал Telegram отключён на сайте.',
     )
     whatsapp_url = models.CharField(
         'Ссылка на мессенджер MAX (max.ru)',

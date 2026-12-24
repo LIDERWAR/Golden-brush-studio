@@ -178,8 +178,7 @@
                             <div class="form-group">
                                 <label for="prefMessenger" class="portal-label">Предпочтительный канал для оперативных согласований</label>
                                 <select id="prefMessenger" name="preferred_messenger" class="portal-input">
-                                    <option value="telegram" {% if profile.preferred_messenger == 'telegram' %}selected{% endif %}>Telegram (быстрые фотоотчеты и согласования)</option>
-                                    <option value="max" {% if profile.preferred_messenger == 'max' or profile.preferred_messenger == 'whatsapp' %}selected{% endif %}>Мессенджер MAX</option>
+                                    <option value="max" {% if profile.preferred_messenger != 'phone' and profile.preferred_messenger != 'email' %}selected{% endif %}>Мессенджер MAX (быстрые фотоотчеты и согласования)</option>
                                     <option value="phone" {% if profile.preferred_messenger == 'phone' %}selected{% endif %}>Телефонный звонок ведущего мастера</option>
                                     <option value="email" {% if profile.preferred_messenger == 'email' %}selected{% endif %}>Официальная электронная почта</option>
                                 </select>
@@ -377,10 +376,7 @@
                             {% with sec_phone=home_config.contact_phone_secondary|default:'+7 (911) 012-89-90' %}{% if sec_phone %}
                             <a href="{{ sec_phone|tel_href }}" class="btn btn-secondary" style="width: 100%; text-align: center; margin-top: 0.45rem;">{{ sec_phone }}</a>
                             {% endif %}{% endwith %}
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
-                                <a href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу из профиля партнёра ЭКИПАЖ.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">Telegram</a>
-                                <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="text-align: center;">MAX</a>
-                            </div>
+                            <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-primary" style="width: 100%; text-align: center; margin-top: 0.5rem;">Написать в MAX</a>
                         </div>
                     </div>
 

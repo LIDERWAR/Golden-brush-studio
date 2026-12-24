@@ -509,10 +509,10 @@
             <h3>Определились с направлением?</h3>
             <p>
                 Нажмите кнопку ниже — решение с названием выбранного концепта автоматически скопируется в буфер обмена 
-                в виде готового ответа для отправки в Telegram.
+                в виде готового ответа для отправки в мессенджер MAX или по почте.
             </p>
             <button type="button" class="copy-btn" id="copyDecisionBtn">
-                Скопировать выбор в буфер обмена для Telegram
+                Скопировать выбор в буфер обмена
             </button>
         </section>
     </div>
@@ -520,7 +520,7 @@
 
 <!-- Toast Notification -->
 <div id="copyToast" class="copy-toast" role="alert">
-    Решение скопировано в буфер обмена! Можно вставить в Telegram.
+    Решение скопировано в буфер обмена! Можно вставить в MAX или письмо.
 </div>
 
 <script>
@@ -661,14 +661,14 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Copy Decision for Telegram
+    // Copy Decision
     if (copyDecisionBtn) {
         copyDecisionBtn.addEventListener('click', function() {
             const msg = "Выбрали " + currentConceptName + " для Equipage Studio. Шрифт основательный, лаконичный и идеально отвечает европейскому уровню.";
             navigator.clipboard.writeText(msg).then(() => {
                 showToast("Скопировано: «" + currentConceptName + "»");
             }).catch(() => {
-                showToast("Скопировано решение для Telegram!");
+                showToast("Скопировано решение для MAX!");
             });
         });
     }

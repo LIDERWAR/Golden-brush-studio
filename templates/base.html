@@ -9,7 +9,7 @@
     <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
     <link rel="canonical" href="{% block canonical %}https://equipage-studio.ru{{ request.path|default:'/' }}{% endblock %}">
 
-    <!-- Open Graph / VK / Telegram -->
+    <!-- Open Graph / VK / MAX -->
     <meta property="og:site_name" content="ЭКИПАЖ — Equipage Studio">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:url" content="{% block og_url %}https://equipage-studio.ru{{ request.path|default:'/' }}{% endblock %}">
@@ -84,7 +84,6 @@
                     "closes": "19:00"
                 },
                 "sameAs": [
-                    "{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|escapejs }}",
                     "{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'|escapejs }}"
                 ]
             },
@@ -233,7 +232,7 @@
                     <li>
                         <a href="{% url 'main:contacts' %}" class="drawer-link">
                             <span class="drawer-num">07</span>
-                            <span class="drawer-text">Контакты <small>Telegram, MAX и телефоны • Ежедневно 10:00–19:00</small></span>
+                            <span class="drawer-text">Контакты <small>MAX и телефоны • Ежедневно 10:00–19:00</small></span>
                         </a>
                     </li>
                     {% if is_client_authenticated %}
@@ -418,7 +417,6 @@
                         <li><a href="{% url 'portal:login' %}">Вход в кабинет</a></li>
                         <li><a href="/portal/login/?tab=register">Регистрация в клубе</a></li>
                         {% endif %}
-                        <li><a href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу с сайта ЭКИПАЖ по поводу проекта.' }}" data-tg-base="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener">Telegram</a></li>
                         <li><a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener">MAX</a></li>
                         <li><a href="/journal/">Журнал студии</a></li>
                         <li><a href="/privacy/">Политика конфиденциальности</a></li>
@@ -580,12 +578,9 @@
                 <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 600;">
                     Отправить расчет напрямую в мессенджер:
                 </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem;">
-                    <a id="calcTelegramDirect" href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Хочу обсудить расчёт сметы с сайта ЭКИПАЖ.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
-                        Telegram
-                    </a>
-                    <a id="calcMaxDirect" href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" data-base-href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
-                        MAX
+                <div style="display: grid; grid-template-columns: 1fr; gap: 0.65rem;">
+                    <a id="calcMaxDirect" href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" data-base-href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.7rem 0.75rem; text-align: center; text-decoration: none;">
+                        Написать в MAX
                     </a>
                 </div>
             </div>
@@ -657,11 +652,8 @@
                 Оставьте ваши контакты или напишите нам в мессенджер — мы оперативно ответим на все вопросы и обсудим ваш проект.
             </p>
             <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <a id="contactModalTelegramBtn" href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу с сайта ЭКИПАЖ, хочу обсудить проект.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
-                    Telegram
-                </a>
-                <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
-                    MAX
+                <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                    Написать в MAX
                 </a>
                 <a href="{{ home_config.contact_phone|default:'+7 (903) 770-24-62'|tel_href }}" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Позвонить
@@ -676,7 +668,6 @@
                 {% endif %}
                 {% endwith %}
             </div>
-            <div id="contactModalTgSuccess" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-active); border-radius: var(--radius-sm); padding: 1.25rem; text-align: center;"></div>
             <form id="generalContactForm">
                 <input type="text" name="website_check" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="form-group">
@@ -707,9 +698,6 @@
             <button type="button" class="contact-bubble-item btn-open-contact">
                 <i class="fas fa-envelope"></i> <span>Оставить заявку</span>
             </button>
-            <a href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу с сайта ЭКИПАЖ по поводу проекта.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="contact-bubble-item tg">
-                <i class="fab fa-telegram"></i> <span>Написать в Telegram</span>
-            </a>
             <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="contact-bubble-item wa">
                 <i class="fas fa-comment"></i> <span>MAX студии</span>
             </a>
@@ -745,6 +733,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="/static/js/main.js?v=20261224"></script>
+    <script src="/static/js/main.js?v=20261224b"></script>
 </body>
 </html>

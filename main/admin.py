@@ -186,7 +186,6 @@ class HomePageConfigAdmin(admin.ModelAdmin):
                 'contact_phone_secondary',
                 'contact_email',
                 'contact_address',
-                'telegram_url',
                 'whatsapp_url',
                 'yandex_metrika_id',
             )

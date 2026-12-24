@@ -859,7 +859,7 @@ def portal_profile(request):
     allowed_materials = {k for k, _ in MATERIAL_CHOICES}
     allowed_spaces = {k for k, _ in SPACE_CHOICES}
     allowed_services = {k for k, _ in SERVICE_CHOICES}
-    allowed_messengers = {'telegram', 'max', 'phone', 'email'}
+    allowed_messengers = {'max', 'phone', 'email'}
 
     status_message = None
     status_type = 'success'
@@ -968,7 +968,7 @@ def portal_profile(request):
                 if posted_type in dict(ClientAccount.CLIENT_TYPES):
                     client.client_type = posted_type
                 client.delivery_address = (request.POST.get('delivery_address') or '').strip()[:255] or None
-                posted_msg = request.POST.get('preferred_messenger', client.preferred_messenger or 'telegram')
+                posted_msg = request.POST.get('preferred_messenger', client.preferred_messenger or 'max')
                 if posted_msg in allowed_messengers:
                     client.preferred_messenger = posted_msg
                 client.client_wishes = (request.POST.get('client_wishes') or '').strip()[:4000] or None
@@ -1000,7 +1000,7 @@ def portal_profile(request):
             'client_type': 'architect',
             'client_type_display': 'Архитектурное бюро / Дизайн-студия',
             'delivery_address': 'Москва, Малый Козихинский пер., 12, офис 4',
-            'preferred_messenger': 'telegram',
+            'preferred_messenger': 'max',
             'access_pin': '',
             'custom_tier': '',
             'notes': 'Партнерский статус подтвержден. Заказчику интересны фактуры травертина и микроцемента для пентхауса.',
@@ -1022,7 +1022,7 @@ def portal_profile(request):
             'client_type': client.client_type,
             'client_type_display': client.get_client_type_display(),
             'delivery_address': client.delivery_address or '',
-            'preferred_messenger': client.preferred_messenger or 'telegram',
+            'preferred_messenger': 'max' if (client.preferred_messenger or 'max') == 'telegram' else (client.preferred_messenger or 'max'),
             'access_pin': '',
             'custom_tier': client.custom_tier,
             'notes': client.notes or '',

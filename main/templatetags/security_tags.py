@@ -1,5 +1,4 @@
 import re
-from urllib.parse import quote
 from django import template
 from django.utils.safestring import mark_safe
 
@@ -23,14 +22,3 @@ def tel_href_filter(value):
     elif len(digits) == 10:
         digits = '7' + digits
     return f'tel:+{digits}' if digits else ''
-
-
-@register.filter(name='tg_href')
-def tg_href_filter(base_url, prefill_text='Здравствуйте! Пишу с сайта ЭКИПАЖ по поводу проекта.'):
-    """Builds a Telegram deep link with URL-encoded pre-filled draft message text."""
-    base = str(base_url or '').strip() or 'https://t.me/moibeliyden1'
-    base = base.split('?', 1)[0].rstrip('/')
-    text = str(prefill_text or '').strip()
-    if not text:
-        return base
-    return f'{base}?text={quote(text)}'

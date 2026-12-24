@@ -22,6 +22,7 @@ temp_voice*
 *perepiska*
 *telegram*
 !main/migrations/*.py
+!portal/migrations/*.py
 !leads/management/commands/telegram_bot.py
 *dialog*
 *client_notes*
