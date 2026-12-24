@@ -278,11 +278,26 @@ def send_telegram_notification(lead) -> bool:
     return any_ok
 
 
-def handle_telegram_webhook_update(update: dict) -> dict:
+def _dispatch_telegram_reply(token: str, method: str, payload: dict, via_webhook: bool, handled_tag: str) -> dict:
+    """Returns webhook JSON method payload directly or executes Bot API POST immediately in polling mode."""
+    if via_webhook:
+        return {'handled': handled_tag, 'webhook_reply': {'method': method, **payload}}
+    try:
+        res = _post_telegram_method(token, method, payload)
+        if res is None and handled_tag == 'manager_reply':
+            return {'handled': 'reply_failed'}
+    except Exception as exc:
+        logger.error('Ошибка отправки %s через Telegram API: %s', handled_tag, exc)
+        if handled_tag == 'manager_reply':
+            return {'handled': 'reply_failed'}
+    return {'handled': handled_tag}
+
+
+def handle_telegram_webhook_update(update: dict, via_webhook: bool = False) -> dict:
     """
     Handles incoming updates for @equipage_studio_bot:
-    - /start sends a studio greeting with studio phone numbers and a 1-tap contact share button.
-    - Visitor private messages/contacts are logged (when phone present) and forwarded to TELEGRAM_CHAT_ID.
+    - Commands (/start, /contacts, /services, /site) reply immediately (via webhook JSON when via_webhook=True).
+    - Visitor private messages/contacts are saved in CRM, forwarded to TELEGRAM_CHAT_ID (when reachable), and acked.
     - Group replies to bot notifications tagged #tg_<chat_id> are relayed back to that visitor.
     """
     token = (getattr(settings, 'TELEGRAM_BOT_TOKEN', '') or '').strip()
@@ -311,25 +326,22 @@ def handle_telegram_webhook_update(update: dict) -> dict:
         match = re.search(r'#tg_(\d+)', reply_source_text)
         if match and text:
             target_chat_id = int(match.group(1))
-            try:
-                res = _post_telegram_method(
-                    token,
-                    'sendMessage',
-                    {
-                        'chat_id': target_chat_id,
-                        'text': f'Ответ студии «ЭКИПАЖ»:\n\n{text}',
-                    },
-                )
-                return {'handled': 'manager_reply' if res is not None else 'reply_failed'}
-            except Exception as exc:
-                logger.error('Ошибка пересылки ответа менеджера в Telegram %s: %s', target_chat_id, exc)
-                return {'handled': 'reply_failed'}
+            return _dispatch_telegram_reply(
+                token,
+                'sendMessage',
+                {
+                    'chat_id': target_chat_id,
+                    'text': f'Ответ студии «ЭКИПАЖ»:\n\n{text}',
+                },
+                via_webhook=via_webhook,
+                handled_tag='manager_reply',
+            )
         return {'handled': 'ignored'}
 
     if chat_type != 'private':
         return {'handled': 'ignored'}
 
-    # 2. Private visitor commands & dialog with @equipage_studio_bot
+    # 2. Private visitor commands with @equipage_studio_bot
     cmd_token = text.split()[0].split('@')[0].lower() if text.startswith('/') else ''
     if cmd_token in _TELEGRAM_COMMAND_SPECS:
         spec = _TELEGRAM_COMMAND_SPECS[cmd_token]
@@ -341,11 +353,13 @@ def handle_telegram_webhook_update(update: dict) -> dict:
         }
         if spec.get('parse_mode'):
             msg_payload['parse_mode'] = spec['parse_mode']
-        try:
-            _post_telegram_method(token, 'sendMessage', msg_payload)
-        except Exception as exc:
-            logger.error('Ошибка ответа на команду %s в боте для %s: %s', cmd_token, chat_id, exc)
-        return {'handled': spec['handled']}
+        return _dispatch_telegram_reply(
+            token,
+            'sendMessage',
+            msg_payload,
+            via_webhook=via_webhook,
+            handled_tag=spec['handled'],
+        )
 
     # 3. Visitor sent inquiry or shared phone number
     first_name = (from_user.get('first_name') or '').strip()
@@ -363,20 +377,27 @@ def handle_telegram_webhook_update(update: dict) -> dict:
 
     has_phone, formatted_phone, _ = normalize_phone_number(raw_phone) if raw_phone else (False, None, None)
 
+    saved_lead = None
     if has_phone and formatted_phone:
-        try:
-            from leads.models import Lead
-            Lead.objects.create(
-                name=full_name[:150],
-                phone=formatted_phone[:50],
-                source='quick_call',
-                object_type='Обращение через Telegram-бота',
-                message=(text or 'Контакт передан через @equipage_studio_bot')[:4000],
-                manager_notes=f'Telegram ID: {user_id}' + (f' (@{username})' if username else ''),
-                pd_consent=True,
-            )
-        except Exception as exc:
-            logger.error('Не удалось сохранить лид из Telegram-бота (%s): %s', chat_id, exc)
+        lead_phone = formatted_phone[:50]
+    elif username:
+        lead_phone = f'tg:@{username}'[:50]
+    else:
+        lead_phone = f'tg:id:{user_id}'[:50]
+
+    try:
+        from leads.models import Lead
+        saved_lead = Lead.objects.create(
+            name=full_name[:150],
+            phone=lead_phone,
+            source='quick_call',
+            object_type='Обращение через Telegram-бота',
+            message=(text or 'Контакт передан через @equipage_studio_bot')[:4000],
+            manager_notes=f'Telegram ID: {user_id}' + (f' (@{username})' if username else ''),
+            pd_consent=True,
+        )
+    except Exception as exc:
+        logger.error('Не удалось сохранить лид из Telegram-бота (%s): %s', chat_id, exc)
 
     user_link = f'<a href="tg://user?id={escape(str(user_id))}">{escape(full_name)}</a>'
     if username:
@@ -404,9 +425,15 @@ def handle_telegram_webhook_update(update: dict) -> dict:
     alert_html = '\n'.join(lines)
 
     has_media = any(message.get(k) for k in ('photo', 'document', 'voice', 'audio', 'video', 'video_note'))
+    has_custom_transport = bool(
+        (getattr(settings, 'TELEGRAM_PROXY_URL', '') or '').strip()
+        or (getattr(settings, 'TELEGRAM_API_BASE', '') or 'https://api.telegram.org').strip().rstrip('/') != 'https://api.telegram.org'
+    )
+    forward_timeout = 5.0 if (not via_webhook or has_custom_transport) else 1.5
+    admin_sent_ok = False
     for admin_cid in admin_chat_ids:
         try:
-            _post_telegram_method(
+            fwd_res = _post_telegram_method(
                 token,
                 'sendMessage',
                 {
@@ -415,8 +442,11 @@ def handle_telegram_webhook_update(update: dict) -> dict:
                     'parse_mode': 'HTML',
                     'disable_web_page_preview': True,
                 },
+                timeout=forward_timeout,
             )
-            if has_media and message.get('message_id'):
+            if fwd_res is not None:
+                admin_sent_ok = True
+            if has_media and message.get('message_id') and fwd_res is not None:
                 _post_telegram_method(
                     token,
                     'forwardMessage',
@@ -425,27 +455,36 @@ def handle_telegram_webhook_update(update: dict) -> dict:
                         'from_chat_id': chat_id,
                         'message_id': message['message_id'],
                     },
+                    timeout=forward_timeout,
                 )
         except Exception as exc:
             logger.error('Ошибка пересылки обращения из бота в %s: %s', admin_cid, exc)
 
+    if not admin_sent_ok and saved_lead is not None:
+        send_max_notification(saved_lead)
+        send_email_notification(saved_lead)
+
     ack_payload = {
         'chat_id': chat_id,
         'text': (
-            'Спасибо! Ваше сообщение передано руководителям мастерской «ЭКИПАЖ» '
-            'Наталии Татаринцевой и Александру Попыкину.\n\n'
-            'Мы ответим вам здесь или свяжемся по телефону.\n'
-            'Прямые номера: +7 (903) 770-24-62, +7 (911) 012-89-90'
+            'Спасибо! Ваше сообщение принято в мастерскую «ЭКИПАЖ».\n\n'
+            'Для быстрой связи с Наталией Татаринцевой и Александром Попыкиным:\n'
+            '• +7 (903) 770-24-62\n'
+            '• +7 (911) 012-89-90\n'
+            '• MAX: https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w\n\n'
+            'Меню команд: /contacts • /services • /site'
         ),
+        'disable_web_page_preview': True,
     }
     if contact_obj:
         ack_payload['reply_markup'] = {'remove_keyboard': True}
-    try:
-        _post_telegram_method(token, 'sendMessage', ack_payload)
-    except Exception as exc:
-        logger.error('Ошибка отправки подтверждения посетителю %s: %s', chat_id, exc)
-
-    return {'handled': 'client_message'}
+    return _dispatch_telegram_reply(
+        token,
+        'sendMessage',
+        ack_payload,
+        via_webhook=via_webhook,
+        handled_tag='client_message',
+    )
 
 
 def send_max_notification(lead) -> bool:

@@ -792,5 +792,8 @@ def telegram_bot_webhook(request):
     except json.JSONDecodeError:
         return JsonResponse({'ok': False, 'error': 'Invalid JSON'}, status=400)
 
-    result = handle_telegram_webhook_update(payload)
+    result = handle_telegram_webhook_update(payload, via_webhook=True)
+    webhook_reply = result.pop('webhook_reply', None)
+    if webhook_reply:
+        return JsonResponse(webhook_reply)
     return JsonResponse({'ok': True, **result})

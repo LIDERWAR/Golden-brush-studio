@@ -454,7 +454,7 @@ class SecurityHardeningTests(TestCase):
         )
         self.assertEqual(bad_res.status_code, 403)
 
-        # /start greeting
+        # /start greeting returned directly via official Telegram webhook response JSON
         start_res = self.client.post(
             '/api/telegram/webhook/',
             data=json.dumps({
@@ -470,11 +470,12 @@ class SecurityHardeningTests(TestCase):
             HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
         )
         self.assertEqual(start_res.status_code, 200)
-        self.assertEqual(start_res.json().get('handled'), 'start')
-        self.assertEqual(mock_post.call_count, 1)
-        self.assertEqual(mock_post.call_args.kwargs['json']['chat_id'], 555001)
+        start_json = start_res.json()
+        self.assertEqual(start_json.get('method'), 'sendMessage')
+        self.assertEqual(start_json.get('chat_id'), 555001)
+        self.assertEqual(mock_post.call_count, 0)
 
-        # Visitor sends shared phone contact -> saved to CRM & forwarded to studio group
+        # Visitor sends shared phone contact -> saved to CRM, forwarded to studio group, ack via webhook JSON
         mock_post.reset_mock()
         msg_res = self.client.post(
             '/api/telegram/webhook/',
@@ -492,15 +493,17 @@ class SecurityHardeningTests(TestCase):
             HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
         )
         self.assertEqual(msg_res.status_code, 200)
-        self.assertEqual(msg_res.json().get('handled'), 'client_message')
+        msg_json = msg_res.json()
+        self.assertEqual(msg_json.get('method'), 'sendMessage')
+        self.assertEqual(msg_json.get('chat_id'), 555001)
         self.assertTrue(Lead.objects.filter(phone='+7 (903) 770-24-62', name='Анна').exists())
-        self.assertEqual(mock_post.call_count, 2)
+        self.assertEqual(mock_post.call_count, 1)
         group_payload = mock_post.call_args_list[0].kwargs['json']
         self.assertEqual(group_payload['chat_id'], '-100999888777')
         self.assertIn('#tg_555001', group_payload['text'])
         self.assertIn('@anna_arch', group_payload['text'])
 
-        # Manager replies in group -> relayed back to visitor
+        # Manager replies in group -> relayed back to visitor via webhook JSON
         mock_post.reset_mock()
         reply_res = self.client.post(
             '/api/telegram/webhook/',
@@ -521,15 +524,17 @@ class SecurityHardeningTests(TestCase):
             HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
         )
         self.assertEqual(reply_res.status_code, 200)
-        self.assertEqual(reply_res.json().get('handled'), 'manager_reply')
-        self.assertEqual(mock_post.call_args.kwargs['json']['chat_id'], 555001)
-        self.assertIn('Сейчас перезвоним вам', mock_post.call_args.kwargs['json']['text'])
+        reply_json = reply_res.json()
+        self.assertEqual(reply_json.get('method'), 'sendMessage')
+        self.assertEqual(reply_json.get('chat_id'), 555001)
+        self.assertIn('Сейчас перезвоним вам', reply_json.get('text', ''))
+        self.assertEqual(mock_post.call_count, 0)
 
         # /contacts, /services and /site menu commands
-        for cmd, expected_tag, expected_url in [
-            ('/contacts', 'contacts', 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'),
-            ('/services@equipage_studio_bot', 'services', 'https://equipage-studio.ru/materials/'),
-            ('/site', 'site', 'https://equipage-studio.ru/'),
+        for cmd, expected_url in [
+            ('/contacts', 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'),
+            ('/services@equipage_studio_bot', 'https://equipage-studio.ru/materials/'),
+            ('/site', 'https://equipage-studio.ru/'),
         ]:
             mock_post.reset_mock()
             cmd_res = self.client.post(
@@ -547,10 +552,12 @@ class SecurityHardeningTests(TestCase):
                 HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
             )
             self.assertEqual(cmd_res.status_code, 200)
-            self.assertEqual(cmd_res.json().get('handled'), expected_tag)
-            kb = mock_post.call_args.kwargs['json']['reply_markup']['inline_keyboard']
+            cmd_json = cmd_res.json()
+            self.assertEqual(cmd_json.get('method'), 'sendMessage')
+            kb = cmd_json['reply_markup']['inline_keyboard']
             flat_urls = [btn.get('url') for row in kb for btn in row]
             self.assertIn(expected_url, flat_urls)
+            self.assertEqual(mock_post.call_count, 0)
 
     @override_settings(
         TELEGRAM_BOT_TOKEN='bot-secret-token',
