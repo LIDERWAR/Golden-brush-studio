@@ -43,4 +43,5 @@ env/
 AGENTS.md
 scratch/
 demo_screenshots/
+relay/
 *.log
