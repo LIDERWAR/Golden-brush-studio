@@ -3,6 +3,131 @@
  * Multi-Step B2B Quiz Funnel, Sample Box Order, Modals, Lightbox
  */
 
+const DEFAULT_TELEGRAM_DIRECT_URL = 'https://t.me/moibeliyden1';
+
+function normalizeTelegramBaseUrl(rawUrl) {
+    const cleaned = String(rawUrl || '').split('?')[0].split('#')[0].trim();
+    if (!cleaned || /equipage_studio/i.test(cleaned)) {
+        return DEFAULT_TELEGRAM_DIRECT_URL;
+    }
+    if (cleaned.startsWith('https://t.me/') || cleaned.startsWith('http://t.me/')) {
+        return cleaned.replace(/^http:\/\//i, 'https://');
+    }
+    return DEFAULT_TELEGRAM_DIRECT_URL;
+}
+
+function buildTelegramPrefillUrl(messageText, baseUrl) {
+    const cleanBase = normalizeTelegramBaseUrl(baseUrl);
+    const cleanText = String(messageText || '').trim().slice(0, 1500);
+    if (!cleanText) {
+        return cleanBase;
+    }
+    return `${cleanBase}?text=${encodeURIComponent(cleanText)}`;
+}
+
+function formatLeadDraftForTelegram(intro, fields) {
+    const lines = [];
+    const header = String(intro || 'Здравствуйте! Заявка с сайта ЭКИПАЖ.').trim();
+    if (header) {
+        lines.push(header);
+    }
+    if (Array.isArray(fields)) {
+        fields.forEach(([label, value]) => {
+            const cleanValue = String(value || '').trim();
+            if (cleanValue) {
+                lines.push(`${label}: ${cleanValue}`);
+            }
+        });
+    }
+    return lines.join('\n');
+}
+
+function ensureTelegramHandoffContainer(parentEl, containerId, insertBeforeEl) {
+    if (!parentEl) return null;
+    let container = document.getElementById(containerId);
+    if (!container) {
+        container = document.createElement('div');
+        container.id = containerId;
+        container.className = 'tg-handoff-panel';
+        container.style.cssText = 'display: none; background: var(--bg-secondary); border: 1px solid var(--border-active); border-radius: var(--radius-sm); padding: 1.25rem; text-align: center; margin-top: 0.75rem;';
+        if (insertBeforeEl && insertBeforeEl.parentElement === parentEl) {
+            parentEl.insertBefore(container, insertBeforeEl);
+        } else {
+            parentEl.appendChild(container);
+        }
+    }
+    return container;
+}
+
+function resetTelegramHandoffState(containerEl, formEl) {
+    if (containerEl) {
+        containerEl.replaceChildren();
+        containerEl.style.display = 'none';
+    }
+    if (formEl) {
+        formEl.style.display = '';
+    }
+}
+
+function renderTelegramHandoffPanel(containerEl, options) {
+    if (!containerEl) return;
+    const opts = options || {};
+    if (opts.formEl) {
+        opts.formEl.style.display = 'none';
+    }
+    containerEl.replaceChildren();
+
+    const titleEl = document.createElement('div');
+    titleEl.style.cssText = 'font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.45rem;';
+    titleEl.textContent = opts.heading || 'Заявка сохранена на сайте';
+    containerEl.appendChild(titleEl);
+
+    const descEl = document.createElement('p');
+    descEl.style.cssText = 'font-size: 0.9rem; color: var(--text-muted); line-height: 1.55; margin: 0 0 1rem;';
+    descEl.textContent = opts.subtitle || 'Нажмите кнопку ниже — откроется чат в Telegram с уже набранным текстом. Останется только нажать «Отправить».';
+    containerEl.appendChild(descEl);
+
+    const actionsEl = document.createElement('div');
+    actionsEl.style.cssText = 'display: flex; gap: 0.65rem; justify-content: center; flex-wrap: wrap;';
+
+    const tgLink = document.createElement('a');
+    tgLink.href = buildTelegramPrefillUrl(opts.telegramText, opts.baseUrl);
+    tgLink.target = '_blank';
+    tgLink.rel = 'noopener';
+    tgLink.className = 'btn btn-primary';
+    tgLink.style.textDecoration = 'none';
+    tgLink.textContent = opts.buttonText || 'Открыть Telegram с готовым текстом';
+    actionsEl.appendChild(tgLink);
+
+    if (opts.maxUrl) {
+        const maxLink = document.createElement('a');
+        maxLink.href = opts.maxUrl;
+        maxLink.target = '_blank';
+        maxLink.rel = 'noopener';
+        maxLink.className = 'btn btn-secondary';
+        maxLink.style.textDecoration = 'none';
+        maxLink.textContent = 'Чат в MAX';
+        actionsEl.appendChild(maxLink);
+    }
+
+    if (typeof opts.onDone === 'function') {
+        const doneBtn = document.createElement('button');
+        doneBtn.type = 'button';
+        doneBtn.className = 'btn btn-secondary';
+        doneBtn.textContent = opts.doneText || 'Закрыть';
+        doneBtn.addEventListener('click', opts.onDone);
+        actionsEl.appendChild(doneBtn);
+    }
+
+    containerEl.appendChild(actionsEl);
+    containerEl.style.display = 'block';
+}
+
+window.buildTelegramPrefillUrl = buildTelegramPrefillUrl;
+window.formatLeadDraftForTelegram = formatLeadDraftForTelegram;
+window.renderTelegramHandoffPanel = renderTelegramHandoffPanel;
+window.resetTelegramHandoffState = resetTelegramHandoffState;
+
 document.addEventListener('DOMContentLoaded', () => {
     // 1. Header scroll effect
     const header = document.querySelector('.header');
@@ -415,6 +540,18 @@ function initQuiz() {
                 }
                 if (res.success) {
                     window.triggerGoal('lead_fitout_quiz', { cost: quizData.estimated_cost });
+                    const quizTgText = formatLeadDraftForTelegram('Здравствуйте! Расчёт стоимости объекта с сайта ЭКИПАЖ.', [
+                        ['Тип объекта', quizData.object_type],
+                        ['Площадь', quizData.area_range],
+                        ['Покрытие', quizData.finish_tier],
+                        ['Сроки', quizData.timeline],
+                        ['Ориентировочная смета', quizData.estimated_cost],
+                        ['Имя', quizData.name],
+                        ['Компания', quizData.company],
+                        ['Телефон', quizData.phone],
+                        ['Email', quizData.email],
+                        ['Комментарий', quizData.message],
+                    ]);
                     const bodyWrap = quizEl.querySelector('.quiz-body-wrap');
                     bodyWrap.innerHTML = `
                         <div style="text-align: center; padding: 3rem 1rem;">
@@ -422,16 +559,21 @@ function initQuiz() {
                             <h3 style="font-size: 2.2rem; color: #fff; margin-bottom: 1rem;">Расчет объекта успешно сформирован!</h3>
                             <p style="font-size: 1.1rem; color: var(--text-muted); max-width: 580px; margin: 0 auto 2rem; line-height: 1.7;">
                                 Предварительная смета: <strong class="quiz-result-cost" style="color: var(--accent-gold);"></strong>.<br>
-                                Руководитель B2B-направления <strong>Наталия</strong> уже получила параметры вашего объекта и свяжется с вами по номеру <strong class="quiz-result-phone"></strong> для согласования выезда главного инженера.
+                                Заявка сохранена. Руководитель B2B-направления <strong>Наталия</strong> свяжется с вами по номеру <strong class="quiz-result-phone"></strong>, либо вы можете сразу отправить готовый расчёт ей в Telegram.
                             </p>
-                            <a href="/" class="btn btn-secondary">Вернуться на главную</a>
+                            <div style="display: flex; gap: 0.85rem; justify-content: center; flex-wrap: wrap;">
+                                <a href="#" target="_blank" rel="noopener" class="btn btn-primary quiz-tg-handoff">Открыть Telegram с готовым текстом</a>
+                                <a href="/" class="btn btn-secondary">Вернуться на главную</a>
+                            </div>
                         </div>
                     `;
                     const costEl = bodyWrap.querySelector('.quiz-result-cost');
                     const phoneEl = bodyWrap.querySelector('.quiz-result-phone');
+                    const tgHandoffEl = bodyWrap.querySelector('.quiz-tg-handoff');
                     if (costEl) costEl.textContent = quizData.estimated_cost || '';
                     if (phoneEl) phoneEl.textContent = quizData.phone || '';
-                    showToast('Заявка на расчет объекта принята! Наталия свяжется с вами.');
+                    if (tgHandoffEl) tgHandoffEl.href = buildTelegramPrefillUrl(quizTgText);
+                    showToast('Заявка на расчет объекта принята!');
                 } else {
                     showToast(res.error || 'Ошибка при отправке', false);
                     submitBtn.disabled = false;
@@ -454,9 +596,13 @@ function initSampleBoxModal() {
     const openBtns = document.querySelectorAll('.btn-open-samplebox');
     if (!modal) return;
 
+    const form = modal.querySelector('#sampleBoxForm');
+    const sampleSuccessPanel = form ? ensureTelegramHandoffContainer(form.parentElement, 'sampleBoxTgSuccess', form) : null;
+
     openBtns.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            resetTelegramHandoffState(sampleSuccessPanel, form);
             modal.classList.add('active');
         });
     });
@@ -474,7 +620,6 @@ function initSampleBoxModal() {
         }
     });
 
-    const form = modal.querySelector('#sampleBoxForm');
     if (form) {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -518,9 +663,25 @@ function initSampleBoxModal() {
                 }
                 if (res.success) {
                     window.triggerGoal('lead_sample_box');
-                    modal.classList.remove('active');
-                    showToast('Кейс с образцами успешно заказан! Мы свяжемся с вами по указанному номеру.');
+                    const tgText = formatLeadDraftForTelegram('Здравствуйте! Заказываю кейс с образцами фактур ЭКИПАЖ.', [
+                        ['Имя', payload.name],
+                        ['Бюро / Компания', payload.company],
+                        ['Телефон', payload.phone],
+                        ['Адрес доставки', payload.address],
+                    ]);
+                    showToast('Кейс с образцами успешно заказан!');
                     form.reset();
+                    if (sampleSuccessPanel) {
+                        renderTelegramHandoffPanel(sampleSuccessPanel, {
+                            formEl: form,
+                            heading: 'Запрос на кейс образцов сохранён',
+                            subtitle: 'Нажмите кнопку ниже — откроется Telegram с готовым текстом заказа, останется нажать «Отправить».',
+                            telegramText: tgText,
+                            onDone: () => modal.classList.remove('active'),
+                        });
+                    } else {
+                        modal.classList.remove('active');
+                    }
                 } else {
                     showToast(res.error || 'Ошибка отправки', false);
                 }
@@ -539,9 +700,13 @@ function initLightbox() {
     const modal = document.getElementById('artworkModal');
     if (!modal) return;
 
+    const artForm = modal.querySelector('#artInquiryForm');
+    const artSuccessPanel = artForm ? ensureTelegramHandoffContainer(artForm.parentElement, 'artInquiryTgSuccess', artForm) : null;
+
     document.querySelectorAll('.btn-view-artwork').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            resetTelegramHandoffState(artSuccessPanel, artForm);
             const title = btn.dataset.title || '';
             const medium = btn.dataset.medium || '';
             const dimensions = btn.dataset.dimensions || '';
@@ -564,7 +729,6 @@ function initLightbox() {
     });
 
     // Handle Art Inquiry Form
-    const artForm = modal.querySelector('#artInquiryForm');
     if (artForm) {
         artForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -610,9 +774,25 @@ function initLightbox() {
                 if (res.success) {
                     window.triggerGoal('lead_art_booking');
                     window.triggerGoal('lead_art_fitting');
-                    modal.classList.remove('active');
-                    showToast('Запрос на бронирование отправлен! Мы свяжемся с вами в течение 15 минут.');
+                    const artworkTitle = modal.querySelector('#artModalInputTitle')?.value || '';
+                    const tgText = formatLeadDraftForTelegram('Здравствуйте! Интересует бронирование работы из галереи ЭКИПАЖ.', [
+                        ['Работа', artworkTitle],
+                        ['Имя', payload.name],
+                        ['Телефон', payload.phone],
+                    ]);
+                    showToast('Запрос на бронирование сохранён!');
                     artForm.reset();
+                    if (artSuccessPanel) {
+                        renderTelegramHandoffPanel(artSuccessPanel, {
+                            formEl: artForm,
+                            heading: 'Запрос на бронирование сохранён',
+                            subtitle: 'Нажмите кнопку ниже — откроется Telegram с названием выбранной работы и вашими контактами.',
+                            telegramText: tgText,
+                            onDone: () => modal.classList.remove('active'),
+                        });
+                    } else {
+                        modal.classList.remove('active');
+                    }
                 } else {
                     showToast(res.error || 'Ошибка бронирования', false);
                 }
@@ -818,12 +998,37 @@ function initLiveWallCalculator() {
         });
     }
 
+    const calcLeadForm = document.getElementById('calcLeadForm');
+    const calcSuccessPanel = calcLeadForm ? ensureTelegramHandoffContainer(calcLeadForm.parentElement, 'calcLeadTgSuccess', calcLeadForm) : null;
+
+    function syncCalcTelegramHref() {
+        const tgBtn = document.getElementById('calcTelegramDirect');
+        if (!tgBtn) return;
+        const matVal = document.getElementById('calcLeadInputMaterial')?.value || selectedName;
+        const areaVal = document.getElementById('calcLeadInputArea')?.value || area;
+        const costVal = document.getElementById('calcLeadInputCost')?.value || formatNumber(area * selectedPriceSqm);
+        const nameVal = calcLeadForm?.querySelector('input[name="name"]')?.value || '';
+        const phoneVal = calcLeadForm?.querySelector('input[name="phone"]')?.value || '';
+        const msgVal = calcLeadForm?.querySelector('textarea[name="message"]')?.value || '';
+        const tgDraft = formatLeadDraftForTelegram('Здравствуйте! Хочу зафиксировать расчёт сметы на сайте ЭКИПАЖ.', [
+            ['Покрытие', matVal],
+            ['Площадь стен', areaVal ? `${areaVal} м²` : ''],
+            ['Ориентировочная смета', costVal],
+            ['Имя', nameVal],
+            ['Телефон', phoneVal],
+            ['Комментарий', msgVal],
+        ]);
+        tgBtn.href = buildTelegramPrefillUrl(tgDraft, tgBtn.getAttribute('data-base-href') || DEFAULT_TELEGRAM_DIRECT_URL);
+    }
+
     // Fix calculation & book technologist button
     if (btnFixCalcLead) {
         btnFixCalcLead.addEventListener('click', (e) => {
             e.preventDefault();
             const modal = document.getElementById('calcLeadModal');
             if (!modal) return;
+
+            resetTelegramHandoffState(calcSuccessPanel, calcLeadForm);
 
             const total = area * selectedPriceSqm;
             const priceStr = formatNumber(total);
@@ -843,13 +1048,8 @@ function initLiveWallCalculator() {
             if (inputArea) inputArea.value = area;
             if (inputCost) inputCost.value = priceStr;
 
-            const prefilledMsg = `Здравствуйте! Хочу зафиксировать расчет на покрытие «${selectedName}», площадь стен: ${area} м², ориентировочная смета: ${priceStr}.`;
-            const tgBtn = document.getElementById('calcTelegramDirect');
+            syncCalcTelegramHref();
             const maxBtn = document.getElementById('calcMaxDirect');
-            if (tgBtn) {
-                const baseTg = (tgBtn.getAttribute('data-base-href') || tgBtn.href.split('?')[0] || 'https://t.me/equipage_studio_bot');
-                tgBtn.href = `${baseTg}?text=${encodeURIComponent(prefilledMsg)}`;
-            }
             if (maxBtn) {
                 const baseMax = maxBtn.getAttribute('data-base-href') || maxBtn.href.split('?')[0];
                 if (baseMax && baseMax.includes('max.ru')) {
@@ -863,8 +1063,10 @@ function initLiveWallCalculator() {
     }
 
     // Modal submit handler
-    const calcLeadForm = document.getElementById('calcLeadForm');
     if (calcLeadForm) {
+        ['input', 'change'].forEach(evtName => {
+            calcLeadForm.addEventListener(evtName, syncCalcTelegramHref);
+        });
         calcLeadForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const submitBtn = calcLeadForm.querySelector('button[type="submit"]');
@@ -895,11 +1097,36 @@ function initLiveWallCalculator() {
                 const data = await res.json();
                 if (data.success) {
                     window.triggerGoal('lead_calculator');
-                    showToast(data.message || 'Расчет успешно зафиксирован! Технолог свяжется с вами.');
+                    const tgBtn = document.getElementById('calcTelegramDirect');
+                    const maxBtn = document.getElementById('calcMaxDirect');
+                    const tgDraft = formatLeadDraftForTelegram('Здравствуйте! Зафиксировал расчёт сметы на сайте ЭКИПАЖ.', [
+                        ['Покрытие', payload.material],
+                        ['Площадь стен', payload.area_sqm ? `${payload.area_sqm} м²` : ''],
+                        ['Ориентировочная смета', payload.estimated_cost],
+                        ['Имя', payload.name],
+                        ['Телефон', payload.phone],
+                        ['Комментарий', payload.message],
+                    ]);
+                    showToast(data.message || 'Расчет успешно зафиксирован!');
                     calcLeadForm.reset();
                     const modal = document.getElementById('calcLeadModal');
-                    if (modal) modal.classList.remove('active');
-                    document.body.classList.remove('drawer-open');
+                    if (calcSuccessPanel && modal) {
+                        renderTelegramHandoffPanel(calcSuccessPanel, {
+                            formEl: calcLeadForm,
+                            heading: 'Расчёт зафиксирован на сайте',
+                            subtitle: 'Нажмите кнопку ниже — откроется Telegram с готовыми параметрами расчёта, останется только нажать «Отправить».',
+                            telegramText: tgDraft,
+                            baseUrl: tgBtn ? tgBtn.getAttribute('data-base-href') : DEFAULT_TELEGRAM_DIRECT_URL,
+                            maxUrl: maxBtn ? (maxBtn.getAttribute('data-base-href') || maxBtn.href) : '',
+                            onDone: () => {
+                                modal.classList.remove('active');
+                                document.body.classList.remove('drawer-open');
+                            },
+                        });
+                    } else if (modal) {
+                        modal.classList.remove('active');
+                        document.body.classList.remove('drawer-open');
+                    }
                 } else {
                     showToast(data.error || 'Ошибка отправки', false);
                 }
@@ -921,11 +1148,13 @@ function initArtFittingModal() {
     const modal = document.getElementById('artFittingModal');
     const form = document.getElementById('artFittingForm');
     if (!modal) return;
+    const fittingSuccessPanel = form ? ensureTelegramHandoffContainer(form.parentElement, 'artFittingTgSuccess', form) : null;
 
     // Attach to all trigger buttons
     document.querySelectorAll('.btn-open-fitting').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
+            resetTelegramHandoffState(fittingSuccessPanel, form);
             const artTitle = btn.getAttribute('data-title');
             if (artTitle && form) {
                 const artInput = form.querySelector('input[name="artworks_selected"]');
@@ -986,10 +1215,30 @@ function initArtFittingModal() {
                 const data = await res.json();
                 if (data.success) {
                     window.triggerGoal('lead_art_fitting');
+                    const tgDraft = formatLeadDraftForTelegram('Здравствуйте! Заявка на бесплатную примерку картин с сайта ЭКИПАЖ.', [
+                        ['Имя', payload.name],
+                        ['Телефон', payload.phone],
+                        ['Адрес', payload.address],
+                        ['Картины', payload.artworks_selected],
+                        ['Комментарий', payload.message],
+                    ]);
                     showToast(data.message || 'Заявка на примерку принята!');
                     form.reset();
-                    modal.classList.remove('active');
-                    document.body.classList.remove('drawer-open');
+                    if (fittingSuccessPanel) {
+                        renderTelegramHandoffPanel(fittingSuccessPanel, {
+                            formEl: form,
+                            heading: 'Заявка на примерку сохранена',
+                            subtitle: 'Нажмите кнопку ниже — откроется чат в Telegram с готовым текстом вашей заявки.',
+                            telegramText: tgDraft,
+                            onDone: () => {
+                                modal.classList.remove('active');
+                                document.body.classList.remove('drawer-open');
+                            },
+                        });
+                    } else {
+                        modal.classList.remove('active');
+                        document.body.classList.remove('drawer-open');
+                    }
                 } else {
                     showToast(data.error || 'Ошибка отправки', false);
                 }
@@ -1248,6 +1497,23 @@ function initGeneralContactModal() {
     if (!contactModal) return;
 
     const form = document.getElementById('generalContactForm');
+    const tgBtn = document.getElementById('contactModalTelegramBtn');
+    const successPanel = document.getElementById('contactModalTgSuccess');
+
+    function syncContactModalTelegramHref() {
+        if (!tgBtn) return;
+        const nameVal = form?.querySelector('[name="name"]')?.value || '';
+        const phoneVal = form?.querySelector('[name="phone"]')?.value || '';
+        const interestVal = form?.querySelector('[name="interest"]')?.value || '';
+        const messageVal = form?.querySelector('[name="message"]')?.value || '';
+        const tgDraft = formatLeadDraftForTelegram('Здравствуйте! Пишу с сайта ЭКИПАЖ, хочу обсудить проект.', [
+            ['Имя', nameVal],
+            ['Телефон', phoneVal],
+            ['Интересует', interestVal],
+            ['Сообщение', messageVal],
+        ]);
+        tgBtn.href = buildTelegramPrefillUrl(tgDraft, tgBtn.getAttribute('data-base-href') || DEFAULT_TELEGRAM_DIRECT_URL);
+    }
 
     document.querySelectorAll('.btn-open-contact').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -1255,6 +1521,7 @@ function initGeneralContactModal() {
             if (typeof window.closeMobileDrawer === 'function') {
                 window.closeMobileDrawer();
             }
+            resetTelegramHandoffState(successPanel, form);
             if (form) {
                 const prefillInterest = btn.getAttribute('data-prefill-interest');
                 const prefillMessage = btn.getAttribute('data-prefill-message');
@@ -1276,6 +1543,7 @@ function initGeneralContactModal() {
                     if (msgField) msgField.value = prefillMessage;
                 }
             }
+            syncContactModalTelegramHref();
             contactModal.classList.add('active');
             document.body.classList.add('drawer-open');
         });
@@ -1291,12 +1559,18 @@ function initGeneralContactModal() {
             if (msgField && !msgField.value.trim()) {
                 msgField.value = 'Прошу написать мне в мессенджер MAX по указанному номеру.';
             }
+            syncContactModalTelegramHref();
             if (phoneField) phoneField.focus();
             showToast('Укажите телефон ниже — мы напишем вам в MAX.', true);
         });
     });
 
     if (!form) return;
+
+    ['input', 'change'].forEach(evtName => {
+        form.addEventListener(evtName, syncContactModalTelegramHref);
+    });
+    syncContactModalTelegramHref();
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1345,10 +1619,31 @@ function initGeneralContactModal() {
             const data = await resp.json();
             if (data.success) {
                 window.triggerGoal('lead_contact_modal');
-                showToast('Спасибо! Мы свяжемся с вами в течение 10 минут.', true);
+                const tgDraft = formatLeadDraftForTelegram('Здравствуйте! Заявка с сайта ЭКИПАЖ.', [
+                    ['Имя', name],
+                    ['Телефон', phone],
+                    ['Интересует', interest],
+                    ['Сообщение', message],
+                ]);
+                showToast('Заявка сохранена на сайте! Вы можете сразу открыть Telegram.', true);
                 form.reset();
-                contactModal.classList.remove('active');
-                document.body.classList.remove('drawer-open');
+                syncContactModalTelegramHref();
+                if (successPanel) {
+                    renderTelegramHandoffPanel(successPanel, {
+                        formEl: form,
+                        heading: 'Заявка сохранена на сайте',
+                        subtitle: 'Нажмите кнопку ниже — откроется чат с Натальей в Telegram с уже набранным текстом. Останется только нажать «Отправить».',
+                        telegramText: tgDraft,
+                        baseUrl: tgBtn ? tgBtn.getAttribute('data-base-href') : DEFAULT_TELEGRAM_DIRECT_URL,
+                        onDone: () => {
+                            contactModal.classList.remove('active');
+                            document.body.classList.remove('drawer-open');
+                        },
+                    });
+                } else {
+                    contactModal.classList.remove('active');
+                    document.body.classList.remove('drawer-open');
+                }
             } else {
                 showToast(data.error || 'Ошибка при отправке. Пожалуйста, попробуйте еще раз.', false);
             }

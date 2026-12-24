@@ -244,6 +244,18 @@ def send_telegram_notification(lead) -> bool:
     """
     token = (getattr(settings, 'TELEGRAM_BOT_TOKEN', '') or '').strip()
     chat_ids_raw = (getattr(settings, 'TELEGRAM_CHAT_ID', '') or '').strip()
+    api_base = (getattr(settings, 'TELEGRAM_API_BASE', '') or 'https://api.telegram.org').strip().rstrip('/')
+    proxy_url = (getattr(settings, 'TELEGRAM_PROXY_URL', '') or '').strip()
+    push_enabled = bool(getattr(settings, 'TELEGRAM_PUSH_ENABLED', False))
+    has_custom_transport = bool(proxy_url or api_base != 'https://api.telegram.org')
+
+    if not push_enabled and not has_custom_transport:
+        logger.info(
+            'Серверный пуш в Telegram отключен (нет relay/proxy). '
+            'Заявка ID #%s сохранена в CRM; клиент переходит к прямой отправке.',
+            lead.id,
+        )
+        return False
 
     if not token or not chat_ids_raw:
         logger.warning(

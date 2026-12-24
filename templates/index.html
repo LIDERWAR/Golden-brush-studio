@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load security_tags %}
 
 {% block content %}
 <!-- 1. HERO SECTION: THREE GRAND PORTALS (ARCHITECTURAL MINIMALISM) -->
@@ -323,7 +324,7 @@
         </p>
         <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
             <button type="button" class="btn btn-primary btn-open-contact">Связаться с нами</button>
-            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio_bot' }}" target="_blank" rel="noopener" class="btn btn-secondary">Написать в Telegram</a>
+            <a href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу с главной страницы сайта ЭКИПАЖ по поводу проекта.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="btn btn-secondary">Написать в Telegram</a>
             <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary">Написать в MAX</a>
         </div>
     </div>

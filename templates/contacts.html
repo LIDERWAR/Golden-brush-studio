@@ -57,7 +57,7 @@
                             Прямая связь в мессенджерах
                         </div>
                         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio_bot' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                            <a id="contactPageTelegramBtn" href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Пишу со страницы контактов сайта ЭКИПАЖ.' }}" data-base-href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 Telegram
                             </a>
                             <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
@@ -174,6 +174,36 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactPageForm');
     const status = document.getElementById('contactFormStatus');
+    const tgBtn = document.getElementById('contactPageTelegramBtn');
+
+    function readFormDraftText() {
+        const nameVal = document.getElementById('contactName')?.value || '';
+        const phoneVal = document.getElementById('contactPhone')?.value || '';
+        const typeVal = document.getElementById('contactObjectType')?.value || '';
+        const taskVal = document.getElementById('contactTask')?.value || '';
+        if (typeof window.formatLeadDraftForTelegram === 'function') {
+            return window.formatLeadDraftForTelegram('Здравствуйте! Пишу со страницы контактов сайта ЭКИПАЖ.', [
+                ['Имя', nameVal],
+                ['Телефон', phoneVal],
+                ['Тип объекта', typeVal],
+                ['Задача', taskVal],
+            ]);
+        }
+        return ['Здравствуйте! Пишу со страницы контактов сайта ЭКИПАЖ.', nameVal, phoneVal, typeVal, taskVal]
+            .filter(Boolean)
+            .join('\n');
+    }
+
+    function syncPageTelegramHref() {
+        if (!tgBtn) return;
+        const baseHref = tgBtn.getAttribute('data-base-href') || 'https://t.me/moibeliyden1';
+        if (typeof window.buildTelegramPrefillUrl === 'function') {
+            tgBtn.href = window.buildTelegramPrefillUrl(readFormDraftText(), baseHref);
+        } else {
+            tgBtn.href = `${baseHref}?text=${encodeURIComponent(readFormDraftText())}`;
+        }
+    }
+
     document.querySelectorAll('.btn-focus-contact-max').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!form) return;
@@ -182,11 +212,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (taskField && !taskField.value.trim()) {
                 taskField.value = 'Прошу связаться со мной в мессенджере MAX';
             }
+            syncPageTelegramHref();
             form.scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (phoneField) setTimeout(() => phoneField.focus(), 250);
         });
     });
     if (!form) return;
+
+    ['input', 'change'].forEach(evtName => {
+        form.addEventListener(evtName, syncPageTelegramHref);
+    });
+    syncPageTelegramHref();
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -201,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Отправить запрос';
             return;
         }
+        const submittedTgText = readFormDraftText();
         const data = Object.fromEntries(formData.entries());
         data.pd_consent = Boolean(formData.get('pd_consent'));
         data.marketing_consent = Boolean(formData.get('marketing_consent'));
@@ -209,7 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Check demo host
             if (window.location.hostname.includes('github.io') || window.location.protocol === 'file:') {
                 await new Promise(r => setTimeout(r, 600));
-                showSuccess();
+                showSuccess(submittedTgText);
                 return;
             }
 
@@ -223,13 +260,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const result = await res.json();
             if (result.success) {
-                showSuccess();
+                showSuccess(submittedTgText);
             } else {
                 showError(result.error || 'Ошибка при отправке. Пожалуйста, позвоните нам.');
             }
         } catch (err) {
             if (window.location.hostname.includes('github.io') || window.location.protocol === 'file:') {
-                showSuccess();
+                showSuccess(submittedTgText);
             } else {
                 showError('Не удалось отправить заявку. Пожалуйста, позвоните нам или повторите попытку.');
             }
@@ -238,17 +275,36 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Отправить запрос';
         }
 
-        function showSuccess() {
+        function showSuccess(tgDraft) {
             if (window.triggerGoal) {
                 window.triggerGoal('lead_contacts_page');
             }
             form.reset();
-            status.style.display = 'block';
-            status.style.color = '#1e7e34';
-            status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в течение 30 минут.';
+            syncPageTelegramHref();
+            status.style.background = 'var(--bg-secondary)';
+            status.style.border = '1px solid var(--border-active)';
+            status.style.borderRadius = 'var(--radius-sm)';
+            status.style.padding = '1.15rem';
+            status.style.color = 'var(--text-main)';
+            if (typeof window.renderTelegramHandoffPanel === 'function') {
+                window.renderTelegramHandoffPanel(status, {
+                    heading: 'Заявка сохранена на сайте',
+                    subtitle: 'Нажмите кнопку ниже — откроется переписка с Натальей в Telegram с уже набранным текстом вашей заявки. Останется нажать «Отправить».',
+                    telegramText: tgDraft,
+                    baseUrl: tgBtn ? tgBtn.getAttribute('data-base-href') : 'https://t.me/moibeliyden1',
+                });
+            } else {
+                status.style.display = 'block';
+                status.style.color = '#1e7e34';
+                status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в течение 30 минут.';
+            }
         }
 
         function showError(msg) {
+            status.replaceChildren();
+            status.style.background = '';
+            status.style.border = '';
+            status.style.padding = '';
             status.style.display = 'block';
             status.style.color = '#d9534f';
             status.textContent = msg;

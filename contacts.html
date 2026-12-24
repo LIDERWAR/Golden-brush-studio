@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="tLXdUTMU7XzsAkv6Qn8jSSfjIVQPioAeRdPoYTnTgrY3XMq0nWNF2i0QDtr8kM2c">
+    <meta name="csrf-token" content="0jeefPB862IVOB8RphAtd3gN0DuTYla94Ccd0DmaKxZCQgbwDFnktzIlSa2iiCdK">
     <title>Контакты — ЭКИПАЖ | Художественно-декоративные работы</title>
     <meta name="description" content="Контакты мастерской ЭКИПАЖ. Прямой диалог с создателями: телефон, Telegram, Max. Реализация проектов в Москве и по всей России.">
     <meta name="robots" content="index, follow">
@@ -84,7 +84,7 @@
                     "closes": "19:00"
                 },
                 "sameAs": [
-                    "https://t.me/equipage_studio_bot",
+                    "https://t.me/moibeliyden1",
                     "https://max.ru/join/52a\u002Dvwqee0Fsv\u002DcfgcfjsH06HNgoa7tsWYYL5uGqN\u002Dw"
                 ]
             },
@@ -383,7 +383,7 @@
                             Прямая связь в мессенджерах
                         </div>
                         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                            <a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
+                            <a id="contactPageTelegramBtn" href="https://t.me/moibeliyden1?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%D0%BE%20%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D1%8B%20%D0%BA%D0%BE%D0%BD%D1%82%D0%B0%D0%BA%D1%82%D0%BE%D0%B2%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%AD%D0%9A%D0%98%D0%9F%D0%90%D0%96." data-base-href="https://t.me/moibeliyden1" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
                                 Telegram
                             </a>
                             <a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 0.65rem 1.4rem; font-size: 0.85rem;">
@@ -442,7 +442,7 @@
                 </p>
 
                 <form id="contactPageForm" class="contact-direct-form" method="POST" action="/api/quiz-lead/">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="tLXdUTMU7XzsAkv6Qn8jSSfjIVQPioAeRdPoYTnTgrY3XMq0nWNF2i0QDtr8kM2c">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="0jeefPB862IVOB8RphAtd3gN0DuTYla94Ccd0DmaKxZCQgbwDFnktzIlSa2iiCdK">
                     <input type="hidden" name="source" value="contact_modal">
                     <!-- Honeypot anti-spam -->
                     <div style="display:none !important;" aria-hidden="true">
@@ -514,6 +514,36 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('contactPageForm');
     const status = document.getElementById('contactFormStatus');
+    const tgBtn = document.getElementById('contactPageTelegramBtn');
+
+    function readFormDraftText() {
+        const nameVal = document.getElementById('contactName')?.value || '';
+        const phoneVal = document.getElementById('contactPhone')?.value || '';
+        const typeVal = document.getElementById('contactObjectType')?.value || '';
+        const taskVal = document.getElementById('contactTask')?.value || '';
+        if (typeof window.formatLeadDraftForTelegram === 'function') {
+            return window.formatLeadDraftForTelegram('Здравствуйте! Пишу со страницы контактов сайта ЭКИПАЖ.', [
+                ['Имя', nameVal],
+                ['Телефон', phoneVal],
+                ['Тип объекта', typeVal],
+                ['Задача', taskVal],
+            ]);
+        }
+        return ['Здравствуйте! Пишу со страницы контактов сайта ЭКИПАЖ.', nameVal, phoneVal, typeVal, taskVal]
+            .filter(Boolean)
+            .join('\n');
+    }
+
+    function syncPageTelegramHref() {
+        if (!tgBtn) return;
+        const baseHref = tgBtn.getAttribute('data-base-href') || 'https://t.me/moibeliyden1';
+        if (typeof window.buildTelegramPrefillUrl === 'function') {
+            tgBtn.href = window.buildTelegramPrefillUrl(readFormDraftText(), baseHref);
+        } else {
+            tgBtn.href = `${baseHref}?text=${encodeURIComponent(readFormDraftText())}`;
+        }
+    }
+
     document.querySelectorAll('.btn-focus-contact-max').forEach(btn => {
         btn.addEventListener('click', () => {
             if (!form) return;
@@ -522,11 +552,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (taskField && !taskField.value.trim()) {
                 taskField.value = 'Прошу связаться со мной в мессенджере MAX';
             }
+            syncPageTelegramHref();
             form.scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (phoneField) setTimeout(() => phoneField.focus(), 250);
         });
     });
     if (!form) return;
+
+    ['input', 'change'].forEach(evtName => {
+        form.addEventListener(evtName, syncPageTelegramHref);
+    });
+    syncPageTelegramHref();
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -541,6 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Отправить запрос';
             return;
         }
+        const submittedTgText = readFormDraftText();
         const data = Object.fromEntries(formData.entries());
         data.pd_consent = Boolean(formData.get('pd_consent'));
         data.marketing_consent = Boolean(formData.get('marketing_consent'));
@@ -549,7 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Check demo host
             if (window.location.hostname.includes('github.io') || window.location.protocol === 'file:') {
                 await new Promise(r => setTimeout(r, 600));
-                showSuccess();
+                showSuccess(submittedTgText);
                 return;
             }
 
@@ -563,13 +600,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const result = await res.json();
             if (result.success) {
-                showSuccess();
+                showSuccess(submittedTgText);
             } else {
                 showError(result.error || 'Ошибка при отправке. Пожалуйста, позвоните нам.');
             }
         } catch (err) {
             if (window.location.hostname.includes('github.io') || window.location.protocol === 'file:') {
-                showSuccess();
+                showSuccess(submittedTgText);
             } else {
                 showError('Не удалось отправить заявку. Пожалуйста, позвоните нам или повторите попытку.');
             }
@@ -578,17 +615,36 @@ document.addEventListener('DOMContentLoaded', () => {
             submitBtn.textContent = 'Отправить запрос';
         }
 
-        function showSuccess() {
+        function showSuccess(tgDraft) {
             if (window.triggerGoal) {
                 window.triggerGoal('lead_contacts_page');
             }
             form.reset();
-            status.style.display = 'block';
-            status.style.color = '#1e7e34';
-            status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в течение 30 минут.';
+            syncPageTelegramHref();
+            status.style.background = 'var(--bg-secondary)';
+            status.style.border = '1px solid var(--border-active)';
+            status.style.borderRadius = 'var(--radius-sm)';
+            status.style.padding = '1.15rem';
+            status.style.color = 'var(--text-main)';
+            if (typeof window.renderTelegramHandoffPanel === 'function') {
+                window.renderTelegramHandoffPanel(status, {
+                    heading: 'Заявка сохранена на сайте',
+                    subtitle: 'Нажмите кнопку ниже — откроется переписка с Натальей в Telegram с уже набранным текстом вашей заявки. Останется нажать «Отправить».',
+                    telegramText: tgDraft,
+                    baseUrl: tgBtn ? tgBtn.getAttribute('data-base-href') : 'https://t.me/moibeliyden1',
+                });
+            } else {
+                status.style.display = 'block';
+                status.style.color = '#1e7e34';
+                status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в течение 30 минут.';
+            }
         }
 
         function showError(msg) {
+            status.replaceChildren();
+            status.style.background = '';
+            status.style.border = '';
+            status.style.padding = '';
             status.style.display = 'block';
             status.style.color = '#d9534f';
             status.textContent = msg;
@@ -639,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <li><a href="portal_login.html">Вход в кабинет</a></li>
                         <li><a href="portal_login.html?tab=register">Регистрация в клубе</a></li>
                         
-                        <li><a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener">Telegram</a></li>
+                        <li><a href="https://t.me/moibeliyden1?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%AD%D0%9A%D0%98%D0%9F%D0%90%D0%96%20%D0%BF%D0%BE%20%D0%BF%D0%BE%D0%B2%D0%BE%D0%B4%D1%83%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0." data-tg-base="https://t.me/moibeliyden1" target="_blank" rel="noopener">Telegram</a></li>
                         <li><a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener">MAX</a></li>
                         <li><a href="/journal/">Журнал студии</a></li>
                         <li><a href="privacy.html">Политика конфиденциальности</a></li>
@@ -844,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     Отправить расчет напрямую в мессенджер:
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.65rem;">
-                    <a id="calcTelegramDirect" href="https://t.me/equipage_studio_bot" data-base-href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
+                    <a id="calcTelegramDirect" href="https://t.me/moibeliyden1?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%80%D0%B0%D1%81%D1%87%D1%91%D1%82%20%D1%81%D0%BC%D0%B5%D1%82%D1%8B%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%AD%D0%9A%D0%98%D0%9F%D0%90%D0%96." data-base-href="https://t.me/moibeliyden1" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
                         Telegram
                     </a>
                     <a id="calcMaxDirect" href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" data-base-href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size: 0.82rem; padding: 0.65rem 0.5rem; text-align: center; text-decoration: none;">
@@ -934,7 +990,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 Оставьте ваши контакты или напишите нам в мессенджер — мы оперативно ответим на все вопросы и обсудим ваш проект.
             </p>
             <div class="modal-quick-messengers" style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.85rem;">
-                <a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
+                <a id="contactModalTelegramBtn" href="https://t.me/moibeliyden1?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%AD%D0%9A%D0%98%D0%9F%D0%90%D0%96%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82." data-base-href="https://t.me/moibeliyden1" target="_blank" rel="noopener" class="btn btn-primary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
                     Telegram
                 </a>
                 <a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="btn btn-secondary" style="flex: 1; text-align: center; justify-content: center; font-size: 0.88rem;">
@@ -953,6 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 
             </div>
+            <div id="contactModalTgSuccess" style="display: none; background: var(--bg-secondary); border: 1px solid var(--border-active); border-radius: var(--radius-sm); padding: 1.25rem; text-align: center;"></div>
             <form id="generalContactForm">
                 <input type="text" name="website_check" style="position:absolute; opacity:0; pointer-events:none; left:-9999px;" tabindex="-1" autocomplete="off" aria-hidden="true">
                 <div class="form-group">
@@ -997,8 +1054,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <button type="button" class="contact-bubble-item btn-open-contact">
                 <i class="fas fa-envelope"></i> <span>Оставить заявку</span>
             </button>
-            <a href="https://t.me/equipage_studio_bot" target="_blank" rel="noopener" class="contact-bubble-item tg">
-                <i class="fab fa-telegram"></i> <span>Telegram студии</span>
+            <a href="https://t.me/moibeliyden1?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5%21%20%D0%9F%D0%B8%D1%88%D1%83%20%D1%81%20%D1%81%D0%B0%D0%B9%D1%82%D0%B0%20%D0%AD%D0%9A%D0%98%D0%9F%D0%90%D0%96%20%D0%BF%D0%BE%20%D0%BF%D0%BE%D0%B2%D0%BE%D0%B4%D1%83%20%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0." data-base-href="https://t.me/moibeliyden1" target="_blank" rel="noopener" class="contact-bubble-item tg">
+                <i class="fab fa-telegram"></i> <span>Написать в Telegram</span>
             </a>
             <a href="https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w" target="_blank" rel="noopener" class="contact-bubble-item wa">
                 <i class="fas fa-comment"></i> <span>MAX студии</span>
@@ -1035,6 +1092,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261223"></script>
+    <script src="static/js/main.js?v=20261224"></script>
 </body>
 </html>

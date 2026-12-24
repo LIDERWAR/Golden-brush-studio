@@ -328,6 +328,8 @@
                                 Зафиксировать скидку 12% и заказать
                             </button>
 
+                            <div id="paintOrderStatus" style="margin-top: 1rem; display: none; text-align: center;"></div>
+
                             <p class="paint-privacy-note">
                                 Без предоплаты на этапе заявки. Информация носит справочный характер и не является публичной офертой (ст. 437 ГК РФ). Оплата производится при получении по чеку или договору.
                             </p>
@@ -361,7 +363,7 @@
                     <div>
                         <span class="mini-lbl">Мессенджеры для дизайнеров:</span>
                         <div style="display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center;">
-                            <a href="{{ home_config.telegram_url|default:'https://t.me/equipage_studio_bot' }}" target="_blank" rel="noopener" class="mini-link">Telegram (@equipage_studio_bot)</a>
+                            <a href="{{ home_config.telegram_url|default:'https://t.me/moibeliyden1'|tg_href:'Здравствуйте! Хочу обсудить партнёрство с мастерской ЭКИПАЖ.' }}" target="_blank" rel="noopener" class="mini-link">Написать в Telegram</a>
                             <a href="{{ home_config.whatsapp_url|default:'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w' }}" target="_blank" rel="noopener" class="mini-link">Чат в MAX</a>
                         </div>
                     </div>
@@ -410,6 +412,7 @@
                     <button type="submit" class="btn btn-primary" id="btnSubmitGeneralPartner" style="width: 100%;">
                         Отправить заявку на партнёрство
                     </button>
+                    <div id="generalPartnerStatus" style="margin-top: 1rem; display: none; text-align: center;"></div>
                 </form>
             </div>
         </div>
@@ -469,13 +472,28 @@ document.addEventListener('DOMContentLoaded', function() {
         return input ? input.value : '';
     }
 
+    function showInlinePartnerError(statusEl, msg) {
+        if (!statusEl) {
+            alert(msg);
+            return;
+        }
+        statusEl.replaceChildren();
+        statusEl.style.background = '';
+        statusEl.style.border = '';
+        statusEl.style.padding = '';
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#d9534f';
+        statusEl.textContent = msg;
+    }
+
     const paintForm = document.getElementById('paintOrderForm');
+    const paintStatus = document.getElementById('paintOrderStatus');
     if (paintForm) {
         paintForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const pdBox = paintForm.querySelector('input[name="pd_consent"]');
             if (pdBox && !pdBox.checked) {
-                alert('Пожалуйста, подтвердите согласие на обработку персональных данных.');
+                showInlinePartnerError(paintStatus, 'Пожалуйста, подтвердите согласие на обработку персональных данных.');
                 return;
             }
             const btn = document.getElementById('btnSubmitPaintOrder');
@@ -487,6 +505,19 @@ document.addEventListener('DOMContentLoaded', function() {
             if (colorField && colorField.value) {
                 formData.set('color_code', colorField.value);
             }
+            const paintTgDraft = typeof window.formatLeadDraftForTelegram === 'function'
+                ? window.formatLeadDraftForTelegram('Здравствуйте! Оформляю заказ краски Goldshell (клуб ЭКИПАЖ).', [
+                    ['Серия', formData.get('paint_brand') || (typeSelect ? typeSelect.options[typeSelect.selectedIndex].text : '')],
+                    ['Площадь', formData.get('area_sqm') ? `${formData.get('area_sqm')} м²` : ''],
+                    ['Объём', formData.get('liters') ? `${formData.get('liters')} л` : ''],
+                    ['Сумма со скидкой 12%', formData.get('estimated_cost') || ''],
+                    ['Цвет', formData.get('color_code') || ''],
+                    ['Имя', formData.get('name') || ''],
+                    ['Телефон', formData.get('phone') || ''],
+                    ['Адрес / город', formData.get('address') || ''],
+                ])
+                : 'Здравствуйте! Оформляю заказ краски Goldshell (клуб ЭКИПАЖ).';
+
             fetch('/api/paint-order/', {
                 method: 'POST',
                 body: formData,
@@ -501,29 +532,42 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.textContent = 'Зафиксировать скидку 12% и заказать';
                 if (data.success) {
                     if (window.triggerGoal) window.triggerGoal('lead_paint_order');
-                    alert(data.message);
                     paintForm.reset();
                     updateCalculator();
+                    if (paintStatus && typeof window.renderTelegramHandoffPanel === 'function') {
+                        paintStatus.style.background = 'var(--bg-secondary)';
+                        paintStatus.style.border = '1px solid var(--border-active)';
+                        paintStatus.style.borderRadius = 'var(--radius-sm)';
+                        paintStatus.style.padding = '1.15rem';
+                        window.renderTelegramHandoffPanel(paintStatus, {
+                            heading: 'Заказ краски сохранён',
+                            subtitle: 'Нажмите кнопку ниже — откроется Telegram с готовыми параметрами расчёта и оттенком, останется нажать «Отправить».',
+                            telegramText: paintTgDraft,
+                        });
+                    } else {
+                        alert(data.message);
+                    }
                 } else {
-                    alert(data.error || 'Ошибка при оформлении заявки');
+                    showInlinePartnerError(paintStatus, data.error || 'Ошибка при оформлении заявки');
                 }
             })
             .catch(() => {
                 btn.disabled = false;
                 btn.textContent = 'Зафиксировать скидку 12% и заказать';
-                alert('Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
+                showInlinePartnerError(paintStatus, 'Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
             });
         });
     }
 
     // General Partner Form AJAX
     const partnerForm = document.getElementById('generalPartnerForm');
+    const partnerStatus = document.getElementById('generalPartnerStatus');
     if (partnerForm) {
         partnerForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const pdBox = partnerForm.querySelector('input[name="pd_consent"]');
             if (pdBox && !pdBox.checked) {
-                alert('Пожалуйста, подтвердите согласие на обработку персональных данных.');
+                showInlinePartnerError(partnerStatus, 'Пожалуйста, подтвердите согласие на обработку персональных данных.');
                 return;
             }
             const btn = document.getElementById('btnSubmitGeneralPartner');
@@ -531,6 +575,16 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.textContent = 'Отправка...';
 
             const formData = new FormData(partnerForm);
+            const partnerTgDraft = typeof window.formatLeadDraftForTelegram === 'function'
+                ? window.formatLeadDraftForTelegram('Здравствуйте! Заявка на партнёрскую программу ЭКИПАЖ.', [
+                    ['Имя', formData.get('name') || ''],
+                    ['Телефон', formData.get('phone') || ''],
+                    ['Бюро / Компания', formData.get('company') || ''],
+                    ['Специализация', formData.get('role') || ''],
+                    ['Комментарий', formData.get('message') || ''],
+                ])
+                : 'Здравствуйте! Заявка на партнёрскую программу ЭКИПАЖ.';
+
             fetch('/api/partner-inquiry/', {
                 method: 'POST',
                 body: formData,
@@ -545,16 +599,28 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn.textContent = 'Отправить заявку на партнёрство';
                 if (data.success) {
                     if (window.triggerGoal) window.triggerGoal('lead_partner_inquiry');
-                    alert(data.message);
                     partnerForm.reset();
+                    if (partnerStatus && typeof window.renderTelegramHandoffPanel === 'function') {
+                        partnerStatus.style.background = 'var(--bg-secondary)';
+                        partnerStatus.style.border = '1px solid var(--border-active)';
+                        partnerStatus.style.borderRadius = 'var(--radius-sm)';
+                        partnerStatus.style.padding = '1.15rem';
+                        window.renderTelegramHandoffPanel(partnerStatus, {
+                            heading: 'Заявка на партнёрство сохранена',
+                            subtitle: 'Нажмите кнопку ниже — откроется чат в Telegram с готовым текстом вашей заявки, останется нажать «Отправить».',
+                            telegramText: partnerTgDraft,
+                        });
+                    } else {
+                        alert(data.message);
+                    }
                 } else {
-                    alert(data.error || 'Ошибка при отправке');
+                    showInlinePartnerError(partnerStatus, data.error || 'Ошибка при отправке');
                 }
             })
             .catch(() => {
                 btn.disabled = false;
                 btn.textContent = 'Отправить заявку на партнёрство';
-                alert('Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
+                showInlinePartnerError(partnerStatus, 'Не удалось отправить заявку. Проверьте подключение или позвоните нам.');
             });
         });
     }

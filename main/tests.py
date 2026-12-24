@@ -252,7 +252,7 @@ class SecurityHardeningTests(TestCase):
         self.assertNotIn('9481', html)
         self.assertNotIn(self.client_a.access_pin, html)
 
-    @override_settings(TELEGRAM_BOT_TOKEN='dummy-token', TELEGRAM_CHAT_ID='12345')
+    @override_settings(TELEGRAM_BOT_TOKEN='dummy-token', TELEGRAM_CHAT_ID='12345', TELEGRAM_PUSH_ENABLED=True)
     @patch('leads.services.requests.post')
     def test_telegram_notification_escapes_html(self, mock_post):
         mock_post.return_value = SimpleNamespace(status_code=200, text='ok')
@@ -380,6 +380,7 @@ class SecurityHardeningTests(TestCase):
     @override_settings(
         TELEGRAM_BOT_TOKEN='dummy-token',
         TELEGRAM_CHAT_ID='12345,67890',
+        TELEGRAM_PUSH_ENABLED=True,
         MAX_BOT_TOKEN='max-secret',
         MAX_CHAT_ID='max-chat-1',
         EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend',
@@ -408,14 +409,22 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('+7 (903) 770-24-62', mail.outbox[0].body)
         self.assertTrue(send_max_notification(lead))
 
+        with override_settings(TELEGRAM_PUSH_ENABLED=False, TELEGRAM_PROXY_URL='', TELEGRAM_API_BASE='https://api.telegram.org'):
+            mock_post.reset_mock()
+            from leads.services import send_telegram_notification
+            self.assertFalse(send_telegram_notification(lead))
+            self.assertEqual(mock_post.call_count, 0)
+
     def test_og_share_logo_and_configured_contacts(self):
         import re
         self.assertTrue(os.path.exists('static/images/og-share-logo.png'))
         home_html = self.client.get('/').content.decode('utf-8')
         self.assertIn('og-share-logo.png?v=20261214', home_html)
-        self.assertIn('https://t.me/equipage_studio_bot', home_html)
+        self.assertIn('https://t.me/moibeliyden1?text=', home_html)
+        self.assertIn('id="contactModalTelegramBtn"', home_html)
         self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', home_html)
         self.assertIn('Позвонить', home_html)
+        self.assertNotIn('equipage_studio_bot', home_html)
         self.assertNotIn('https://t.me/equipage_studio"', home_html)
         self.assertNotIn('+7 (926) 357-37-33', self.client.get('/fonts/').content.decode('utf-8'))
 
@@ -424,13 +433,15 @@ class SecurityHardeningTests(TestCase):
         self.assertIsNotNone(ld_match)
         ld_data = json.loads(ld_match.group(1))
         org = ld_data['@graph'][0]
-        self.assertIn('https://t.me/equipage_studio_bot', org['sameAs'])
+        self.assertIn('https://t.me/moibeliyden1', org['sameAs'])
         self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', org['sameAs'])
         self.assertEqual(len(org['contactPoint']), 2)
 
         contacts_html = self.client.get('/contacts/').content.decode('utf-8')
         self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', contacts_html)
-        self.assertIn('https://t.me/equipage_studio_bot', contacts_html)
+        self.assertIn('https://t.me/moibeliyden1?text=', contacts_html)
+        self.assertIn('id="contactPageTelegramBtn"', contacts_html)
+        self.assertNotIn('equipage_studio_bot', contacts_html)
         self.assertIn('href="tel:+79037702462"', contacts_html)
         self.assertIn('href="tel:+79110128990"', contacts_html)
 
@@ -438,7 +449,8 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('href="tel:+79037702462"', partners_html)
         self.assertIn('href="tel:+79110128990"', partners_html)
         self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', partners_html)
-        self.assertIn('@equipage_studio_bot', partners_html)
+        self.assertIn('https://t.me/moibeliyden1?text=', partners_html)
+        self.assertNotIn('equipage_studio_bot', partners_html)
 
     @override_settings(TELEGRAM_BOT_TOKEN='bot-secret-token', TELEGRAM_CHAT_ID='-100999888777')
     @patch('leads.services.requests.post')

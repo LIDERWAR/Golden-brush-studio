@@ -161,9 +161,9 @@ class HomePageConfig(models.Model):
     telegram_url = models.CharField(
         'Ссылка Telegram',
         max_length=200,
-        default='https://t.me/equipage_studio_bot',
+        default='https://t.me/moibeliyden1',
         blank=True,
-        help_text='Ссылка на Telegram-бота или профиль студии (например, https://t.me/equipage_studio_bot)',
+        help_text='Ссылка на Telegram директора по развитию / студии (например, https://t.me/moibeliyden1)',
     )
     whatsapp_url = models.CharField(
         'Ссылка на мессенджер MAX (max.ru)',
