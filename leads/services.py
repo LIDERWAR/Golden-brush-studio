@@ -94,10 +94,118 @@ def _build_lead_summary_lines(lead):
     return '\n'.join(html_lines), '\n'.join(plain_lines)
 
 
-def _post_telegram_method(token: str, method: str, payload: dict):
-    """Calls a Telegram Bot API method and returns parsed JSON dict on HTTP 200."""
-    url = f'https://api.telegram.org/bot{token}/{method}'
-    response = requests.post(url, json=payload, timeout=5.0)
+TELEGRAM_BOT_SHORT_DESC = (
+    'Мастерская «ЭКИПАЖ» (с 2011 г.): декоративные покрытия, роспись, барельеф и связь со студией.'
+)
+TELEGRAM_BOT_DESCRIPTION = (
+    'Мастерская «ЭКИПАЖ» (Equipage Studio) — художественно-декоративные работы под ключ с 2011 года.\n\n'
+    'Что умеет бот:\n'
+    '• Передаёт вопросы, описание объекта и номер телефона руководителям студии\n'
+    '• Показывает прямые телефоны, чат MAX и разделы сайта\n'
+    '• Доставляет в команду заявки с equipage-studio.ru\n\n'
+    'Телефоны: +7 (903) 770-24-62, +7 (911) 012-89-90\n'
+    'MAX: https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w\n'
+    'Сайт: https://equipage-studio.ru/\n\n'
+    'Нажмите «Начать» (/start) внизу.'
+)
+TELEGRAM_BOT_COMMANDS = [
+    {'command': 'start', 'description': 'Начать диалог и передать контакты'},
+    {'command': 'contacts', 'description': 'Телефоны, MAX и график работы'},
+    {'command': 'services', 'description': 'Покрытия, проекты и арт-галерея'},
+    {'command': 'site', 'description': 'Перейти на сайт equipage-studio.ru'},
+]
+DEFAULT_MAX_JOIN_URL = 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'
+
+_TELEGRAM_COMMAND_SPECS = {
+    '/start': {
+        'handled': 'start',
+        'text': (
+            'Здравствуйте! Вы на связи с мастерской художественно-декоративных работ «ЭКИПАЖ».\n\n'
+            'Опишите ваш объект или вопрос прямо здесь, либо отправьте номер телефона кнопкой ниже — '
+            'обращение сразу поступит руководителям студии Наталии Татаринцевой и Александру Попыкину.\n\n'
+            'Быстрые команды:\n'
+            '/contacts — телефоны, MAX и почта\n'
+            '/services — проекты, покрытия и галерея\n'
+            '/site — перейти на сайт\n\n'
+            'Политика ПДн: https://equipage-studio.ru/privacy/'
+        ),
+        'reply_markup': {
+            'keyboard': [[{'text': 'Отправить номер телефона', 'request_contact': True}]],
+            'resize_keyboard': True,
+            'one_time_keyboard': True,
+        },
+    },
+    '/contacts': {
+        'handled': 'contacts',
+        'parse_mode': 'HTML',
+        'text': (
+            '<b>Контакты мастерской «ЭКИПАЖ»</b>\n'
+            '────────────────────\n'
+            '👤 <b>Куратор проектов:</b> Наталия Татаринцева\n'
+            '📞 <b>Телефоны:</b>\n'
+            '• +7 (903) 770-24-62\n'
+            '• +7 (911) 012-89-90\n'
+            '📧 <b>Email:</b> welcome@equipage-studio.ru\n'
+            '🕒 <b>График:</b> Ежедневно 10:00–19:00 (МСК)\n'
+            '📍 <b>Локация:</b> Москва и выезд по всей России'
+        ),
+        'reply_markup': {
+            'inline_keyboard': [
+                [{'text': 'Открыть чат в MAX', 'url': DEFAULT_MAX_JOIN_URL}],
+                [{'text': 'Контакты на сайте', 'url': 'https://equipage-studio.ru/contacts/'}],
+            ],
+        },
+    },
+    '/services': {
+        'handled': 'services',
+        'parse_mode': 'HTML',
+        'text': (
+            '<b>Направления и разделы студии «ЭКИПАЖ»</b>\n'
+            '────────────────────\n'
+            '• Реализация коммерческих и частных объектов под ключ\n'
+            '• Декоративные покрытия, роспись стен и барельеф\n'
+            '• Реставрация архитектурного декора и позолоты\n'
+            '• Арт-галерея и примерка работ Александра Попыкина'
+        ),
+        'reply_markup': {
+            'inline_keyboard': [
+                [
+                    {'text': 'Наши проекты', 'url': 'https://equipage-studio.ru/projects/'},
+                    {'text': 'Покрытия и роспись', 'url': 'https://equipage-studio.ru/materials/'},
+                ],
+                [
+                    {'text': 'Арт-галерея', 'url': 'https://equipage-studio.ru/gallery/'},
+                    {'text': 'Партнёрам', 'url': 'https://equipage-studio.ru/partners/'},
+                ],
+            ],
+        },
+    },
+    '/site': {
+        'handled': 'site',
+        'parse_mode': 'HTML',
+        'text': (
+            '<b>Официальный сайт мастерской «ЭКИПАЖ»</b>\n'
+            'Портфолио, каталог фактур, история команды и личный кабинет заказчика.'
+        ),
+        'reply_markup': {
+            'inline_keyboard': [
+                [{'text': 'Открыть equipage-studio.ru', 'url': 'https://equipage-studio.ru/'}],
+                [{'text': 'О мастерской', 'url': 'https://equipage-studio.ru/about/'}],
+            ],
+        },
+    },
+}
+
+
+def _post_telegram_method(token: str, method: str, payload: dict, timeout: float = 5.0):
+    """Calls a Telegram Bot API method (respecting TELEGRAM_API_BASE / TELEGRAM_PROXY_URL) and returns JSON on HTTP 200."""
+    api_base = (getattr(settings, 'TELEGRAM_API_BASE', '') or 'https://api.telegram.org').strip().rstrip('/')
+    proxy_url = (getattr(settings, 'TELEGRAM_PROXY_URL', '') or '').strip()
+    url = f'{api_base}/bot{token}/{method}'
+    req_kwargs = {'json': payload, 'timeout': timeout}
+    if proxy_url:
+        req_kwargs['proxies'] = {'http': proxy_url, 'https': proxy_url}
+    response = requests.post(url, **req_kwargs)
     if response.status_code == 200:
         try:
             return response.json()
@@ -105,6 +213,20 @@ def _post_telegram_method(token: str, method: str, payload: dict):
             return {'ok': True}
     logger.error('Ошибка Telegram API %s (%s): %s', method, response.status_code, response.text)
     return None
+
+
+def sync_telegram_bot_profile(token: str = '') -> dict:
+    """Syncs bot descriptions, command list and menu button via Telegram Bot API."""
+    tok = (token or getattr(settings, 'TELEGRAM_BOT_TOKEN', '') or '').strip()
+    if not tok:
+        return {}
+    calls = [
+        ('setMyShortDescription', {'short_description': TELEGRAM_BOT_SHORT_DESC}),
+        ('setMyDescription', {'description': TELEGRAM_BOT_DESCRIPTION}),
+        ('setMyCommands', {'commands': TELEGRAM_BOT_COMMANDS}),
+        ('setChatMenuButton', {'menu_button': {'type': 'commands'}}),
+    ]
+    return {method: bool(_post_telegram_method(tok, method, body, timeout=10.0)) for method, body in calls}
 
 
 def get_telegram_webhook_secret(token: str = '') -> str:
@@ -207,35 +329,23 @@ def handle_telegram_webhook_update(update: dict) -> dict:
     if chat_type != 'private':
         return {'handled': 'ignored'}
 
-    # 2. Private visitor dialog with @equipage_studio_bot
-    if text.startswith('/start'):
-        welcome_text = (
-            'Здравствуйте! Вы на связи с мастерской художественно-декоративных работ «ЭКИПАЖ».\n\n'
-            'Опишите ваш объект или вопрос прямо здесь, либо отправьте номер телефона кнопкой ниже — '
-            'обращение сразу поступит руководителям студии Наталии Татаринцевой и Александру Попыкину.\n\n'
-            'Прямые телефоны:\n'
-            '+7 (903) 770-24-62\n'
-            '+7 (911) 012-89-90\n'
-            'Политика ПДн: https://equipage-studio.ru/privacy/'
-        )
+    # 2. Private visitor commands & dialog with @equipage_studio_bot
+    cmd_token = text.split()[0].split('@')[0].lower() if text.startswith('/') else ''
+    if cmd_token in _TELEGRAM_COMMAND_SPECS:
+        spec = _TELEGRAM_COMMAND_SPECS[cmd_token]
+        msg_payload = {
+            'chat_id': chat_id,
+            'text': spec['text'],
+            'disable_web_page_preview': True,
+            'reply_markup': spec['reply_markup'],
+        }
+        if spec.get('parse_mode'):
+            msg_payload['parse_mode'] = spec['parse_mode']
         try:
-            _post_telegram_method(
-                token,
-                'sendMessage',
-                {
-                    'chat_id': chat_id,
-                    'text': welcome_text,
-                    'disable_web_page_preview': True,
-                    'reply_markup': {
-                        'keyboard': [[{'text': 'Отправить номер телефона', 'request_contact': True}]],
-                        'resize_keyboard': True,
-                        'one_time_keyboard': True,
-                    },
-                },
-            )
+            _post_telegram_method(token, 'sendMessage', msg_payload)
         except Exception as exc:
-            logger.error('Ошибка приветствия в Telegram-боте для %s: %s', chat_id, exc)
-        return {'handled': 'start'}
+            logger.error('Ошибка ответа на команду %s в боте для %s: %s', cmd_token, chat_id, exc)
+        return {'handled': spec['handled']}
 
     # 3. Visitor sent inquiry or shared phone number
     first_name = (from_user.get('first_name') or '').strip()

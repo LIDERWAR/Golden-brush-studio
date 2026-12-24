@@ -15,6 +15,7 @@ from leads.services import (
     send_lead_notifications,
     send_max_notification,
     send_telegram_notification,
+    sync_telegram_bot_profile,
 )
 from main.models import HomePageConfig
 from main.security import is_safe_http_url, safe_json_dumps, sanitize_html
@@ -523,6 +524,51 @@ class SecurityHardeningTests(TestCase):
         self.assertEqual(reply_res.json().get('handled'), 'manager_reply')
         self.assertEqual(mock_post.call_args.kwargs['json']['chat_id'], 555001)
         self.assertIn('Сейчас перезвоним вам', mock_post.call_args.kwargs['json']['text'])
+
+        # /contacts, /services and /site menu commands
+        for cmd, expected_tag, expected_url in [
+            ('/contacts', 'contacts', 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'),
+            ('/services@equipage_studio_bot', 'services', 'https://equipage-studio.ru/materials/'),
+            ('/site', 'site', 'https://equipage-studio.ru/'),
+        ]:
+            mock_post.reset_mock()
+            cmd_res = self.client.post(
+                '/api/telegram/webhook/',
+                data=json.dumps({
+                    'update_id': 5,
+                    'message': {
+                        'message_id': 25,
+                        'chat': {'id': 555001, 'type': 'private'},
+                        'from': {'id': 555001, 'is_bot': False, 'first_name': 'Анна'},
+                        'text': cmd,
+                    },
+                }),
+                content_type='application/json',
+                HTTP_X_TELEGRAM_BOT_API_SECRET_TOKEN=secret,
+            )
+            self.assertEqual(cmd_res.status_code, 200)
+            self.assertEqual(cmd_res.json().get('handled'), expected_tag)
+            kb = mock_post.call_args.kwargs['json']['reply_markup']['inline_keyboard']
+            flat_urls = [btn.get('url') for row in kb for btn in row]
+            self.assertIn(expected_url, flat_urls)
+
+    @override_settings(
+        TELEGRAM_BOT_TOKEN='bot-secret-token',
+        TELEGRAM_API_BASE='https://tg-relay.example.com/',
+        TELEGRAM_PROXY_URL='http://127.0.0.1:8888',
+    )
+    @patch('leads.services.requests.post')
+    def test_telegram_api_base_proxy_and_profile_sync(self, mock_post):
+        mock_post.return_value = SimpleNamespace(status_code=200, text='{"ok":true}', json=lambda: {'ok': True})
+        res = sync_telegram_bot_profile()
+        self.assertEqual(len(res), 4)
+        self.assertTrue(all(res.values()))
+        first_url = mock_post.call_args_list[0].args[0]
+        self.assertTrue(first_url.startswith('https://tg-relay.example.com/bot'))
+        self.assertEqual(
+            mock_post.call_args_list[0].kwargs['proxies'],
+            {'http': 'http://127.0.0.1:8888', 'https': 'http://127.0.0.1:8888'},
+        )
 
     def test_no_auto_advance_slide_intervals_in_projects_and_gallery_and_4s_directions(self):
         with open('static/js/main.js', encoding='utf-8') as f:

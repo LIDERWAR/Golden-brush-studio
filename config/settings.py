@@ -155,6 +155,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Telegram, MAX & Email Notifications for Natalia & Sasha
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', '')
 TELEGRAM_CHAT_ID = os.environ.get('TELEGRAM_CHAT_ID', '')
+TELEGRAM_API_BASE = (os.environ.get('TELEGRAM_API_BASE', 'https://api.telegram.org') or 'https://api.telegram.org').rstrip('/')
+TELEGRAM_PROXY_URL = (os.environ.get('TELEGRAM_PROXY_URL', '') or '').strip()
 MAX_BOT_TOKEN = os.environ.get('MAX_BOT_TOKEN', '')
 MAX_CHAT_ID = os.environ.get('MAX_CHAT_ID', '')
 
