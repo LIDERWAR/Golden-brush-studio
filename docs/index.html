@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="TJBEIIqc8Wr2AkghsdxhAr28SRdfTqDYwZdCWuk9LpzJAxEsdTHFdvBcxGQxgqqN">
+    <meta name="csrf-token" content="RaTNYfpBKFaGPdtupFezZPHMsXBdJanDY4SElSAgFiCKhggXILd6Wzp3k1TwfMs2">
     <title>ЭКИПАЖ — Искусство преображения пространства | Художественно-декоративные работы под ключ</title>
     <meta name="description" content="ЭКИПАЖ (Equipage Studio) — художественно-декоративные работы под ключ, авторские фактурные покрытия, микроцемент, реставрация архитектурных элементов и картинная галерея с 2011 года.">
     <meta name="robots" content="index, follow">
@@ -103,7 +103,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261223">
+    <link rel="stylesheet" href="static/css/style.css?v=20261226">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -415,13 +415,12 @@
 <section class="atelier-process-section" id="process">
     <div class="container">
         <div class="process-card-wrap">
-            <div class="process-media-col" style="background-image: url('static/images/fresco_texture.jpg');">
-                <video id="processPreviewVideo" class="process-preview-video" muted playsinline preload="metadata"></video>
-                <div class="process-overlay"></div>
+            <div class="process-media-col" id="processMediaWindow" style="background-image: url('static/images/fresco_texture.jpg');" role="region" aria-label="Процесс работы в мастерской">
+                <video id="processPreviewVideoA" class="process-preview-video is-visible" muted playsinline preload="auto" aria-hidden="true"></video>
+                <video id="processPreviewVideoB" class="process-preview-video" muted playsinline preload="auto" aria-hidden="true"></video>
                 <span id="processVideoCounter" class="process-video-counter"></span>
-                <button type="button" class="btn-play-video" id="btnPlayProcessVideo" aria-label="Смотреть процесс работы в мастерской">
-                    <i class="fas fa-play"></i>
-                </button>
+                <button type="button" id="processVideoPrev" class="process-video-nav prev" aria-label="Предыдущий ролик">‹</button>
+                <button type="button" id="processVideoNext" class="process-video-nav next" aria-label="Следующий ролик">›</button>
             </div>
             <div class="process-text-col">
                 <h2 class="process-hero-title">Процесс создания</h2>
@@ -968,7 +967,7 @@
         <div class="modal-box" style="max-width: 860px; padding: 2.5rem 1.5rem 1.35rem; background: #0a0c10; border-color: rgba(255,255,255,0.12); color: #ffffff;">
             <button type="button" class="modal-close" aria-label="Закрыть видео" style="top: 0.65rem; right: 0.9rem; color: rgba(255,255,255,0.85);">&times;</button>
             <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm); background: #000000;">
-                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none;"></video>
+                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none; transition: opacity 0.25s ease;"></video>
                 <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0; display: none;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                 <div id="videoEmptyState" style="position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; background: #0d121c; color: rgba(255,255,255,0.82);">
                     <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.45rem;">Видеоматериалы мастерской обновляются</div>
@@ -1096,6 +1095,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261224b"></script>
+    <script src="static/js/main.js?v=20261226"></script>
 </body>
 </html>

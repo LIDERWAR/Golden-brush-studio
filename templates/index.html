@@ -85,13 +85,12 @@
 <section class="atelier-process-section" id="process">
     <div class="container">
         <div class="process-card-wrap">
-            <div class="process-media-col" style="background-image: url('/static/images/fresco_texture.jpg');">
-                <video id="processPreviewVideo" class="process-preview-video" muted playsinline preload="metadata"></video>
-                <div class="process-overlay"></div>
+            <div class="process-media-col{% if workshop_videos %} has-videos{% endif %}" id="processMediaWindow"{% if not workshop_videos %} style="background-image: url('/static/images/fresco_texture.jpg');"{% endif %} role="region" aria-label="Процесс работы в мастерской">
+                <video id="processPreviewVideoA" class="process-preview-video is-visible" muted playsinline preload="auto" aria-hidden="true"></video>
+                <video id="processPreviewVideoB" class="process-preview-video" muted playsinline preload="auto" aria-hidden="true"></video>
                 <span id="processVideoCounter" class="process-video-counter"></span>
-                <button type="button" class="btn-play-video" id="btnPlayProcessVideo" aria-label="Смотреть процесс работы в мастерской">
-                    <i class="fas fa-play"></i>
-                </button>
+                <button type="button" id="processVideoPrev" class="process-video-nav prev" aria-label="Предыдущий ролик">‹</button>
+                <button type="button" id="processVideoNext" class="process-video-nav next" aria-label="Следующий ролик">›</button>
             </div>
             <div class="process-text-col">
                 <h2 class="process-hero-title">{{ home_config.process_eyebrow|default:'Процесс создания' }}</h2>

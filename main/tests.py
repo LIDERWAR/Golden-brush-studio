@@ -17,7 +17,7 @@ from leads.services import (
     send_telegram_notification,
     sync_telegram_bot_profile,
 )
-from main.models import HomePageConfig
+from main.models import HomePageConfig, WorkshopVideo
 from main.security import is_safe_http_url, safe_json_dumps, sanitize_html
 from materials.models import DecorativeMaterial, MaterialCategory
 from portal.models import ClientAccount, ProjectContract, ProjectDocument
@@ -605,3 +605,31 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('initDirectionSliders', js_code)
         self.assertIn(', 4000);', js_code)
         self.assertIn('initPhotoZoomLightbox', js_code)
+
+    def test_process_video_window_dual_slots_and_no_play_overlay(self):
+        cfg = HomePageConfig.get_solo()
+        WorkshopVideo.objects.create(home_config=cfg, title='Нанесение фактуры', video_url='/media/clip1.mp4', order=1, is_active=True)
+        WorkshopVideo.objects.create(home_config=cfg, title='Финишное покрытие', video_url='/media/clip2.mp4', order=2, is_active=True)
+
+        res = self.client.get('/')
+        self.assertEqual(res.status_code, 200)
+        html = res.content.decode('utf-8')
+        process_block = html.split('id="process"')[1].split('</section>')[0]
+        media_window_html = process_block.split('class="process-text-col"')[0]
+
+        self.assertIn('id="processMediaWindow"', media_window_html)
+        self.assertIn('has-videos', media_window_html)
+        self.assertIn('id="processPreviewVideoA"', media_window_html)
+        self.assertIn('id="processPreviewVideoB"', media_window_html)
+        self.assertIn('id="processVideoPrev"', media_window_html)
+        self.assertIn('id="processVideoNext"', media_window_html)
+        self.assertIn('id="processVideoCounter"', media_window_html)
+        self.assertNotIn('btnPlayProcessVideo', process_block)
+        self.assertNotIn('btn-play-video', process_block)
+        self.assertNotIn('process-overlay', process_block)
+        self.assertNotIn('fa-play', process_block)
+        self.assertNotIn('fresco_texture.jpg', media_window_html)
+
+        WorkshopVideo.objects.all().delete()
+        empty_window = self.client.get('/').content.decode('utf-8').split('id="process"')[1].split('class="process-text-col"')[0]
+        self.assertIn('fresco_texture.jpg', empty_window)

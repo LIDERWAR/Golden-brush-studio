@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+    <meta name="csrf-token" content="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
     <title>Профиль заказчика и технические пожелания — ЭКИПАЖ</title>
     <meta name="description" content="Персональный профиль партнера ЭКИПАЖ: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.">
     <meta name="robots" content="noindex, nofollow">
@@ -103,7 +103,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261223">
+    <link rel="stylesheet" href="static/css/style.css?v=20261226">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -370,7 +370,7 @@
                     Связаться с куратором
                 </a>
                 <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
                     <button type="submit" class="btn btn-secondary btn-portal-logout">
                         Выйти
                     </button>
@@ -401,7 +401,7 @@
                     </div>
 
                     <form method="POST" action="/portal/profile/" class="profile-wishes-form">
-                        <input type="hidden" name="csrfmiddlewaretoken" value="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
                         <input type="hidden" name="action" value="save_profile">
 
                         <!-- 1. Preferred Materials & Techniques -->
@@ -688,7 +688,7 @@
                         
                         <!-- 1. Request Sample Box -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
                                 <strong>Кейс с образцами покрытий</strong>
@@ -701,7 +701,7 @@
 
                         <!-- 2. Request Art Fitting -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
                             <input type="hidden" name="action" value="request_art_fitting">
                             <div class="concierge-item-info">
                                 <strong>Примерка полотен в интерьере</strong>
@@ -714,7 +714,7 @@
 
                         <!-- 3. Request Laser Audit -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="2H40cexteVAsVOXiGBhmxdL6XiT7akHnFXGYq0rqRoI9V1ltrhrKahkaC7wpxkuc">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="0vCSLGI2KmTfRwUjMvIwF7vYtf1flXBv7pBJ8jTHFZljjzHM5BH3CRdfljjyRzGU">
                             <input type="hidden" name="action" value="request_laser_audit">
                             <div class="concierge-item-info">
                                 <strong>Аудит стен и лазерный замер</strong>
@@ -1064,7 +1064,7 @@
         <div class="modal-box" style="max-width: 860px; padding: 2.5rem 1.5rem 1.35rem; background: #0a0c10; border-color: rgba(255,255,255,0.12); color: #ffffff;">
             <button type="button" class="modal-close" aria-label="Закрыть видео" style="top: 0.65rem; right: 0.9rem; color: rgba(255,255,255,0.85);">&times;</button>
             <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm); background: #000000;">
-                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none;"></video>
+                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none; transition: opacity 0.25s ease;"></video>
                 <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0; display: none;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                 <div id="videoEmptyState" style="position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; background: #0d121c; color: rgba(255,255,255,0.82);">
                     <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.45rem;">Видеоматериалы мастерской обновляются</div>
@@ -1192,6 +1192,6 @@
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261224b"></script>
+    <script src="static/js/main.js?v=20261226"></script>
 </body>
 </html>

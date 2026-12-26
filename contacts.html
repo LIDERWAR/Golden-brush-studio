@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="SIGOJr68JeMWuNG2lULyBtnEUsvpJDMhvYiMXd05mHUDu04d6AVWexWIzh8H6Dz6">
+    <meta name="csrf-token" content="Fc5EW623NLLMwBJ5JNFx2e3MXjjqwHHqM64vjJdIIodQYEwy2TE4ZYL3PnBJ2jMP">
     <title>Контакты — ЭКИПАЖ | Художественно-декоративные работы</title>
     <meta name="description" content="Контакты мастерской ЭКИПАЖ. Прямой диалог с создателями: телефон, мессенджер MAX, электронная почта. Реализация проектов в Москве и по всей России.">
     <meta name="robots" content="index, follow">
@@ -103,7 +103,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261223">
+    <link rel="stylesheet" href="static/css/style.css?v=20261226">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -438,7 +438,7 @@
                 </p>
 
                 <form id="contactPageForm" class="contact-direct-form" method="POST" action="/api/quiz-lead/">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="SIGOJr68JeMWuNG2lULyBtnEUsvpJDMhvYiMXd05mHUDu04d6AVWexWIzh8H6Dz6">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="Fc5EW623NLLMwBJ5JNFx2e3MXjjqwHHqM64vjJdIIodQYEwy2TE4ZYL3PnBJ2jMP">
                     <input type="hidden" name="source" value="contact_modal">
                     <!-- Honeypot anti-spam -->
                     <div style="display:none !important;" aria-hidden="true">
@@ -903,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="modal-box" style="max-width: 860px; padding: 2.5rem 1.5rem 1.35rem; background: #0a0c10; border-color: rgba(255,255,255,0.12); color: #ffffff;">
             <button type="button" class="modal-close" aria-label="Закрыть видео" style="top: 0.65rem; right: 0.9rem; color: rgba(255,255,255,0.85);">&times;</button>
             <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: var(--radius-sm); background: #000000;">
-                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none;"></video>
+                <video id="videoNativePlayer" controls playsinline style="position: absolute; top:0; left: 0; width: 100%; height: 100%; background: #000000; object-fit: contain; display: none; transition: opacity 0.25s ease;"></video>
                 <iframe id="videoIframe" style="position: absolute; top:0; left: 0; width: 100%; height: 100%; border:0; display: none;" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
                 <div id="videoEmptyState" style="position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.5rem; background: #0d121c; color: rgba(255,255,255,0.82);">
                     <div style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.45rem;">Видеоматериалы мастерской обновляются</div>
@@ -1031,6 +1031,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261224b"></script>
+    <script src="static/js/main.js?v=20261226"></script>
 </body>
 </html>
