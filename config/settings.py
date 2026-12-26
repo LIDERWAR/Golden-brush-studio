@@ -160,6 +160,7 @@ TELEGRAM_PROXY_URL = (os.environ.get('TELEGRAM_PROXY_URL', '') or '').strip()
 TELEGRAM_PUSH_ENABLED = os.environ.get('TELEGRAM_PUSH_ENABLED', 'false').lower() in ('1', 'true', 'yes', 'on')
 MAX_BOT_TOKEN = os.environ.get('MAX_BOT_TOKEN', '')
 MAX_CHAT_ID = os.environ.get('MAX_CHAT_ID', '')
+MAX_API_BASE = (os.environ.get('MAX_API_BASE', 'https://platform-api2.max.ru') or 'https://platform-api2.max.ru').rstrip('/')
 
 EMAIL_HOST = os.environ.get('EMAIL_HOST', '')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '465') or '465')

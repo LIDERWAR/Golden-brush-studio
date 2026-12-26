@@ -608,7 +608,7 @@ function initLightbox() {
                     window.triggerGoal('lead_art_booking');
                     window.triggerGoal('lead_art_fitting');
                     modal.classList.remove('active');
-                    showToast('Запрос на бронирование отправлен! Мы свяжемся с вами в течение 15 минут.');
+                    showToast('Запрос на бронирование отправлен! Мы свяжемся с вами в кратчайшие сроки.');
                     artForm.reset();
                 } else {
                     showToast(res.error || 'Ошибка бронирования', false);
@@ -1516,7 +1516,7 @@ function initGeneralContactModal() {
             const data = await resp.json();
             if (data.success) {
                 window.triggerGoal('lead_contact_modal');
-                showToast('Спасибо! Мы свяжемся с вами в течение 10 минут.', true);
+                showToast('Спасибо! Заявка отправлена, мы свяжемся с вами в кратчайшие сроки.', true);
                 form.reset();
                 contactModal.classList.remove('active');
                 document.body.classList.remove('drawer-open');

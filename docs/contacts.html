@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="Fc5EW623NLLMwBJ5JNFx2e3MXjjqwHHqM64vjJdIIodQYEwy2TE4ZYL3PnBJ2jMP">
+    <meta name="csrf-token" content="tUMRhk1VLLsFqWJMmUcDV6i6cmDM76Eaj9J8Y47UX1vXqg8A9ggTZZCubMrhK0gm">
     <title>Контакты — ЭКИПАЖ | Художественно-декоративные работы</title>
     <meta name="description" content="Контакты мастерской ЭКИПАЖ. Прямой диалог с создателями: телефон, мессенджер MAX, электронная почта. Реализация проектов в Москве и по всей России.">
     <meta name="robots" content="index, follow">
@@ -434,11 +434,11 @@
                     Связаться с нами
                 </h3>
                 <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin: 0 0 1.5rem;">
-                    Оставьте контактные данные и кратко опишите задачу — мы свяжемся с вами в течение 30 минут.
+                    Оставьте контактные данные и кратко опишите задачу — мы свяжемся с вами в кратчайшие сроки.
                 </p>
 
                 <form id="contactPageForm" class="contact-direct-form" method="POST" action="/api/quiz-lead/">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="Fc5EW623NLLMwBJ5JNFx2e3MXjjqwHHqM64vjJdIIodQYEwy2TE4ZYL3PnBJ2jMP">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="tUMRhk1VLLsFqWJMmUcDV6i6cmDM76Eaj9J8Y47UX1vXqg8A9ggTZZCubMrhK0gm">
                     <input type="hidden" name="source" value="contact_modal">
                     <!-- Honeypot anti-spam -->
                     <div style="display:none !important;" aria-hidden="true">
@@ -587,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
             status.style.padding = '1rem 1.15rem';
             status.style.display = 'block';
             status.style.color = '#1e7e34';
-            status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в течение 30 минут по телефону или в MAX.';
+            status.textContent = 'Благодарим вас! Сообщение получено, мы свяжемся с вами в кратчайшие сроки по телефону или в MAX.';
         }
 
         function showError(msg) {
@@ -1031,6 +1031,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261226"></script>
+    <script src="static/js/main.js?v=20261226b"></script>
 </body>
 </html>

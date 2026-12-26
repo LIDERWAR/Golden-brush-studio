@@ -11,6 +11,8 @@ from django.test import TestCase, override_settings
 
 from leads.models import Lead
 from leads.services import (
+    discover_max_bot_targets,
+    get_max_webhook_secret,
     get_telegram_webhook_secret,
     send_lead_notifications,
     send_max_notification,
@@ -402,7 +404,7 @@ class SecurityHardeningTests(TestCase):
         self.assertTrue(res['email'])
         # 2 Telegram chats + 1 MAX chat = 3 POST requests
         self.assertEqual(mock_post.call_count, 3)
-        max_calls = [c for c in mock_post.call_args_list if 'platform-api.max.ru' in c.args[0]]
+        max_calls = [c for c in mock_post.call_args_list if 'platform-api2.max.ru' in c.args[0]]
         self.assertEqual(len(max_calls), 1)
         self.assertIn('Тест Заявка', max_calls[0].kwargs['json']['text'])
         self.assertEqual(len(mail.outbox), 1)
@@ -605,6 +607,51 @@ class SecurityHardeningTests(TestCase):
         self.assertIn('initDirectionSliders', js_code)
         self.assertIn(', 4000);', js_code)
         self.assertIn('initPhotoZoomLightbox', js_code)
+        for bad_promise in ('10 минут', '15 минут', '30 минут'):
+            self.assertNotIn(bad_promise, js_code)
+
+        contacts_html = self.client.get('/contacts/').content.decode('utf-8')
+        self.assertIn('в кратчайшие сроки', contacts_html)
+        self.assertNotIn('30 минут', contacts_html)
+
+        fit_res = self.client.post(
+            '/api/art-fitting/',
+            data=json.dumps({'name': 'Тест', 'phone': '+79037702462', 'pd_consent': True}),
+            content_type='application/json',
+        )
+        self.assertEqual(fit_res.status_code, 200)
+        fit_msg = fit_res.json().get('message', '')
+        self.assertIn('в кратчайшие сроки', fit_msg)
+        self.assertNotIn('15 минут', fit_msg)
+
+    @override_settings(MAX_BOT_TOKEN='max-secret-token', MAX_API_BASE='https://platform-api2.max.ru')
+    @patch('leads.services.requests.request')
+    def test_max_discovery_and_webhook_security(self, mock_req):
+        mock_req.side_effect = [
+            SimpleNamespace(status_code=200, text='{}', json=lambda: {'user_id': 99, 'name': 'EquipageBot'}),
+            SimpleNamespace(status_code=200, text='{}', json=lambda: {'chats': [{'chat_id': -1001, 'title': 'Team', 'type': 'chat'}]}),
+            SimpleNamespace(status_code=200, text='{}', json=lambda: {'updates': [{'message': {'sender': {'user_id': 555, 'name': 'Sasha'}, 'recipient': {'chat_id': -1001}}}]}),
+            SimpleNamespace(status_code=200, text='{}', json=lambda: {'ok': True}),
+        ]
+        discovered = discover_max_bot_targets()
+        self.assertTrue(discovered['ok'])
+        self.assertEqual(discovered['chats'][0]['chat_id'], '-1001')
+        self.assertEqual(discovered['users'][0]['target'], 'user:555')
+
+        secret = get_max_webhook_secret('max-secret-token')
+        self.assertEqual(
+            self.client.post('/api/max/webhook/', data='{}', content_type='application/json').status_code,
+            403,
+        )
+        ok_res = self.client.post(
+            '/api/max/webhook/',
+            data=json.dumps({'message': {'body': {'text': '/id'}, 'sender': {'user_id': 555}, 'recipient': {'chat_id': -1001}}}),
+            content_type='application/json',
+            HTTP_X_MAX_BOT_API_SECRET=secret,
+        )
+        self.assertEqual(ok_res.status_code, 200)
+        self.assertEqual(ok_res.json()['handled'], 'id')
+        self.assertEqual(ok_res.json()['chat_id'], '-1001')
 
     def test_process_video_window_dual_slots_and_no_play_overlay(self):
         cfg = HomePageConfig.get_solo()

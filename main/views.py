@@ -20,7 +20,9 @@ from main.models import Partner, HomePageConfig
 from main.security import check_rate_limit, get_client_ip, normalize_phone_number, safe_json_dumps
 from leads.models import Lead
 from leads.services import (
+    get_max_webhook_secret,
     get_telegram_webhook_secret,
+    handle_max_webhook_update,
     handle_telegram_webhook_update,
     send_lead_notifications,
 )
@@ -526,7 +528,7 @@ def submit_art_fitting(request):
         return JsonResponse({
             'success': True,
             'lead_id': lead.id,
-            'message': 'Заявка на примерку полотен принята! Мы свяжемся с вами в течение 15 минут для согласования времени доставки.'
+            'message': 'Заявка на примерку полотен принята! Мы свяжемся с вами в кратчайшие сроки для согласования времени доставки.'
         })
     except Exception as e:
         return _lead_error_response(e, 'submit_art_fitting')
@@ -796,4 +798,29 @@ def telegram_bot_webhook(request):
     webhook_reply = result.pop('webhook_reply', None)
     if webhook_reply:
         return JsonResponse(webhook_reply)
+    return JsonResponse({'ok': True, **result})
+
+
+@csrf_exempt
+@require_POST
+def max_bot_webhook(request):
+    """Receives authenticated MAX Bot API webhook updates and forwards studio leads."""
+    expected_secret = get_max_webhook_secret()
+    if not expected_secret:
+        return JsonResponse({'ok': False, 'error': 'MAX bot not configured'}, status=503)
+
+    provided_secret = (
+        request.headers.get('X-Max-Bot-Api-Secret')
+        or request.headers.get('X-Max-Bot-Api-Secret-Token')
+        or ''
+    ).strip()
+    if not provided_secret or not hmac.compare_digest(provided_secret, expected_secret):
+        return JsonResponse({'ok': False, 'error': 'Forbidden'}, status=403)
+
+    try:
+        payload = json.loads(request.body or b'{}')
+    except json.JSONDecodeError:
+        return JsonResponse({'ok': False, 'error': 'Invalid JSON'}, status=400)
+
+    result = handle_max_webhook_update(payload)
     return JsonResponse({'ok': True, **result})

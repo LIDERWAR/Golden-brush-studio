@@ -29,5 +29,6 @@ urlpatterns = [
     path('api/partner-inquiry/', views.submit_partner_inquiry, name='partner_inquiry'),
     path('api/paint-order/', views.submit_paint_order, name='paint_order'),
     path('api/telegram/webhook/', views.telegram_bot_webhook, name='telegram_webhook'),
+    path('api/max/webhook/', views.max_bot_webhook, name='max_webhook'),
 ]
 

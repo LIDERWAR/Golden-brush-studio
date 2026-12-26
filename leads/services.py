@@ -499,9 +499,130 @@ def handle_telegram_webhook_update(update: dict, via_webhook: bool = False) -> d
     )
 
 
+def _get_max_api_base() -> str:
+    return (getattr(settings, 'MAX_API_BASE', '') or 'https://platform-api2.max.ru').strip().rstrip('/')
+
+
+def _max_target_params(target_id: str) -> dict:
+    clean = str(target_id or '').strip()
+    if clean.startswith('user:'):
+        return {'user_id': clean.split(':', 1)[1].strip()}
+    return {'chat_id': clean}
+
+
+def _max_api_request(method: str, endpoint: str, token: str = '', params: dict = None, payload: dict = None, timeout: float = 5.0):
+    tok = (token or getattr(settings, 'MAX_BOT_TOKEN', '') or '').strip()
+    if not tok:
+        return None
+    url = f'{_get_max_api_base()}/{endpoint.lstrip("/")}'
+    headers = {'Authorization': tok, 'Content-Type': 'application/json'}
+    response = requests.request(method, url, params=params, json=payload, headers=headers, timeout=timeout)
+    if 200 <= response.status_code < 300:
+        try:
+            return response.json()
+        except Exception:
+            return {'ok': True}
+    logger.error('Ошибка MAX Bot API %s %s (%s): %s', method, endpoint, response.status_code, response.text)
+    return None
+
+
+def get_max_webhook_secret(token: str = '') -> str:
+    """Derives deterministic webhook secret header token from configured MAX_BOT_TOKEN."""
+    tok = (token or getattr(settings, 'MAX_BOT_TOKEN', '') or '').strip()
+    if not tok:
+        return ''
+    return hashlib.sha256(f'equipage-max-webhook:{tok}'.encode('utf-8')).hexdigest()[:48]
+
+
+def discover_max_bot_targets(token: str = '') -> dict:
+    """Queries MAX Bot API (/me, /chats, /updates) to find active chat_id and user_id targets."""
+    tok = (token or getattr(settings, 'MAX_BOT_TOKEN', '') or '').strip()
+    if not tok:
+        return {'ok': False, 'error': 'MAX_BOT_TOKEN is not configured.'}
+
+    me_data = _max_api_request('GET', '/me', token=tok, timeout=8.0)
+    chats_data = _max_api_request('GET', '/chats', token=tok, timeout=8.0)
+    updates_data = _max_api_request('GET', '/updates', token=tok, timeout=8.0)
+
+    chats = []
+    for ch in (chats_data or {}).get('chats', []) or []:
+        cid = ch.get('chat_id')
+        if cid is not None:
+            chats.append({'chat_id': str(cid), 'title': ch.get('title', ''), 'type': ch.get('type', '')})
+
+    users = []
+    seen_users = set()
+    for upd in (updates_data or {}).get('updates', []) or []:
+        msg = upd.get('message') or {}
+        sender = msg.get('sender') or upd.get('user') or {}
+        uid = sender.get('user_id')
+        if uid is not None and str(uid) not in seen_users:
+            seen_users.add(str(uid))
+            users.append({
+                'target': f'user:{uid}',
+                'name': sender.get('name', ''),
+                'username': sender.get('username', ''),
+            })
+        rec = msg.get('recipient') or {}
+        rcid = rec.get('chat_id')
+        if rcid is not None and all(c['chat_id'] != str(rcid) for c in chats):
+            chats.append({'chat_id': str(rcid), 'title': 'From recent update', 'type': rec.get('chat_type', '')})
+
+    return {'ok': True, 'me': me_data, 'chats': chats, 'users': users}
+
+
+def handle_max_webhook_update(update: dict) -> dict:
+    """Processes MAX Bot API webhook updates (/start, /id, and incoming studio inquiries)."""
+    if not isinstance(update, dict):
+        return {'handled': 'ignored'}
+
+    token = (getattr(settings, 'MAX_BOT_TOKEN', '') or '').strip()
+    if not token:
+        return {'handled': 'no_token'}
+
+    msg = update.get('message') or {}
+    body = msg.get('body') or {}
+    text = (body.get('text') or '').strip()
+    sender = msg.get('sender') or update.get('user') or {}
+    user_id = sender.get('user_id')
+    recipient = msg.get('recipient') or {}
+    chat_id = recipient.get('chat_id') or update.get('chat_id')
+    reply_target = str(chat_id) if chat_id is not None else (f'user:{user_id}' if user_id is not None else '')
+
+    cmd = text.split()[0].lower() if text.startswith('/') else ''
+    if cmd in ('/id', '/chatid'):
+        if reply_target:
+            _max_api_request(
+                'POST',
+                '/messages',
+                token=token,
+                params=_max_target_params(reply_target),
+                payload={'text': f'MAX target ID для .env:\nchat_id={chat_id}\nuser_target=user:{user_id}'},
+            )
+        return {'handled': 'id', 'chat_id': str(chat_id or ''), 'user_id': str(user_id or '')}
+
+    if cmd == '/start' or update.get('update_type') == 'bot_started':
+        if reply_target:
+            _max_api_request(
+                'POST',
+                '/messages',
+                token=token,
+                params=_max_target_params(reply_target),
+                payload={
+                    'text': (
+                        'Здравствуйте! Это бот уведомлений и связи студии «ЭКИПАЖ».\n'
+                        f'Ваш идентификатор для настроек: user:{user_id}'
+                    )
+                },
+            )
+        return {'handled': 'start'}
+
+    return {'handled': 'ignored'}
+
+
 def send_max_notification(lead) -> bool:
     """
-    Отправляет уведомление о заявке через Bot API мессенджера MAX (platform-api.max.ru),
+    Отправляет уведомление о заявке через Bot API мессенджера MAX (platform-api2.max.ru),
     если заданы MAX_BOT_TOKEN и MAX_CHAT_ID.
     """
     token = (getattr(settings, 'MAX_BOT_TOKEN', '') or '').strip()
@@ -512,14 +633,13 @@ def send_max_notification(lead) -> bool:
     _, plain_text = _build_lead_summary_lines(lead)
     any_ok = False
     headers = {'Authorization': token, 'Content-Type': 'application/json'}
+    messages_url = f'{_get_max_api_base()}/messages'
 
     for chat_id in [cid.strip() for cid in chat_ids_raw.split(',') if cid.strip()]:
         try:
-            params = {'user_id': chat_id} if chat_id.startswith('user:') else {'chat_id': chat_id}
-            if chat_id.startswith('user:'):
-                params['user_id'] = chat_id.split(':', 1)[1]
+            params = _max_target_params(chat_id)
             response = requests.post(
-                'https://platform-api.max.ru/messages',
+                messages_url,
                 params=params,
                 headers=headers,
                 json={'text': plain_text},
