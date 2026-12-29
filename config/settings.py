@@ -169,7 +169,7 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '').lower() == 'true'
 EMAIL_USE_SSL = os.environ.get('EMAIL_USE_SSL', 'true' if EMAIL_PORT == 465 else '').lower() == 'true'
 EMAIL_TIMEOUT = 8
-DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', EMAIL_HOST_USER or 'noreply@equipage-studio.ru')
+DEFAULT_FROM_EMAIL = (os.environ.get('DEFAULT_FROM_EMAIL') or '').strip() or EMAIL_HOST_USER or 'noreply@equipage-studio.ru'
 LEAD_NOTIFY_EMAIL = os.environ.get('LEAD_NOTIFY_EMAIL', 'welcome@equipage-studio.ru')
 EMAIL_BACKEND = (
     'django.core.mail.backends.smtp.EmailBackend'

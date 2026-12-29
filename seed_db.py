@@ -539,7 +539,7 @@ cfg.contact_phone_secondary = '+7 (911) 012-89-90'
 cfg.contact_email = 'welcome@equipage-studio.ru'
 cfg.contact_address = 'Москва'
 cfg.telegram_url = ''
-cfg.whatsapp_url = 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'
+cfg.whatsapp_url = 'https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY'
 if not hasattr(cfg, 'yandex_metrika_id') or cfg.yandex_metrika_id is None:
     cfg.yandex_metrika_id = ''
 cfg.save()

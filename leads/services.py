@@ -104,7 +104,7 @@ TELEGRAM_BOT_DESCRIPTION = (
     '• Показывает прямые телефоны, чат MAX и разделы сайта\n'
     '• Доставляет в команду заявки с equipage-studio.ru\n\n'
     'Телефоны: +7 (903) 770-24-62, +7 (911) 012-89-90\n'
-    'MAX: https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w\n'
+    'MAX: https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY\n'
     'Сайт: https://equipage-studio.ru/\n\n'
     'Нажмите «Начать» (/start) внизу.'
 )
@@ -114,7 +114,7 @@ TELEGRAM_BOT_COMMANDS = [
     {'command': 'services', 'description': 'Покрытия, проекты и арт-галерея'},
     {'command': 'site', 'description': 'Перейти на сайт equipage-studio.ru'},
 ]
-DEFAULT_MAX_JOIN_URL = 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'
+DEFAULT_MAX_JOIN_URL = 'https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY'
 
 _TELEGRAM_COMMAND_SPECS = {
     '/start': {
@@ -483,7 +483,7 @@ def handle_telegram_webhook_update(update: dict, via_webhook: bool = False) -> d
             'Для быстрой связи с Наталией Татаринцевой и Александром Попыкиным:\n'
             '• +7 (903) 770-24-62\n'
             '• +7 (911) 012-89-90\n'
-            '• MAX: https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w\n\n'
+            '• MAX: https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY\n\n'
             'Меню команд: /contacts • /services • /site'
         ),
         'disable_web_page_preview': True,
@@ -674,7 +674,7 @@ def send_email_notification(lead) -> bool:
 
     html_body, plain_body = _build_lead_summary_lines(lead)
     subject = f'Новая заявка с сайта ЭКИПАЖ: {lead.name or "Клиент"} ({lead.phone or "без телефона"})'
-    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@equipage-studio.ru')
+    from_email = (getattr(settings, 'DEFAULT_FROM_EMAIL', '') or getattr(settings, 'EMAIL_HOST_USER', '') or 'welcome@equipage-studio.ru').strip()
 
     try:
         sent_count = send_mail(

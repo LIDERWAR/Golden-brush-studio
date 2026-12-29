@@ -422,7 +422,7 @@ class SecurityHardeningTests(TestCase):
         self.assertTrue(os.path.exists('static/images/og-share-logo.png'))
         home_html = self.client.get('/').content.decode('utf-8')
         self.assertIn('og-share-logo.png?v=20261214', home_html)
-        self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', home_html)
+        self.assertIn('https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY', home_html)
         self.assertIn('Позвонить', home_html)
         for forbidden in ('t.me', 'telegram', 'телеграм'):
             self.assertNotIn(forbidden, home_html.lower())
@@ -437,12 +437,12 @@ class SecurityHardeningTests(TestCase):
         self.assertIsNotNone(ld_match)
         ld_data = json.loads(ld_match.group(1))
         org = ld_data['@graph'][0]
-        self.assertEqual(org['sameAs'], ['https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'])
+        self.assertEqual(org['sameAs'], ['https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY'])
         self.assertEqual(len(org['contactPoint']), 2)
 
         for route in ('/contacts/', '/partners/', '/gallery/', '/materials/', '/about/', '/projects/', '/portal/', '/portal/profile/', '/portal/login/'):
             page_html = self.client.get(route).content.decode('utf-8')
-            self.assertIn('https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w', page_html, msg=route)
+            self.assertIn('https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY', page_html, msg=route)
             self.assertIn('href="tel:+79037702462"', page_html, msg=route)
             for forbidden in ('t.me', 'telegram', 'телеграм'):
                 self.assertNotIn(forbidden, page_html.lower(), msg=f'{forbidden} found on {route}')
@@ -544,7 +544,7 @@ class SecurityHardeningTests(TestCase):
 
         # /contacts, /services and /site menu commands
         for cmd, expected_url in [
-            ('/contacts', 'https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w'),
+            ('/contacts', 'https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY'),
             ('/services@equipage_studio_bot', 'https://equipage-studio.ru/materials/'),
             ('/site', 'https://equipage-studio.ru/'),
         ]:

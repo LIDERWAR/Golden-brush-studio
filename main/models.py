@@ -168,7 +168,7 @@ class HomePageConfig(models.Model):
     whatsapp_url = models.CharField(
         'Ссылка на мессенджер MAX (max.ru)',
         max_length=200,
-        default='https://max.ru/join/52a-vwqee0Fsv-cfgcfjsH06HNgoa7tsWYYL5uGqN-w',
+        default='https://max.ru/u/f9LHodD0cOLaDq-ow2F8oduNRm83RLoDjbmd2XozxrO6i5RoXtw_JuDcwuY',
         blank=True,
         help_text='В приложении MAX откройте Профиль или группу -> Пригласить по ссылке и вставьте ссылку вида https://max.ru/u/... или https://max.ru/join/...',
     )
