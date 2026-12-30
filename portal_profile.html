@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+    <meta name="csrf-token" content="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
     <title>Профиль заказчика и технические пожелания — ЭКИПАЖ</title>
     <meta name="description" content="Персональный профиль партнера ЭКИПАЖ: индивидуальная карта пожеланий к фактурам, специфика пространств, накопительные скидки и консьерж-сервис.">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="yandex-verification" content="a38fe96cef313bee">
     <link rel="canonical" href="https://equipage-studio.ru/portal/profile/">
 
     <!-- Open Graph / VK / MAX -->
@@ -117,6 +118,30 @@
     <link rel="stylesheet" href="static/vendor/fontawesome-free/css/all.min.css?v=20261207">
 
     <!-- Yandex.Metrika Analytics Suite (activated after cookie consent) -->
+    
+    <script type="text/javascript">
+        window.__ym_counter_id = Number("116456171");
+        window.__initYandexMetrika = function() {
+            if (window.__ym_initialized || !window.__ym_counter_id) return;
+            window.__ym_initialized = true;
+            (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+            m[i].l=1*new Date();
+            for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+            k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+            (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+            ym(window.__ym_counter_id, "init", {
+                clickmap:true,
+                trackLinks:true,
+                accurateTrackBounce:true,
+                webvisor:true
+            });
+        };
+        try {
+            if (localStorage.getItem('eq_cookie_consent') === 'all') {
+                window.__initYandexMetrika();
+            }
+        } catch (e) {}
+    </script>
     
 </head>
 <body>
@@ -370,7 +395,7 @@
                     Связаться с куратором
                 </a>
                 <form method="post" action="/portal/logout/" style="display: inline; margin: 0;">
-                    <input type="hidden" name="csrfmiddlewaretoken" value="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+                    <input type="hidden" name="csrfmiddlewaretoken" value="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
                     <button type="submit" class="btn btn-secondary btn-portal-logout">
                         Выйти
                     </button>
@@ -401,7 +426,7 @@
                     </div>
 
                     <form method="POST" action="/portal/profile/" class="profile-wishes-form">
-                        <input type="hidden" name="csrfmiddlewaretoken" value="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+                        <input type="hidden" name="csrfmiddlewaretoken" value="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
                         <input type="hidden" name="action" value="save_profile">
 
                         <!-- 1. Preferred Materials & Techniques -->
@@ -688,7 +713,7 @@
                         
                         <!-- 1. Request Sample Box -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
                             <input type="hidden" name="action" value="request_sample_box">
                             <div class="concierge-item-info">
                                 <strong>Кейс с образцами покрытий</strong>
@@ -701,7 +726,7 @@
 
                         <!-- 2. Request Art Fitting -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
                             <input type="hidden" name="action" value="request_art_fitting">
                             <div class="concierge-item-info">
                                 <strong>Примерка полотен в интерьере</strong>
@@ -714,7 +739,7 @@
 
                         <!-- 3. Request Laser Audit -->
                         <form method="POST" action="/portal/profile/" class="concierge-action-item">
-                            <input type="hidden" name="csrfmiddlewaretoken" value="b8NCgZmeELCOBbQPPQFHiRGOF7wJGqcLI3rWzdcsJeJCflc3o8EDnDVJ7t2db35C">
+                            <input type="hidden" name="csrfmiddlewaretoken" value="sZU8hFB1voeIlgv8KQVURPCO1nyGncCD61GD13n8gTZgX5wPazGVjvgIhnAMmLXJ">
                             <input type="hidden" name="action" value="request_laser_audit">
                             <div class="concierge-item-info">
                                 <strong>Аудит стен и лазерный замер</strong>

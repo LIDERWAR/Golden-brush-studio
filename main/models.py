@@ -176,9 +176,9 @@ class HomePageConfig(models.Model):
         'Номер счетчика Яндекс.Метрики',
         max_length=50,
         blank=True,
-        default='',
+        default='116456171',
         validators=[metrika_validator],
-        help_text='Например: 99123456. При указании счетчик и цели аналитики подключаются автоматически.'
+        help_text='Например: 116456171. При указании счетчик и цели аналитики подключаются автоматически.'
     )
 
     updated_at = models.DateTimeField(auto_now=True)
