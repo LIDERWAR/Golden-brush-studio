@@ -61,6 +61,7 @@ def optimize_image_file(path: Path, max_dim: int = 1600, quality: int = 82, min_
                 im.save(tmp_path, **save_kwargs)
                 new_size = tmp_path.stat().st_size
                 if new_size < old_size * 0.95:
+                    os.chmod(tmp_path, 0o644)
                     os.replace(tmp_path, path)
                     return ('optimized', old_size, new_size)
                 tmp_path.unlink(missing_ok=True)

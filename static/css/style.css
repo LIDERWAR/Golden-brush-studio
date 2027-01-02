@@ -3074,11 +3074,17 @@ img {
   }
   .materials-showcase-btns {
     width: 100%;
+    align-items: stretch;
   }
   .materials-showcase-btns .btn {
     flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    padding: 0.62rem 0.75rem !important;
+    white-space: nowrap;
+    font-size: 0.72rem !important;
+    padding: 0.65rem 0.55rem !important;
   }
 }
 
