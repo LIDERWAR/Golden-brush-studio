@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="jEoT2Ez87UjZnHMmZMe905pdXf1zefvtXGaoM2lfSp4xZwN3pvZasL37df3FdOQz">
+    <meta name="csrf-token" content="yGnP43IOpLcFqOVVfXbssXz96clLowWqW8WIGziPn9xAs98Qo8V3L2zWOUAF8dC1">
     <title>Декоративные покрытия, роспись стен и барельеф — ЭКИПАЖ</title>
     <meta name="description" content="Примеры фактур, росписи и барельефов на объектах">
     <meta name="robots" content="index, follow">
@@ -104,7 +104,7 @@
     
     
     <!-- Design System CSS -->
-    <link rel="stylesheet" href="static/css/style.css?v=20261226">
+    <link rel="stylesheet" href="static/css/style.css?v=20270102">
     
     <!-- Favicon Suite: Equipage Vector Emblem -->
     <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg?v=20261211">
@@ -359,7 +359,7 @@
     <!-- Main Content -->
     <main>
         
-<div class="projects-page-wrap bg-texture-plaster" style="padding-top: clamp(4.5rem, 6.5vh, 5.5rem); padding-bottom: 5rem;">
+<div class="projects-page-wrap materials-page-wrap bg-texture-plaster">
     <div class="container">
         <!-- Minimal Header -->
         <div class="projects-compact-header" style="text-align: center; max-width: 920px; margin: 0 auto clamp(1.2rem, 2.5vh, 2rem);">
@@ -390,7 +390,7 @@
             </div>
 
             <!-- Single Grand Showcase Frame -->
-            <div id="matShowcaseFrame" class="card-slide-frame" data-page-heading="Декоративные покрытия, роспись стен и барельеф" style="position: relative; width: 100%; height: clamp(340px, 56vh, 560px); background: #071735; overflow: hidden; cursor: pointer;" title="Нажмите, чтобы рассмотреть примеры">
+            <div id="matShowcaseFrame" class="card-slide-frame materials-showcase-frame" data-page-heading="Декоративные покрытия, роспись стен и барельеф" title="Нажмите, чтобы рассмотреть примеры">
                 <img id="matShowcaseImg" src="static/images/mat_mineral_plaster.jpg" alt="Минеральная фактурная штукатурка" style="width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s ease;">
 
                 
@@ -419,11 +419,11 @@
             </div>
 
             <!-- Minimal Bottom Action Row -->
-            <div style="padding: 1rem 1.4rem; display: flex; justify-content: space-between; align-items: center; background: #ffffff; border-top: 1px solid var(--border-subtle); flex-wrap: wrap; gap: 0.75rem;">
-                <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">
+            <div class="materials-showcase-actions">
+                <div class="materials-showcase-hint">
                     Нажмите на фотографию или «Рассмотреть», чтобы увеличить и изучить детали
                 </div>
-                <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <div class="materials-showcase-btns">
                     <button type="button" id="matShowcaseOpenModalBtn" class="btn btn-secondary" style="padding: 0.55rem 1.2rem; font-size: 0.82rem;">
                         Рассмотреть
                     </button>
@@ -536,7 +536,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dataId: 'unifiedMaterialsData',
         itemLabel: 'Пример',
         cycleAllPhotos: true,
-        autoSlideMs: 4000,
+        autoSlideMs: 6500,
         openFromQuery: true,
         showcaseImgId: 'matShowcaseImg',
         showcaseCounterId: 'matShowcaseCounter',
@@ -1004,6 +1004,6 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>
 
     <!-- Main JavaScript -->
-    <script src="static/js/main.js?v=20261226b"></script>
+    <script src="static/js/main.js?v=20270102"></script>
 </body>
 </html>

@@ -2610,6 +2610,7 @@ img {
 .hero-atelier-bg {
   position: absolute;
   inset: 0;
+  background-image: url('../images/hero_plaster_texture.webp');
   background-size: cover;
   background-position: center;
   opacity: 0.82;
@@ -2801,7 +2802,7 @@ img {
 /* Reusable Mineral Plaster Texture Helper */
 .bg-texture-plaster {
   background-color: #faf8f5;
-  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.jpg');
+  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.webp');
   background-repeat: repeat;
   background-size: 600px auto;
 }
@@ -2810,7 +2811,7 @@ img {
 .restoration-preview-section {
   padding: 5rem 0;
   background-color: #faf8f5;
-  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.jpg');
+  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.webp');
   background-repeat: repeat;
   background-size: 600px auto;
   border-top: 1px solid var(--border-subtle);
@@ -2821,7 +2822,7 @@ img {
 .home-callout-section {
   padding: 5rem 0;
   background-color: #faf8f5 !important;
-  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.jpg') !important;
+  background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture.webp') !important;
   background-repeat: repeat !important;
   background-size: 600px auto !important;
   border-top: 1px solid var(--border-subtle) !important;
@@ -2997,8 +2998,87 @@ img {
     padding: clamp(4.5rem, 8vh, 5.5rem) 0 2rem;
   }
   .hero-atelier-bg {
-    background-image: url('../images/hero_plaster_texture_mob.jpg') !important;
+    background-image: url('../images/hero_plaster_texture_mob.webp') !important;
     background-position: center top;
+  }
+  .bg-texture-plaster {
+    background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture_mob.webp');
+  }
+  .restoration-preview-section {
+    background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture_mob.webp');
+  }
+  .home-callout-section {
+    background-image: linear-gradient(rgba(250, 248, 245, 0.88), rgba(250, 248, 245, 0.92)), url('../images/hero_plaster_texture_mob.webp') !important;
+  }
+}
+
+/* Materials Landing Page Showcase (keeps primary CTA visible above mobile fold) */
+.materials-page-wrap {
+  padding-top: clamp(4.5rem, 6.5vh, 5.5rem);
+  padding-bottom: 5rem;
+}
+.materials-showcase-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 56vh, 560px);
+  background: #071735;
+  overflow: hidden;
+  cursor: pointer;
+}
+.materials-showcase-actions {
+  padding: 1rem 1.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.materials-showcase-hint {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.materials-showcase-btns {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+@media (max-width: 640px) {
+  .materials-page-wrap {
+    padding-top: 4.1rem;
+    padding-bottom: 3.5rem;
+  }
+  .materials-page-wrap .projects-compact-header {
+    margin-bottom: 0.85rem !important;
+  }
+  .materials-page-wrap .projects-compact-header h1 {
+    font-size: clamp(1.38rem, 5.8vw, 1.75rem) !important;
+    line-height: 1.2 !important;
+  }
+  .materials-page-wrap .projects-compact-header p {
+    font-size: 0.88rem !important;
+    margin-top: 0.4rem !important;
+    line-height: 1.45 !important;
+  }
+  .materials-showcase-frame {
+    height: clamp(250px, 38vh, 330px);
+  }
+  .materials-showcase-actions {
+    padding: 0.75rem 0.9rem;
+    gap: 0.5rem;
+  }
+  .materials-showcase-hint {
+    display: none;
+  }
+  .materials-showcase-btns {
+    width: 100%;
+  }
+  .materials-showcase-btns .btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.62rem 0.75rem !important;
   }
 }
 

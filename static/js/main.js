@@ -1092,6 +1092,9 @@ function initVideoReelModal() {
 
     function preloadStandbySlot(nextIdx) {
         if (slots.length < 2 || videos.length <= 1) return;
+        const isMobileOrSaveData = (window.matchMedia && window.matchMedia('(max-width: 768px)').matches)
+            || Boolean(navigator.connection && navigator.connection.saveData);
+        if (isMobileOrSaveData) return;
         const standbySlot = slots[1 - activeSlotIdx];
         const targetIdx = ((nextIdx % videos.length) + videos.length) % videos.length;
         const nextVid = videos[targetIdx];
@@ -1101,7 +1104,7 @@ function initVideoReelModal() {
             standbySlot.src = nextVid.src;
             standbySlot.dataset.loadedSrc = nextVid.src;
             standbySlot.poster = '';
-            standbySlot.preload = 'auto';
+            standbySlot.preload = 'metadata';
             standbySlot.load();
         } else {
             try { standbySlot.currentTime = 0; } catch (e) {}
@@ -1280,7 +1283,24 @@ function initVideoReelModal() {
     }
 
     if (videos.length) {
-        transitionToPreviewClip(currentIdx, true);
+        let previewBooted = false;
+        const bootPreview = () => {
+            if (previewBooted) return;
+            previewBooted = true;
+            transitionToPreviewClip(currentIdx, true);
+        };
+        if (mediaWindow && 'IntersectionObserver' in window) {
+            syncPreviewMeta(currentIdx);
+            const observer = new IntersectionObserver((entries) => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    observer.disconnect();
+                    bootPreview();
+                }
+            }, { rootMargin: '250px 0px' });
+            observer.observe(mediaWindow);
+        } else {
+            bootPreview();
+        }
     }
 
     if (!modal || !mediaWindow) return;
@@ -2002,7 +2022,10 @@ window.initUnifiedShowcaseModal = function(cfg) {
     function startAutoSlide() {
         stopAutoSlide();
         if (autoSlideMs > 0 && showcaseSlides.length > 1 && (!modal || modal.style.display !== 'flex')) {
-            autoSlideTimer = setInterval(() => updateShowcase(currentSlideIndex + 1), autoSlideMs);
+            autoSlideTimer = setInterval(() => {
+                if (document.hidden) return;
+                updateShowcase(currentSlideIndex + 1);
+            }, autoSlideMs);
         }
     }
 

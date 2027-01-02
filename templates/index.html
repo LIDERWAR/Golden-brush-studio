@@ -4,7 +4,7 @@
 {% block content %}
 <!-- 1. HERO SECTION: THREE GRAND PORTALS (ARCHITECTURAL MINIMALISM) -->
 <section class="hero-atelier hero-atelier-single" id="home">
-    <div class="hero-atelier-bg" style="background-image: url('{{ home_config.get_hero_bg_image }}');"></div>
+    <div class="hero-atelier-bg"{% if home_config.hero_bg_image %} style="background-image: url('{{ home_config.hero_bg_image.url }}');"{% endif %}></div>
     <div class="hero-atelier-overlay"></div>
 
     <div class="container hero-atelier-container hero-single-container">
@@ -86,8 +86,8 @@
     <div class="container">
         <div class="process-card-wrap">
             <div class="process-media-col{% if workshop_videos %} has-videos{% endif %}" id="processMediaWindow"{% if not workshop_videos %} style="background-image: url('/static/images/fresco_texture.jpg');"{% endif %} role="region" aria-label="Процесс работы в мастерской">
-                <video id="processPreviewVideoA" class="process-preview-video is-visible" muted playsinline preload="auto" aria-hidden="true"></video>
-                <video id="processPreviewVideoB" class="process-preview-video" muted playsinline preload="auto" aria-hidden="true"></video>
+                <video id="processPreviewVideoA" class="process-preview-video is-visible" muted playsinline preload="none" aria-hidden="true"></video>
+                <video id="processPreviewVideoB" class="process-preview-video" muted playsinline preload="none" aria-hidden="true"></video>
                 <span id="processVideoCounter" class="process-video-counter"></span>
                 <button type="button" id="processVideoPrev" class="process-video-nav prev" aria-label="Предыдущий ролик">‹</button>
                 <button type="button" id="processVideoNext" class="process-video-nav next" aria-label="Следующий ролик">›</button>
